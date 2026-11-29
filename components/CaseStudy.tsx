@@ -11,10 +11,10 @@ import { PixelFlower } from "./Ethereal";
 const MOCKS = {
   psyclick: {
     kind: "browser" as const,
-    // The live site opens on an animated intro, then lands on the hero. The
-    // hero is the top frame, so it is what shows when motion is reduced.
-    src: "/work/psyclick/landing-hero-sm.webp",
-    src2: "/work/psyclick/landing-intro-sm.webp",
+    // The live site's night keyboard scene (the pause, timed), then the hero.
+    // The hero is the top frame, so it is what shows when motion is reduced.
+    src: "/work/psyclick/landing-trailer-sm.webp",
+    src2: "/work/psyclick/landing-keys-sm.webp",
     url: "psyclick-app.vercel.app",
     app: true,
   },
@@ -108,7 +108,7 @@ export default function CaseStudy() {
                   kind={m.kind}
                   src={m.src}
                   src2={m.src2}
-                  alt2={`${p.title} — website intro`}
+                  alt2={`${p.title} — website, keyboard scene`}
                   url={m.url}
                   href={p.href}
                   alt={`${p.title} — live site`}

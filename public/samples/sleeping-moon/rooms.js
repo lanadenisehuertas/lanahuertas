@@ -440,7 +440,7 @@
     const title = (s) => s.charAt(0).toUpperCase() + s.slice(1);
     const shotList = (p) => p.shots.map(([src, w, h]) => ({ src, w, h, alt: `${p.t}, the ${shotName(src)} screen`, cap: `${p.t}, ${shotName(src)}` }));
     /* a recording of an app's landing page, scrolled from top to bottom */
-    const LAND = { psyclick: ["loops/psyclick-landing.mp4", "loops/psyclick-landing-poster.webp", 960, 600] };
+    const LAND = { psyclick: ["loops/psyclick-trailer.mp4", "loops/psyclick-trailer-poster.webp", 960, 600] };
     const viewHtml = (p, f) => {
       const [src, poster, w, h] = f.film, land = LAND[p.id], id = `a-${p.id}`;
       const tabs = [["film", "Film"], ...(land ? [["land", "Landing page"]] : []), ...p.shots.map(([s], k) => [`s${k}`, title(shotName(s))])];

@@ -22,7 +22,7 @@ const DEVICES: Record<EngineeringProject["visual"], { kind: "browser" | "phone";
     kind: "browser",
     url: "psyclick-app.vercel.app",
     screens: [
-      PSY("landing-hero", "Landing", 1111),
+      PSY("landing-trailer", "Landing", 1111),
       PSY("app-dashboard", "Dashboard"),
       PSY("app-clients", "Clients"),
       PSY("app-intake", "Intake"),
