@@ -296,20 +296,22 @@
   }
 
   /* ================================================================ IV Products: the apps themselves
-     A reel, like the brands: the four apps come one at a time as you scroll. Each plate: what the app is and what I
-     did on the left, with the case study as the way in and the live app beside it, and a film of the real app as
-     large as the room allows on the right, in a light of the app's own colour, so the interface itself leads. The
-     film plays only on the current plate, can be paused, and is a still for reduced motion. */
+     A reel, like the brands: the apps and tools come one at a time as you scroll. Each plate: what the work is and what
+     I did on the left, with the case study as the way in and the live work beside it, and the real interface as large
+     as the room allows on the right, in a light of the work's own colour, so the interface itself leads. A film plays
+     only on the current plate, can be paused, and is a still for reduced motion. A plate without a film opens on its
+     landing page recording, or else its first screen. */
   const products = $("#products");
   if (products && typeof DATA !== "undefined") {
+    // shape: the frame's outline (wide or desk: a browser window, phone: a phone); film: [loop, poster, w, h], optional
     const FILMS = {
-      psyclick: { film: ["loops/psyclick.webp", "loops/psyclick-poster.webp", 1920, 584, "wide"], alt: "PsyClick's typing warm-up: a client types an answer and rhythm bars build under it as they type.",
-        say: "Typing rhythm, drawn as bars. Flags for the clinician, never a diagnosis." },
-      bloom: { film: ["loops/bloom.webp", "loops/bloom-poster.webp", 780, 1688, "phone"], alt: "Bloom's cycle screen: days are tapped onto the calendar, symptoms are chosen, and today's plan turns to active recovery.",
+      psyclick: { shape: "wide", say: "Typing rhythm, drawn as bars. Flags for the clinician, never a diagnosis." },
+      "design-research-check": { shape: "wide", say: "Real references first, then proposals, then a check of the render." },
+      bloom: { shape: "phone", film: ["loops/bloom.webp", "loops/bloom-poster.webp", 780, 1688], alt: "Bloom's cycle screen: days are tapped onto the calendar, symptoms are chosen, and today's plan turns to active recovery.",
         say: "Cycle calendar, one-tap symptoms, a plan that follows the phase. Offline." },
-      algebrawl: { film: ["loops/algebrawl.webp", "loops/algebrawl-poster.webp", 720, 450, "desk"], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
+      algebrawl: { shape: "desk", film: ["loops/algebrawl.webp", "loops/algebrawl-poster.webp", 720, 450], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
         say: "Duel Gauss, Newton or Fibonacci. Each right answer lands a hit." },
-      "debt-ledger": { film: ["loops/debt.webp", "loops/debt-poster.webp", 780, 1688, "phone"], alt: "Debt Payoff Ledger: an allowance of 3,200 pesos is entered, two debts are added, and the split sends 1,700 pesos to tuition.",
+      "debt-ledger": { shape: "phone", film: ["loops/debt.webp", "loops/debt-poster.webp", 780, 1688], alt: "Debt Payoff Ledger: an allowance of 3,200 pesos is entered, two debts are added, and the split sends 1,700 pesos to tuition.",
         say: "Weekly allowance in. Food and school set aside, the rest to the nearest debt." },
     };
     const A = DATA.products.filter((p) => FILMS[p.id]), N = A.length, stage = $(".stage", products);
@@ -328,9 +330,14 @@
     const play = () => $$(".reel-plate", products).forEach((pl) => {
       // paged (phones too), the plates lie on top of one another, so every plate counts as seen: only the current one
       // plays. Each film is an animated picture a phone keeps decoded, and four at once were enough to close the page
-      const now = pl.classList.contains("now"), on = near && (products.classList.contains("paged") ? now && pl._seen !== false : narrow.matches ? pl._seen : now), tab = pl._tab || "film";
-      const img = $(".a-loop", pl), want = on && tab === "film" && !paused && !SM.quiet() ? img.dataset.loop : img.dataset.poster;
-      if (img.getAttribute("src") !== want) img.setAttribute("src", want);
+      const first = $(".a-tab", pl);
+      const now = pl.classList.contains("now"), on = near && (products.classList.contains("paged") ? now && pl._seen !== false : narrow.matches ? pl._seen : now), tab = pl._tab || (first && first.dataset.tab);
+      // a plate without a film has no loop to swap
+      const img = $(".a-loop", pl);
+      if (img) {
+        const want = on && tab === "film" && !paused && !SM.quiet() ? img.dataset.loop : img.dataset.poster;
+        if (img.getAttribute("src") !== want) img.setAttribute("src", want);
+      }
       // the landing page's recording plays while its tab is open, and only then (it is fetched the first time it is wanted)
       const v = $(".a-land-v", pl);
       if (v) {
@@ -342,6 +349,7 @@
         else if (!go && v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); }
       }
       const b = $(".a-pause", pl), what = tab === "land" ? "recording" : "film";
+      if (!b) return;
       b.setAttribute("aria-pressed", String(paused));
       b.innerHTML = paused ? `${playIcon}<span>Play the ${what}</span>` : `${pauseIcon}<span>Pause the ${what}</span>`;
       // the control is for what moves; on a still screen it steps aside
@@ -435,29 +443,35 @@
     /* the app's own interface, in one frame: a browser window for a desktop app or a game, a phone for a phone app,
        as on the case-study page. Its tabs are the film of the app in use, the landing page (where there is a recording
        of it) and each of its screens; one shows at a time, in the same frame, and a screen opens large on a tap */
-    const SMALL = new Set(["psyclick"]);   // apps whose screens also come as small copies (name-sm.webp)
+    const SMALL = new Set(["psyclick", "design-research-check"]);   // apps whose screens also come as small copies (name-sm.webp)
     const shotName = (src) => { const b = src.split("/").pop().replace(/\.webp$/, "").replace(/^(app|shot)-/, ""); return /debt/.test(b) ? "home" : b.replace(/-/g, " "); };
     const title = (s) => s.charAt(0).toUpperCase() + s.slice(1);
     const shotList = (p) => p.shots.map(([src, w, h]) => ({ src, w, h, alt: `${p.t}, the ${shotName(src)} screen`, cap: `${p.t}, ${shotName(src)}` }));
     /* a recording of an app's landing page, scrolled from top to bottom */
-    const LAND = { psyclick: ["loops/psyclick-trailer.mp4", "loops/psyclick-trailer-poster.webp", 960, 600] };
+    const LAND = {
+      psyclick: ["loops/psyclick-trailer.mp4", "loops/psyclick-trailer-poster.webp", 960, 600],
+      "design-research-check": ["loops/drc-landing.mp4", "loops/drc-landing-poster.webp", 960, 600],
+    };
     const viewHtml = (p, f) => {
-      const [src, poster, w, h] = f.film, land = LAND[p.id], id = `a-${p.id}`;
-      const tabs = [["film", "Film"], ...(land ? [["land", "Landing page"]] : []), ...p.shots.map(([s], k) => [`s${k}`, title(shotName(s))])];
+      const land = LAND[p.id], id = `a-${p.id}`;
+      const tabs = [...(f.film ? [["film", "Film"]] : []), ...(land ? [["land", "Landing page"]] : []), ...p.shots.map(([s], k) => [`s${k}`, title(shotName(s))])];
+      // the first tab is the one open; the stage starts in its shape
+      const open = tabs[0][0];
+      const ar0 = f.film ? `${f.film[2]} / ${f.film[3]}` : land ? `${land[2]} / ${land[3]}` : `${p.shots[0][1]} / ${p.shots[0][2]}`;
       const tab = ([t, label], k) => `<button class="a-tab" type="button" role="tab" id="${id}-t-${t}" data-tab="${t}" aria-controls="${id}-p-${t}" aria-selected="${k === 0}" tabindex="${k === 0 ? 0 : -1}">${esc(label)}</button>`;
       // each pane carries its own shape (ar), which a browser frame takes on while that pane is open (a phone keeps its own)
-      const pane = (t, inner, ar) => `<div class="a-pan" role="tabpanel" id="${id}-p-${t}" aria-labelledby="${id}-t-${t}" data-tab="${t}" data-ar="${ar}"${t === "film" ? "" : " hidden"}>${inner}</div>`;
-      const film = pane("film", `<picture data-bloom="0.5 0.5"><img class="a-loop" loading="lazy" src="${poster}" data-loop="${src}" data-poster="${poster}" width="${w}" height="${h}" alt="${esc(f.alt)}"></picture>`, `${w} / ${h}`);
+      const pane = (t, inner, ar) => `<div class="a-pan" role="tabpanel" id="${id}-p-${t}" aria-labelledby="${id}-t-${t}" data-tab="${t}" data-ar="${ar}"${t === open ? "" : " hidden"}>${inner}</div>`;
+      const film = f.film ? pane("film", `<picture data-bloom="0.5 0.5"><img class="a-loop" loading="lazy" src="${f.film[1]}" data-loop="${f.film[0]}" data-poster="${f.film[1]}" width="${f.film[2]}" height="${f.film[3]}" alt="${esc(f.alt)}"></picture>`, `${f.film[2]} / ${f.film[3]}`) : "";
       const landP = land ? pane("land", `<video class="a-land-v" muted loop playsinline preload="none" poster="${land[1]}" data-src="${land[0]}" width="${land[2]}" height="${land[3]}" aria-label="The ${esc(p.t)} landing page, scrolled from top to bottom"></video>`, `${land[2]} / ${land[3]}`) : "";
       const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"></button>`, `${sw} / ${sh}`)).join("");
       return `<figure class="a-film a-view">
-            <div class="a-bar"><span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: the film and its screens">${tabs.map(tab).join("")}</div></div>
-            <div class="a-stage" style="--ar: ${w} / ${h}">${film}${landP}${shots}</div>
+            <div class="a-bar"><span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? "the film and its screens" : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
+            <div class="a-stage" style="--ar: ${ar0}">${film}${landP}${shots}</div>
             <figcaption><button class="a-pause" type="button" aria-pressed="false">${pauseIcon}<span>Pause the film</span></button></figcaption>
           </figure>`;
     };
     const room = SM.reel(products, A.map((p) => {
-      const f = FILMS[p.id], shape = f.film[4];
+      const f = FILMS[p.id], shape = f.shape;
       const world = SM.world(p.ground, p.ink);
       return {
         name: p.t, ground: world.ground, ink: world.ink, backdrop: p.backdrop,

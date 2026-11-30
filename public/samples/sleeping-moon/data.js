@@ -1125,6 +1125,48 @@ const DATA = {
    "backdrop": "/art/backdrops/code-debt-ledger.webp",
    "ground": "#1d1c0e",
    "ink": "#faf9ef"
+  },
+  {
+   "id": "design-research-check",
+   "t": "Design Research Check",
+   "tag": "Design research for coding agents",
+   "year": "2026",
+   "kind": "desk",
+   "p": "A skill for coding agents (Claude Code, Codex, Cursor) that researches real design work before it redesigns a site, then checks the result in a browser.",
+   "more": "A skill for coding agents (Claude Code, Codex, Cursor) that researches real design work before it redesigns a site, then checks the result in a browser. Give it a link or a screenshot and it measures the reference, rebuilds it with your own content and scores the match out of 100. It knows 47 design genres by name, writes an art-direction card before any code, and audits every render for contrast, overflow and AI-default tells. Free, MIT-licensed and in public beta.",
+   "role": "Design and development",
+   "stack": [
+    "Node.js",
+    "Playwright",
+    "Claude Code",
+    "Codex"
+   ],
+   "href": "https://github.com/lanadenisehuertas/design-research-check",
+   "cta": "See the repo",
+   "shots": [
+    [
+     "/work/drc/style-atlas.webp",
+     1600,
+     1000
+    ],
+    [
+     "/work/drc/before.webp",
+     1600,
+     844
+    ],
+    [
+     "/work/drc/proposal.webp",
+     1600,
+     1000
+    ],
+    [
+     "/work/drc/what-changed.webp",
+     1600,
+     1000
+    ]
+   ],
+   "ground": "#161311",
+   "ink": "#ffb08f"
   }
  ]
 };
