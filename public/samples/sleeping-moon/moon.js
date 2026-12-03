@@ -115,11 +115,46 @@ const SM = (() => {
     }
     async load() {
       if (this.loading) return this.loading;
+      // a picture that let go of its image (letGo) takes it back first; its copy is then read from the file the page had
+      // chosen for it, without waiting for the page's own image to come back
+      const back = this.hold();
       const srcs = [this.full.getAttribute("src")]; if (this.pic.dataset.alt) srcs.push(this.pic.dataset.alt);
       // a picture in a stop far down the page waits until that stop is within a screen of the window before it fetches
       // its image, so the first screens are not slowed by rooms nobody has reached yet
-      this.loading = nearOnce(this.pic).then(() => Promise.all(srcs.map((s, k) => loadImage(s, k ? null : this.full)))).then((ims) => { this.imgs = ims; return buildSoon(this); });
-      return this.loading;
+      // (a load the picture let go of while it was under way, letGo, puts nothing back: its images are closed at once)
+      const p = this.loading = nearOnce(this.pic).then(() => Promise.all(srcs.map((s, k) => (k ? loadImage(s, null) : back ? loadImage(back, null) : loadImage(s, this.full))))).then((ims) => {
+        if (this.loading !== p) { ims.forEach((im) => im.close && im.close()); return; }
+        this.imgs = ims; return buildSoon(this);
+      });
+      return p;
+    }
+    /** On a phone, a picture far from the window (far, below) lets go of all it can have again: its decoded images,
+        its canvas's pixels (the canvas keeps its size on the page, so nothing moves) and the page's own copy of the
+        image (.full), which is hidden while the picture sleeps but kept decoded all the same. The image's address is
+        kept, and in its place stands an empty drawing of the same size, so the picture's box keeps its shape. Its cells
+        are kept, so it can still be drawn to; as it comes near again, load() takes everything back and builds it afresh
+        before it is on the screen. */
+    letGo() {
+      if (this.imgs) { this.imgs.forEach((im) => im.close && im.close()); this.imgs = null; }
+      this.loading = null;
+      this.gen = (this.gen || 0) + 1;   // a build still under way for it comes to nothing
+      this.canvas.width = this.canvas.height = 0;
+      const f = this.full;
+      if (!f || f._kept || !f.complete || !f.naturalWidth || /^data:/.test(f.getAttribute("src") || "data:")) return;
+      f._kept = { src: f.getAttribute("src"), srcset: f.getAttribute("srcset"), sizes: f.getAttribute("sizes"), cur: f.currentSrc };
+      const w = f.naturalWidth, h = f.naturalHeight;
+      f.removeAttribute("srcset"); f.removeAttribute("sizes");
+      f.setAttribute("src", `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`);
+    }
+    /** gives the page's image back its own file, if letGo took it; returns the file it had shown, or null */
+    hold() {
+      const f = this.full, k = f && f._kept;
+      if (!k) return null;
+      f._kept = null;
+      if (k.sizes !== null) f.setAttribute("sizes", k.sizes);
+      if (k.srcset !== null) f.setAttribute("srcset", k.srcset);
+      f.setAttribute("src", k.src);
+      return k.cur || null;
     }
     /** read one image at canvas size into two layers: { sleep, wake }, each RGBA. Asleep is the duotone (or, for a
         picture with no ground of its own, the ink alone, as strong as the picture is light); awake is the picture. */
@@ -239,6 +274,9 @@ const SM = (() => {
       this.pord = this.origin ? this.orderFrom(this.origin[0], this.origin[1]) : null;
       this.image = this.ctx.createImageData(cols, rows);
       this.draw();
+      // a build that ends after the picture has gone far from the window (a slow phone, a fast scroll) lets go at once,
+      // as it would have on its way out had it been built then (far, below)
+      if (this.distant && COLUMN.matches) this.letGo();
     }
     /** each cell's place in the order the light reaches it, 0 first to 1 last: how far its cell is from the point
         (ox, oy), as fractions of the picture, measured against the farthest cell of the picture's own shape, so the
@@ -381,7 +419,7 @@ const SM = (() => {
       if (this.image) this.draw();
     }
     /** for a picture with two faces: 0 the first, 1 the second */
-    setFace(f, ms = 240) { if (this.pic.dataset.alt) this.full.src = f ? this.pic.dataset.alt : this.pic.dataset.first || (this.pic.dataset.first = this.full.getAttribute("src")); return this.to("face", f, ms); }
+    setFace(f, ms = 240) { if (this.pic.dataset.alt) this.hold(), this.full.src = f ? this.pic.dataset.alt : this.pic.dataset.first || (this.pic.dataset.first = this.full.getAttribute("src")); return this.to("face", f, ms); }
   }
 
   /* pictures are found, built when they come near the screen, and drawn in once */
@@ -391,16 +429,19 @@ const SM = (() => {
     if (e.isIntersecting) { near.add(bm); bm.load().then(() => { if (!bm.entered && !bm.pic.dataset.enter) { bm.entered = true; bm.to("show", 1, 320); } tick(); }).catch(() => bm.pic.classList.add("plain")); }
     else near.delete(bm);
   }), { rootMargin: "25% 0px" });
-  /* On a phone, a picture more than a screen and a half from the window lets go of its decoded images, and keeps only
-     the cells read from them, which are all it needs to be drawn. Each picture holds its images decoded so its cells
-     can be read again (on a resize, or a new colour), and with every picture of every stop the page had been through,
-     they came to some 75MB that an iPhone could never take back. As the picture comes near again they are decoded
-     afresh from the browser's cache and its cells read again, before it is on the screen. */
+  /* On a phone, a picture more than a screen and a half from the window lets go of its decoded images, its canvas's
+     pixels and the page's hidden copy of its image (letGo), and keeps only the cells read from them. Each picture holds
+     its images decoded so its cells can be read again (on a resize, or a new colour), and with every picture of every
+     stop the page had been through, they came to some 75MB that an iPhone could never take back; the hidden copies and
+     the canvases of the pictures far from the window were some 100MB more. As the picture comes near again it takes them
+     back from the browser's cache and is built again, before it is on the screen. */
   const far = new IntersectionObserver((es) => es.forEach((e) => {
     const bm = e.target._bm;
-    if (!bm || !bm.image) return;
+    if (!bm) return;
+    bm.distant = !e.isIntersecting;   // kept for a build that ends while the picture is far (steps)
+    if (!bm.image) return;
     if (!e.isIntersecting) {
-      if (COLUMN.matches && bm.imgs) { bm.imgs.forEach((im) => im.close && im.close()); bm.imgs = null; bm.loading = null; }
+      if (COLUMN.matches) bm.letGo();
     } else if (!bm.loading) bm.load().catch(() => {});
   }), { rootMargin: "150% 0px" });
   /** run fn once, as soon as el (or the stop it sits in) is within a screen of the window: rooms far down the page
