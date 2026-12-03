@@ -32,9 +32,10 @@
   const EDGES = [[0, 2], [2, 4], [4, 0], [1, 3], [3, 5], [5, 1]];
 
   /** a canvas W x H cells, each cell `cell` CSS pixels, backed at the screen's resolution: the spell is drawn in cells
-      and the canvas's transform scales them, so its lines come out smooth rather than as enlarged pixels */
-  const hires = (cv, W, H, cell) => {
-    const k = cell * Math.min(1.5, devicePixelRatio || 1);
+      and the canvas's transform scales them, so its lines come out smooth rather than as enlarged pixels. most, if
+      given, is the most canvas pixels a cell may take, whatever the screen (the room's circle on a phone, room-proto.js) */
+  const hires = (cv, W, H, cell, most = Infinity) => {
+    const k = Math.min(most, cell * Math.min(1.5, devicePixelRatio || 1));
     cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
     const c = cv.getContext("2d");
     c.setTransform(k, 0, 0, k, 0, 0);

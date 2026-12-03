@@ -330,7 +330,11 @@
     view = $(".rm-view", host); world = $(".rm-world", host); words = $(".rm-words", host); night = $(".rm-night", host);
     circle = $(".rm-circle", host); flash = $(".rm-flash", host); vig = $(".rm-vig", host);
     sky = $(".rm-sky", host); moon = $(".rm-moon", host); skip = $(".rm-ways", host); blooms = $$(".rm-bloom", host);
-    sharp = $(".rm-sharp", circle); soft = $(".rm-soft", circle); cctx = SM.spell.hires(sharp, N, N, 3.5); lastSpell = -1; softFor = -1;
+    /* on a phone the circle's canvas is held to four pixels a cell: at the screen's full resolution it came to 1575px
+       square (9.9MB, and its blurred copy 2.5MB more). At four a cell it is 1200px square, one canvas pixel to each of
+       the screen's where the circle is seen whole (about 400px wide at three to one); two a cell (600px) blurred the
+       runes' square cells and the thin rings */
+    sharp = $(".rm-sharp", circle); soft = $(".rm-soft", circle); cctx = SM.spell.hires(sharp, N, N, 3.5, SM.COLUMN.matches ? 4 : Infinity); lastSpell = -1; softFor = -1;
     echo = $(".rm-echo", host); echoG = echo.getContext("2d"); echoOn = false;
     glassEl = $(".rm-glass", host);
     roleCh = $$(".rm-c", host); roleN = -1;
@@ -817,6 +821,9 @@
     if (!built) return;
     cancelAnimationFrame(raf); raf = 0;
     SM.forget(host);
+    // the circle's canvases and the echoes' are emptied before they are let go: a phone frees a canvas's pixels only
+    // when it is collected, which can be long after the room is gone
+    [sharp, soft, echo].forEach((c) => { if (c) c.width = c.height = 0; });
     host.textContent = "";
     while (blobs.length) URL.revokeObjectURL(blobs.pop());
     built = ""; els = {}; pics = []; loads = []; blooms = []; roleCh = []; roleN = -1; lastSpell = -1; softFor = -1;
