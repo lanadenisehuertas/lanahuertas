@@ -24,9 +24,9 @@
 <!-- relative, like the images themselves, so the preload and the image are one request at "/" and at this file's own address -->
 <!-- the moon and the six doors are asked for at low priority: they are first seen only after the room, so the desk, the
      type and the scripts come first, and the veil still waits for all of them (magic-proto.js) -->
-<link rel="preload" href="art/moon-asleep.webp" as="image" fetchpriority="low">
+<link rel="preload" href="art/moon-asleep.webp" as="image" fetchpriority="low" media="(pointer: fine), (min-width: 601px) and (min-height: 501px)">
 <link rel="preload" href="art/room/desk-line.webp" as="image" fetchpriority="high">
-<link rel="preload" href="art/room/sky-stars.png" as="image" fetchpriority="high">
+<link rel="preload" href="art/room/sky-stars.webp" as="image" fetchpriority="high">
 <!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css depth-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
 <link rel="stylesheet" href="/samples/sleeping-moon/dist/9c62d9a8.css">
 <!-- /build -->
@@ -99,8 +99,8 @@
       <div class="stars" aria-hidden="true"></div>
       <svg class="chart" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true"></svg>
 
-      <!-- the corner flowers and moths are hidden on phones, so they wait to be near before they are fetched (the doors'
-           pictures are not cut smaller: the room at the start of the page shows the same files, larger) -->
+      <!-- the corner flowers and moths are hidden on phones, so they wait to be near before they are fetched (a phone is
+           given 320-wide copies of the doors, and the room at the start of the page asks for the same ones) -->
       <span class="pic orn o-tl" data-kind="line" data-enter="manual"><img class="full" src="art/e_moth.webp" width="744" height="396" alt="" loading="lazy"></span>
       <span class="pic orn o-tr" data-kind="line" data-enter="manual"><img class="full" src="art/e_lily.webp" width="457" height="904" alt="" loading="lazy"></span>
       <span class="pic orn o-bl" data-kind="line" data-enter="manual"><img class="full" src="art/e_lily.webp" width="457" height="904" alt="" loading="lazy"></span>
@@ -116,7 +116,7 @@
 
       <nav class="doors" id="doors" aria-label="Lana's work">
         <a class="door" href="#brands" data-stop="brands" data-door="Brands" data-line="Ten brands, each with a page of its own." style="--dx: -34.8; --cy: 12.2">
-          <span class="pic" data-enter="manual"><img class="full" src="art/c_brands.webp" width="520" height="336" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" src="art/c_brands.webp" srcset="art/w/samples/sleeping-moon/art/c_brands-320.webp 320w, art/c_brands.webp 520w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 520px" width="520" height="336" alt="" fetchpriority="low"></span>
           <span class="label"><i aria-hidden="true">I</i>Brands</span>
         </a>
         <a class="door" href="#posters" data-stop="posters" data-door="Posters" data-line="Eight one-off posters." style="--dx: -34.8; --cy: 25.4">
@@ -124,7 +124,7 @@
           <span class="label"><i aria-hidden="true">II</i>Posters</span>
         </a>
         <a class="door" href="#films" data-stop="films" data-door="Films" data-line="Eleven films and edits." style="--dx: -34.8; --cy: 38.6">
-          <span class="pic" data-enter="manual"><img class="full" src="art/c_films.webp" width="520" height="473" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" src="art/c_films.webp" srcset="art/w/samples/sleeping-moon/art/c_films-320.webp 320w, art/c_films.webp 520w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 520px" width="520" height="473" alt="" fetchpriority="low"></span>
           <span class="label"><i aria-hidden="true">III</i>Films</span>
         </a>
         <a class="door" href="#products" data-stop="products" data-door="Products" data-line="Apps and tools I designed and built." style="--dx: 34.8; --cy: 12.2">
@@ -132,11 +132,11 @@
           <span class="label"><i aria-hidden="true">IV</i>Products</span>
         </a>
         <a class="door" href="#about" data-stop="about" data-door="About" data-line="Who I am and where I have worked." style="--dx: 34.8; --cy: 25.4">
-          <span class="pic" data-enter="manual"><img class="full" src="art/c_about.webp" width="396" height="520" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" src="art/c_about.webp" srcset="art/w/samples/sleeping-moon/art/c_about-320.webp 320w, art/c_about.webp 396w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 396px" width="396" height="520" alt="" fetchpriority="low"></span>
           <span class="label"><i aria-hidden="true">V</i>About</span>
         </a>
         <a class="door" href="#talk" data-stop="talk" data-door="Contact" data-line="Write to me. I reply within two days." style="--dx: 34.8; --cy: 38.6">
-          <span class="pic" data-enter="manual"><img class="full" src="art/c_contact.webp" width="520" height="434" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" src="art/c_contact.webp" srcset="art/w/samples/sleeping-moon/art/c_contact-320.webp 320w, art/c_contact.webp 520w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 520px" width="520" height="434" alt="" fetchpriority="low"></span>
           <span class="label"><i aria-hidden="true">VI</i>Contact</span>
         </a>
       </nav>
@@ -180,7 +180,7 @@
 </main>
 
 <!-- build:js data.js moon.js journey.js | reel.js rooms.js stops.js | dawn-proto.js spell-proto.js room-proto.js depth-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | about-proto.js fix-proto.js desc-proto.js lean-proto.js -->
-<script src="/samples/sleeping-moon/dist/3955a9de.js"></script><script src="/samples/sleeping-moon/dist/454b11bc.js"></script><script src="/samples/sleeping-moon/dist/fdb5717e.js"></script><script src="/samples/sleeping-moon/dist/04334a3b.js"></script><script src="/samples/sleeping-moon/dist/d9b7d578.js"></script>
+<script src="/samples/sleeping-moon/dist/3955a9de.js"></script><script src="/samples/sleeping-moon/dist/2c92afa1.js"></script><script src="/samples/sleeping-moon/dist/7822c1e3.js"></script><script src="/samples/sleeping-moon/dist/04334a3b.js"></script><script src="/samples/sleeping-moon/dist/d9b7d578.js"></script>
 <!-- /build -->
 </body>
 </html>

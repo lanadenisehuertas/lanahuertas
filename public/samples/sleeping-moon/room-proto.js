@@ -46,6 +46,10 @@
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
   const SIX = ["brands", "posters", "films", "products", "about", "contact"];
   const SRC = (k) => (SIX.includes(k) ? `art/c_${k}.webp` : `art/room/${k}.webp`);
+  /* a phone draws the doors no wider than 100px, so it is given copies 320 wide (scripts/moon/variants.py) of the ones
+     that are wider than that. The same list is on the doors (magic-proto.html) and the dawn's six (stops.js), so each
+     picture is still one file wherever it hangs */
+  const SMALL = (k) => (["brands", "films", "about", "contact"].includes(k) ? ` srcset="art/w/samples/sleeping-moon/art/c_${k}-320.webp 320w, art/c_${k}.webp ${IMG[k][0]}w" sizes="(pointer: coarse) and (max-width: 600px) 100px, ${IMG[k][0]}px"` : "");
   const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the star's point j, as in spell-proto.js
   /* what Lana does, in the room's two lines. It sleeps like everything else, in a 1-bit cut of the type (the finer of
      the two, so every word reads from the first frame), and wakes letter by letter into the smooth italic as the scroll
@@ -299,7 +303,7 @@
       const bottom = Array.isArray(by) ? pos[by[0]].top + pos[by[0]].h * by[1] : by;
       pos[id] = { x, top: bottom - h, w, h, z, cy: bottom - h / 2, on: Array.isArray(by) ? by[0] : null };
     }
-    const img = (art) => `<img class="full" src="${SRC(art)}" width="${IMG[art][0]}" height="${IMG[art][1]}" alt="">`;
+    const img = (art) => `<img class="full" src="${SRC(art)}"${SMALL(art)} width="${IMG[art][0]}" height="${IMG[art][1]}" alt="">`;
     const piece = ([id, art, w]) => {
       const six = SIX.includes(id), line = art.endsWith("-line");
       // the desk is drawn as it is seen standing to the right of the eye, its left end showing; on the left of a room it
@@ -311,7 +315,7 @@
     const bs = r.r * 0.8;
     host.innerHTML = `<div class="rm-view" aria-hidden="true" style="width:${vw}px;height:${vh}px;perspective:${P}px">
         <div class="rm-world">
-          <img class="rm-sky" src="art/room/sky-stars.png" width="1600" height="1000" alt="" fetchpriority="high">
+          <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high">
           <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt=""></span></div>
           ${planes(set)}
           ${set.items.map(piece).join("")}
@@ -348,7 +352,7 @@
       shades: $$(".rm-shade", host),
       room: [...$$(".rm-leaf", host).filter((el) => el.dataset.id !== "window"), $(".rm-dust", host)].filter(Boolean),
     };
-    // (the star sky is a picture drawn once ahead of time, art/room/sky-stars.png, 380 stars from a fixed seed, as it was drawn
+    // (the star sky is a picture drawn once ahead of time, art/room/sky-stars.webp, 380 stars from a fixed seed, as it was drawn
     // here: drawing and encoding it held up the room, and the page's largest picture, by a long moment on a phone)
     rasterize();
     for (const [id] of set.items) if (!SIX.includes(id)) place(els[id], pos[id], 0);
@@ -371,7 +375,7 @@
   /** a standing picture at its place in the room, turned to face the camera */
   const place = (el, p, yaw) => { el.style.transform = `translate3d(${(p.x - p.w / 2).toFixed(1)}px,${p.top.toFixed(1)}px,${p.z}px) rotateY(${yaw.toFixed(2)}deg)`; };
   /* the night beyond the window, a far plane of sparse stars kept as single pixels, the room's one wide bitmap, is the
-     picture art/room/sky-stars.png (.rm-sky, in build): drawn at one pixel a cell and stretched five times by CSS
+     picture art/room/sky-stars.webp (.rm-sky, in build): drawn at one pixel a cell and stretched five times by CSS
      (room-proto.css), unsmoothed */
 
   /* ------------------------------------------------------------------ fitting the view to the screen; one size of cell */
