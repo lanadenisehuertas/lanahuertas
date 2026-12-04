@@ -307,11 +307,11 @@
     const FILMS = {
       psyclick: { shape: "wide", say: "Typing rhythm, drawn as bars. Flags for the clinician, never a diagnosis." },
       "design-research-check": { shape: "wide", say: "Real references first, then proposals, then a check of the render." },
-      bloom: { shape: "phone", film: ["loops/bloom.webp", "loops/bloom-poster.webp", 780, 1688], alt: "Bloom's cycle screen: days are tapped onto the calendar, symptoms are chosen, and today's plan turns to active recovery.",
+      bloom: { shape: "phone", film: ["loops/bloom.mp4", "loops/bloom-poster.webp", 780, 1688], alt: "Bloom's cycle screen: days are tapped onto the calendar, symptoms are chosen, and today's plan turns to active recovery.",
         say: "Cycle calendar, one-tap symptoms, a plan that follows the phase. Offline." },
-      algebrawl: { shape: "desk", film: ["loops/algebrawl.webp", "loops/algebrawl-poster.webp", 720, 450], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
+      algebrawl: { shape: "desk", film: ["loops/algebrawl.mp4", "loops/algebrawl-poster.webp", 720, 450], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
         say: "Duel Gauss, Newton or Fibonacci. Each right answer lands a hit." },
-      "debt-ledger": { shape: "phone", film: ["loops/debt.webp", "loops/debt-poster.webp", 780, 1688], alt: "Debt Payoff Ledger: an allowance of 3,200 pesos is entered, two debts are added, and the split sends 1,700 pesos to tuition.",
+      "debt-ledger": { shape: "phone", film: ["loops/debt.mp4", "loops/debt-poster.webp", 780, 1688], alt: "Debt Payoff Ledger: an allowance of 3,200 pesos is entered, two debts are added, and the split sends 1,700 pesos to tuition.",
         say: "Weekly allowance in. Food and school set aside, the rest to the nearest debt." },
     };
     const A = DATA.products.filter((p) => FILMS[p.id]), N = A.length, stage = $(".stage", products);
@@ -322,32 +322,30 @@
     /** the film plays on the current plate only, while its tab is the one open and it is not paused; quiet mode keeps
         the still. The landing page's recording plays only while its own tab is open */
     const seen = new IntersectionObserver((es) => { es.forEach((e) => (e.target._seen = e.isIntersecting)); play(); }, { rootMargin: "10% 0px" });
-    // the films are fetched only once the room is near: until then every plate shows its still (a film is half a megabyte)
+    // the films are fetched only once the room is near: until then every plate shows its still (a film is a few hundred kilobytes)
     let near = false;
     new IntersectionObserver((es) => { near = es[es.length - 1].isIntersecting; play(); }, { rootMargin: "100% 0px" }).observe(products);
     let close = false;
     new IntersectionObserver((es) => { close = es[es.length - 1].isIntersecting; play(); }, { rootMargin: "15% 0px" }).observe(products);
     const play = () => $$(".reel-plate", products).forEach((pl) => {
       // paged (phones too), the plates lie on top of one another, so every plate counts as seen: only the current one
-      // plays. Each film is an animated picture a phone keeps decoded, and four at once were enough to close the page
+      // plays. Each film a phone plays holds a decoder, and several at once are enough to close the page
       const first = $(".a-tab", pl);
       const now = pl.classList.contains("now"), on = near && (products.classList.contains("paged") ? now && pl._seen !== false : narrow.matches ? pl._seen : now), tab = pl._tab || (first && first.dataset.tab);
-      // a plate without a film has no loop to swap
-      const img = $(".a-loop", pl);
-      if (img) {
-        const want = on && tab === "film" && !paused && !SM.quiet() ? img.dataset.loop : img.dataset.poster;
-        if (img.getAttribute("src") !== want) img.setAttribute("src", want);
-      }
-      // the landing page's recording plays while its tab is open, and only then (it is fetched the first time it is wanted)
-      const v = $(".a-land-v", pl);
-      if (v) {
-        const go = on && close && tab === "land" && !paused && !SM.quiet();
-        if (go && !v.getAttribute("src")) v.src = v.dataset.src;
+      /** a video holds its file only while it plays: one that stops lets it go and shows its poster again, so at most
+          one keeps a media player alive (a phone closes a page that holds many) */
+      const run = (v, go) => {
+        if (!v) return;
+        if (go && !v.getAttribute("src")) { v.muted = true; v.src = v.dataset.src; }
         if (go && v.paused) v.play().catch(() => {});
-        // a recording that stops lets its file go, so at most one keeps a media player alive (a phone closes a page
-        // that holds many); its poster shows again in the meantime
         else if (!go && v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); }
-      }
+      };
+      // a plate without a film has no loop to run. The loop's still is fetched, like the loop, only once the room is near
+      const film = $(".a-loop", pl);
+      if (film && near && !film.poster) film.poster = film.dataset.poster;
+      run(film, on && tab === "film" && !paused && !SM.quiet());
+      // the landing page's recording plays while its tab is open, and only then (it is fetched the first time it is wanted)
+      run($(".a-land-v", pl), on && close && tab === "land" && !paused && !SM.quiet());
       const b = $(".a-pause", pl), what = tab === "land" ? "recording" : "film";
       if (!b) return;
       b.setAttribute("aria-pressed", String(paused));
@@ -461,7 +459,7 @@
       const tab = ([t, label], k) => `<button class="a-tab" type="button" role="tab" id="${id}-t-${t}" data-tab="${t}" aria-controls="${id}-p-${t}" aria-selected="${k === 0}" tabindex="${k === 0 ? 0 : -1}">${esc(label)}</button>`;
       // each pane carries its own shape (ar), which a browser frame takes on while that pane is open (a phone keeps its own)
       const pane = (t, inner, ar) => `<div class="a-pan" role="tabpanel" id="${id}-p-${t}" aria-labelledby="${id}-t-${t}" data-tab="${t}" data-ar="${ar}"${t === open ? "" : " hidden"}>${inner}</div>`;
-      const film = f.film ? pane("film", `<picture data-bloom="0.5 0.5"><img class="a-loop" loading="lazy" src="${f.film[1]}" data-loop="${f.film[0]}" data-poster="${f.film[1]}" width="${f.film[2]}" height="${f.film[3]}" alt="${esc(f.alt)}"></picture>`, `${f.film[2]} / ${f.film[3]}`) : "";
+      const film = f.film ? pane("film", `<div class="a-pic" data-bloom="0.5 0.5"><video class="a-loop" muted loop playsinline preload="none" data-src="${f.film[0]}" data-poster="${f.film[1]}" width="${f.film[2]}" height="${f.film[3]}" aria-label="${esc(f.alt)}"></video></div>`, `${f.film[2]} / ${f.film[3]}`) : "";
       const landP = land ? pane("land", `<video class="a-land-v" muted loop playsinline preload="none" poster="${land[1]}" data-src="${land[0]}" width="${land[2]}" height="${land[3]}" aria-label="The ${esc(p.t)} landing page, scrolled from top to bottom"></video>`, `${land[2]} / ${land[3]}`) : "";
       const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"></button>`, `${sw} / ${sh}`)).join("");
       return `<figure class="a-film a-view">
