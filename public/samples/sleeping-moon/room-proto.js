@@ -135,25 +135,55 @@
   /** a plane's bitmap: an <img> of drawing k at PK of its size, with the plane's transform (scaled back up by PS) */
   const pimg = (cls, k, tf) => `<img class="${cls}" data-ras="${k}" width="${Math.round(RAS[k][1] * PK)}" height="${Math.round(RAS[k][2] * PK)}" alt="" style="transform:${tf}${PS()}">`;
   const blobs = [];
-  /** draws every registered drawing into a bitmap and gives it to its <img>; if the browser will not let a drawing be
-      read back from a canvas, the <img> shows the drawing itself, which looks the same */
+  /* The planes are drawn ahead of time (scripts/moon/planes.mjs, run by build.mjs) at the densities below, one set of
+     files per room, so opening the page draws nothing: drawing them here held the main thread for most of a second on a
+     phone. A phone whose density sits a little under a baked one is given that one (never more than a fifth finer); any
+     other density, and any file that is missing, is drawn here as before. A file is named by a hash of what is drawn in
+     it, so a changed drawing can never be served an old picture. */
+  const BAKED = { tall: [0.44, 0.52, 0.7], side: [0.42, 0.56], wide: [1] };
+  const bakedPK = (key, pk) => BAKED[key].find((t) => t > pk - 0.005 && t <= pk * 1.2);
+  const hash = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(16).padStart(8, "0"); };
+  /** drawing k at pk of its size: the drawing's own address as an SVG, its size, and the name of its baked file */
+  const drawing = (k, pk) => {
+    const [vb, w, h, body] = RAS[k];
+    const W = Math.max(1, Math.round(w * pk)), H = Math.max(1, Math.round(h * pk));
+    const xml = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${W}" height="${H}">${body}</svg>`;
+    return { W, H, xml, file: `art/room/planes/${hash(xml)}.webp` };
+  };
+  /** draws one drawing into a bitmap and gives it to done as a canvas, or fail if it cannot be read back */
+  const drawPlane = (d, done, fail) => {
+    const src = new Image();
+    src.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = d.W; c.height = d.H;
+        c.getContext("2d").drawImage(src, 0, 0, d.W, d.H);
+        done(c, src.src);
+      } catch (_) { fail(src.src); }
+    };
+    src.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(d.xml);
+  };
+  /** gives every plane's <img> its bitmap: the baked file where there is one, otherwise drawn here; if the browser will
+      not let a drawing be read back from a canvas, the <img> shows the drawing itself, which looks the same */
   const rasterize = () => {
     while (blobs.length) URL.revokeObjectURL(blobs.pop());
+    const baked = BAKED[roomKey()].includes(PK);
     $$("img[data-ras]", host).forEach((im) => {
-      const [vb, w, h, body] = RAS[+im.dataset.ras] || [];
-      if (!body) return;
-      const W = Math.max(1, Math.round(w * PK)), H = Math.max(1, Math.round(h * PK));
-      const src = new Image();
-      src.onload = () => {
-        try {
-          const c = document.createElement("canvas"); c.width = W; c.height = H;
-          c.getContext("2d").drawImage(src, 0, 0, W, H);
-          c.toBlob((b) => { if (!b) { im.src = src.src; return; } const u = URL.createObjectURL(b); blobs.push(u); im.src = u; });
-        } catch (_) { im.src = src.src; }
-      };
-      src.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${W}" height="${H}">${body}</svg>`);
+      const k = +im.dataset.ras;
+      if (!RAS[k] || !RAS[k][3]) return;
+      const d = drawing(k, PK);
+      const live = () => drawPlane(d, (c, svgSrc) => {
+        try { c.toBlob((b) => { if (!b) { im.src = svgSrc; return; } const u = URL.createObjectURL(b); blobs.push(u); im.src = u; }); } catch (_) { im.src = svgSrc; }
+      }, (svgSrc) => { im.src = svgSrc; });
+      if (!baked) return live();
+      im.onerror = () => { im.onerror = null; live(); };
+      im.src = d.file;
     });
   };
+  /* scripts/moon/planes.mjs asks for the drawings of the room on screen, at every density it is baked at */
+  window.__roomPlanes = () => Promise.all(BAKED[roomKey()].flatMap((pk) => RAS.map((r, k) => (r[3] ? new Promise((done, fail) => {
+    const d = drawing(k, pk);
+    drawPlane(d, (c) => done([d.file, c.toDataURL("image/png")]), () => fail(new Error("could not draw " + d.file)));
+  }) : null)).filter(Boolean)));
   /** one rail and a crown moulding along a wall w wide and h tall, dotted like the rules of the moon's board, so the room is drawn
       in the same hand as the page it flies to */
   const rail = (w, h) => `<path d="M0 ${h * 0.74}H${w}M0 18H${w}" stroke="${DIM}" stroke-width="4" stroke-dasharray="4 12" fill="none"/>`;
@@ -297,6 +327,7 @@
     // the planes' drawing density (PK, above): about 2.4 device pixels for each pixel the view shows at rest, never more
     // than full size and never under a third
     PK = Math.round(Math.min(1, Math.max(0.33, (Math.min(SW / vw, SH / vh) * 2.4) / (devicePixelRatio || 1))) * 100) / 100;
+    PK = bakedPK(key, PK) || PK;
     pos = {};
     for (const [id, art, w, x, by, z] of set.items) {
       const h = (w * IMG[art][1]) / IMG[art][0];
