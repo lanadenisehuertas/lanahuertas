@@ -46,6 +46,10 @@
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
   const SIX = ["brands", "posters", "films", "products", "about", "contact"];
   const SRC = (k) => (SIX.includes(k) ? `art/c_${k}.webp` : `art/room/${k}.webp`);
+  /* a phone draws the doors no wider than 100px, so it is given copies 320 wide (scripts/moon/variants.py) of the ones
+     that are wider than that. The same list is on the doors (magic-proto.html) and the dawn's six (stops.js), so each
+     picture is still one file wherever it hangs */
+  const SMALL = (k) => (["brands", "films", "about", "contact"].includes(k) ? ` srcset="art/w/samples/sleeping-moon/art/c_${k}-320.webp 320w, art/c_${k}.webp ${IMG[k][0]}w" sizes="(pointer: coarse) and (max-width: 600px) 100px, ${IMG[k][0]}px"` : "");
   const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the star's point j, as in spell-proto.js
   /* what Lana does, in the room's two lines. It sleeps like everything else, in a 1-bit cut of the type (the finer of
      the two, so every word reads from the first frame), and wakes letter by letter into the smooth italic as the scroll
@@ -131,25 +135,55 @@
   /** a plane's bitmap: an <img> of drawing k at PK of its size, with the plane's transform (scaled back up by PS) */
   const pimg = (cls, k, tf) => `<img class="${cls}" data-ras="${k}" width="${Math.round(RAS[k][1] * PK)}" height="${Math.round(RAS[k][2] * PK)}" alt="" style="transform:${tf}${PS()}">`;
   const blobs = [];
-  /** draws every registered drawing into a bitmap and gives it to its <img>; if the browser will not let a drawing be
-      read back from a canvas, the <img> shows the drawing itself, which looks the same */
+  /* The planes are drawn ahead of time (scripts/moon/planes.mjs, run by build.mjs) at the densities below, one set of
+     files per room, so opening the page draws nothing: drawing them here held the main thread for most of a second on a
+     phone. A phone whose density sits a little under a baked one is given that one (never more than a fifth finer); any
+     other density, and any file that is missing, is drawn here as before. A file is named by a hash of what is drawn in
+     it, so a changed drawing can never be served an old picture. */
+  const BAKED = { tall: [0.44, 0.52, 0.7], side: [0.42, 0.56], wide: [1] };
+  const bakedPK = (key, pk) => BAKED[key].find((t) => t > pk - 0.005 && t <= pk * 1.2);
+  const hash = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(16).padStart(8, "0"); };
+  /** drawing k at pk of its size: the drawing's own address as an SVG, its size, and the name of its baked file */
+  const drawing = (k, pk) => {
+    const [vb, w, h, body] = RAS[k];
+    const W = Math.max(1, Math.round(w * pk)), H = Math.max(1, Math.round(h * pk));
+    const xml = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${W}" height="${H}">${body}</svg>`;
+    return { W, H, xml, file: `art/room/planes/${hash(xml)}.webp` };
+  };
+  /** draws one drawing into a bitmap and gives it to done as a canvas, or fail if it cannot be read back */
+  const drawPlane = (d, done, fail) => {
+    const src = new Image();
+    src.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = d.W; c.height = d.H;
+        c.getContext("2d").drawImage(src, 0, 0, d.W, d.H);
+        done(c, src.src);
+      } catch (_) { fail(src.src); }
+    };
+    src.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(d.xml);
+  };
+  /** gives every plane's <img> its bitmap: the baked file where there is one, otherwise drawn here; if the browser will
+      not let a drawing be read back from a canvas, the <img> shows the drawing itself, which looks the same */
   const rasterize = () => {
     while (blobs.length) URL.revokeObjectURL(blobs.pop());
+    const baked = BAKED[roomKey()].includes(PK);
     $$("img[data-ras]", host).forEach((im) => {
-      const [vb, w, h, body] = RAS[+im.dataset.ras] || [];
-      if (!body) return;
-      const W = Math.max(1, Math.round(w * PK)), H = Math.max(1, Math.round(h * PK));
-      const src = new Image();
-      src.onload = () => {
-        try {
-          const c = document.createElement("canvas"); c.width = W; c.height = H;
-          c.getContext("2d").drawImage(src, 0, 0, W, H);
-          c.toBlob((b) => { if (!b) { im.src = src.src; return; } const u = URL.createObjectURL(b); blobs.push(u); im.src = u; });
-        } catch (_) { im.src = src.src; }
-      };
-      src.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${W}" height="${H}">${body}</svg>`);
+      const k = +im.dataset.ras;
+      if (!RAS[k] || !RAS[k][3]) return;
+      const d = drawing(k, PK);
+      const live = () => drawPlane(d, (c, svgSrc) => {
+        try { c.toBlob((b) => { if (!b) { im.src = svgSrc; return; } const u = URL.createObjectURL(b); blobs.push(u); im.src = u; }); } catch (_) { im.src = svgSrc; }
+      }, (svgSrc) => { im.src = svgSrc; });
+      if (!baked) return live();
+      im.onerror = () => { im.onerror = null; live(); };
+      im.src = d.file;
     });
   };
+  /* scripts/moon/planes.mjs asks for the drawings of the room on screen, at every density it is baked at */
+  window.__roomPlanes = () => Promise.all(BAKED[roomKey()].flatMap((pk) => RAS.map((r, k) => (r[3] ? new Promise((done, fail) => {
+    const d = drawing(k, pk);
+    drawPlane(d, (c) => done([d.file, c.toDataURL("image/png")]), () => fail(new Error("could not draw " + d.file)));
+  }) : null)).filter(Boolean)));
   /** one rail and a crown moulding along a wall w wide and h tall, dotted like the rules of the moon's board, so the room is drawn
       in the same hand as the page it flies to */
   const rail = (w, h) => `<path d="M0 ${h * 0.74}H${w}M0 18H${w}" stroke="${DIM}" stroke-width="4" stroke-dasharray="4 12" fill="none"/>`;
@@ -293,13 +327,14 @@
     // the planes' drawing density (PK, above): about 2.4 device pixels for each pixel the view shows at rest, never more
     // than full size and never under a third
     PK = Math.round(Math.min(1, Math.max(0.33, (Math.min(SW / vw, SH / vh) * 2.4) / (devicePixelRatio || 1))) * 100) / 100;
+    PK = bakedPK(key, PK) || PK;
     pos = {};
     for (const [id, art, w, x, by, z] of set.items) {
       const h = (w * IMG[art][1]) / IMG[art][0];
       const bottom = Array.isArray(by) ? pos[by[0]].top + pos[by[0]].h * by[1] : by;
       pos[id] = { x, top: bottom - h, w, h, z, cy: bottom - h / 2, on: Array.isArray(by) ? by[0] : null };
     }
-    const img = (art) => `<img class="full" src="${SRC(art)}" width="${IMG[art][0]}" height="${IMG[art][1]}" alt="">`;
+    const img = (art) => `<img class="full" src="${SRC(art)}"${SMALL(art)} width="${IMG[art][0]}" height="${IMG[art][1]}" alt="">`;
     const piece = ([id, art, w]) => {
       const six = SIX.includes(id), line = art.endsWith("-line");
       // the desk is drawn as it is seen standing to the right of the eye, its left end showing; on the left of a room it
@@ -311,7 +346,7 @@
     const bs = r.r * 0.8;
     host.innerHTML = `<div class="rm-view" aria-hidden="true" style="width:${vw}px;height:${vh}px;perspective:${P}px">
         <div class="rm-world">
-          <img class="rm-sky" src="art/room/sky-stars.png" width="1600" height="1000" alt="" fetchpriority="high">
+          <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high">
           <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt=""></span></div>
           ${planes(set)}
           ${set.items.map(piece).join("")}
@@ -348,7 +383,7 @@
       shades: $$(".rm-shade", host),
       room: [...$$(".rm-leaf", host).filter((el) => el.dataset.id !== "window"), $(".rm-dust", host)].filter(Boolean),
     };
-    // (the star sky is a picture drawn once ahead of time, art/room/sky-stars.png, 380 stars from a fixed seed, as it was drawn
+    // (the star sky is a picture drawn once ahead of time, art/room/sky-stars.webp, 380 stars from a fixed seed, as it was drawn
     // here: drawing and encoding it held up the room, and the page's largest picture, by a long moment on a phone)
     rasterize();
     for (const [id] of set.items) if (!SIX.includes(id)) place(els[id], pos[id], 0);
@@ -371,7 +406,7 @@
   /** a standing picture at its place in the room, turned to face the camera */
   const place = (el, p, yaw) => { el.style.transform = `translate3d(${(p.x - p.w / 2).toFixed(1)}px,${p.top.toFixed(1)}px,${p.z}px) rotateY(${yaw.toFixed(2)}deg)`; };
   /* the night beyond the window, a far plane of sparse stars kept as single pixels, the room's one wide bitmap, is the
-     picture art/room/sky-stars.png (.rm-sky, in build): drawn at one pixel a cell and stretched five times by CSS
+     picture art/room/sky-stars.webp (.rm-sky, in build): drawn at one pixel a cell and stretched five times by CSS
      (room-proto.css), unsmoothed */
 
   /* ------------------------------------------------------------------ fitting the view to the screen; one size of cell */

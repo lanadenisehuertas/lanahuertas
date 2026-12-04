@@ -166,6 +166,8 @@
        whose own place changes as it sticks), the hold's, and each letter's place in its line for the pens. Read only
        when the page has changed size, in the read pass, never in the scrub */
     let gen = -1, gw = -1, dirty = true, holdTop = 0, holdH = 0, landAt = 0;
+    // About's own size when its lines were last read, and the hold's place below About's top
+    let readH = -1, readVH = -1, holdIn = 0;
     const meEl = $(".me"), aboutEl = $("#about");
     /* nothing is read while About is far from the window: on a phone it is skipped (content-visibility, lean-proto.css),
        and reading a line inside it made the browser lay the whole of About out, every time the page grew as a picture
@@ -173,17 +175,30 @@
     let placed = false;
     const place = () => {
       if (!dirty && gen === SM.placedGen && gw === SM.vw) return;
-      if (aboutEl) { const w = SM.where(aboutEl); if (w.top > 3 * w.vh || w.bottom < -3 * w.vh) { placed = false; return; } }
-      dirty = false; gen = SM.placedGen; gw = SM.vw; placed = true;
+      const w = aboutEl ? SM.where(aboutEl) : null;
+      if (w && (w.top > 3 * w.vh || w.bottom < -3 * w.vh)) { placed = false; return; }
       const y = SM.y;
+      /* most changes of size are other stops growing or shrinking above this one. While About itself is the size it was
+         (and the window, and the fonts), each line is where it was below About's top, so the lines move with that top,
+         which the page already keeps (SM.where), and nothing is read: reading them all laid the page out on the spot */
+      if (w && !dirty && gw === SM.vw && readVH === SM.vh && readH === w.h) {
+        gen = SM.placedGen; placed = true;
+        const top = w.top + y;
+        holdTop = top + holdIn;
+        for (const it of items) { it.top = top + it.in; it.P = null; }
+        return;
+      }
+      dirty = false; gen = SM.placedGen; gw = SM.vw; readVH = SM.vh; readH = w ? w.h : -1; placed = true;
       const hr = holdEl?.isConnected ? holdEl.getBoundingClientRect() : null;
       if (hr) { holdTop = hr.top + y; holdH = hr.height; }
       // how far below the stop's top the hold starts: where the statement is when a jump lands on About
-      if (aboutEl) landAt = holdTop - (aboutEl.getBoundingClientRect().top + y);
+      const aboutTop = w ? w.top + y : 0;
+      if (aboutEl) landAt = holdIn = holdTop - aboutTop;
       const meTop = meEl ? meEl.getBoundingClientRect().top : 0;
       for (const it of items) {
         const r = (it.anc || it.el).getBoundingClientRect();
         it.top = r.top + y;
+        it.in = it.top - aboutTop;
         // a line in the hold keeps its place in the held statement, which does not change as the statement sticks
         if (it.hold) it.o = r.top - meTop;
         it.P = null;

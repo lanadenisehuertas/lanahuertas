@@ -3,6 +3,7 @@
 //     node scripts/moon/build.mjs
 //
 // Run it after editing any stylesheet or script in public/samples/sleeping-moon, and commit what it writes.
+// It ends by drawing the intro room's planes ahead of time (planes.mjs, which needs Chrome).
 //
 // Each page lists its own stylesheets and scripts, in their load order, inside a build comment, and the line after
 // the comment is the tag that loads the bundle made from them:
@@ -29,6 +30,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, unlinkSync, exists
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { bake } from "./planes.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SITE = join(ROOT, "public", "samples", "sleeping-moon");
@@ -87,3 +89,4 @@ for (const page of PAGES) {
 for (const f of existsSync(DIST) ? readdirSync(DIST) : []) {
   if (/^[0-9a-f]{8}\.(css|js)$/.test(f) && !used.has(f)) { unlinkSync(join(DIST, f)); console.log(`removed dist/${f}`); }
 }
+await bake();

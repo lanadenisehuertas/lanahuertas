@@ -79,10 +79,10 @@
           <p class="cal-key">One moon a year, full by now.</p>
         </div>
         <div class="cal-pin">
-          <span class="pic cal-moon" data-kind="moon" data-enter="manual" data-phase="${phase(0).toFixed(3)}"><img class="full" src="art/moon-plain.webp" width="640" height="640" alt="" loading="lazy"></span>
+          <span class="pic cal-moon" data-kind="moon" data-enter="manual" data-phase="${phase(0).toFixed(3)}"><img class="full" src="art/moon-plain.webp" srcset="art/w/samples/sleeping-moon/art/moon-plain-320.webp 320w, art/moon-plain.webp 640w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 640px" width="640" height="640" alt="" loading="lazy"></span>
           <div class="cal-year" aria-hidden="true"><div class="cal-roll">${Y.map(([y]) => `<span>${y}</span>`).join("")}</div></div>
           <nav class="cal-moons" aria-label="Go to a year">${Y.map(([y], k) => `<a class="mo" href="#yr-${y}" data-k="${k}" aria-label="${y}">
-            <span class="pic mo-pic" data-kind="moon" data-phase="${phase(k).toFixed(3)}"><img class="full" src="art/moon-plain.webp" width="640" height="640" alt="" loading="lazy"></span><span class="mo-y">${y}</span></a>`).join("")}</nav>
+            <span class="pic mo-pic" data-kind="moon" data-phase="${phase(k).toFixed(3)}"><img class="full" src="art/moon-plain.webp" srcset="art/w/samples/sleeping-moon/art/moon-plain-320.webp 320w, art/moon-plain.webp 640w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 640px" width="640" height="640" alt="" loading="lazy"></span><span class="mo-y">${y}</span></a>`).join("")}</nav>
         </div>
       </div>
       <ol class="yrs">${Y.map(([y, list]) => `<li class="yr" id="yr-${y}">
@@ -177,7 +177,10 @@
     // the six door objects come back at dawn, three on each side of the sun, each a link back to its room; the
     // letter's own object goes to the address
     const SIX = [["brands", "Brands", 420, 271], ["posters", "Posters", 216, 420], ["films", "Films", 420, 382], ["products", "Products", 213, 420], ["about", "About", 320, 420], ["contact", "Write to me", 420, 351]];
-    const sixA = ([k, n, w, h]) => `<a href="${k === "contact" ? "#t-mail" : "#" + k}" aria-label="${n}"><span class="pic" data-kind="paint" data-lift="1" style="--ar:${w} / ${h}"><img class="full" src="art/c_${k}.webp" width="${w}" height="${h}" alt="" loading="lazy"></span></a>`;
+    // the doors' own files and phone copies (the same list as magic-proto.html's doors, whose widths these are)
+    const WIDE = { brands: 520, films: 520, about: 396, contact: 520 };
+    const small = (k) => (WIDE[k] ? ` srcset="art/w/samples/sleeping-moon/art/c_${k}-320.webp 320w, art/c_${k}.webp ${WIDE[k]}w" sizes="(pointer: coarse) and (max-width: 600px) 100px, ${WIDE[k]}px"` : "");
+    const sixA = ([k, n, w, h]) => `<a href="${k === "contact" ? "#t-mail" : "#" + k}" aria-label="${n}"><span class="pic" data-kind="paint" data-lift="1" style="--ar:${w} / ${h}"><img class="full" src="art/c_${k}.webp"${small(k)} width="${w}" height="${h}" alt="" loading="lazy"></span></a>`;
     mount.innerHTML = `<div class="dawnboard">
       <div class="t-head">
         <h2 class="t-big">Let's talk</h2>

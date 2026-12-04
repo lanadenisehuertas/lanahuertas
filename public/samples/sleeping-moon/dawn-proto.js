@@ -223,23 +223,26 @@
     for (let n = 0; n < 9; n++) z.insertAdjacentHTML("afterbegin", `<i class="vs-dust${n % 3 ? "" : " big"}" style="left:${(4 + r() * 92).toFixed(1)}%;top:${(4 + r() * 92).toFixed(1)}%"></i>`);
   });
   // the visitors' stars, from the guestbook; while it cannot be reached only Lana's and Peanut's are shown
-  fetch("/api/garden", { headers: { Accept: "application/json" } }).then((r) => r.json()).then((d) => {
-    if (!d || !d.live || !Array.isArray(d.flowers)) return;
-    d.flowers.slice().reverse().forEach((f) => {
-      // the guestbook sends Lana's and Peanut's along with the visitors' (their ids start "seed-"); they are already
-      // in the sky above, so they are left out here and never counted as a visitor's
-      if (!f || !f.name || String(f.id || "").startsWith("seed-")) return;
-      // one this visitor left is already in the sky where they put it: it is now shown for everyone, so it stops
-      // saying it is waiting
-      const own = list.find((v) => v.mine && v.id && v.id === f.id);
-      if (own) { own.pending = false; return; }
-      const v = { name: String(f.name), note: String(f.note || ""), kind: FROM_KIND[f.kind] || "star", color: FROM_COL[f.color] || "lilac", ...spot(f.id || f.name + f.t) };
-      list.push(v); zones[zoneOf(v.x)].append(starEl(v));
-    });
-    mine.forEach((m) => { if (m.pending && list.some((v) => v.mine && v.id === m.id && !v.pending)) m.pending = false; });
-    keepMine();
-    count();
-  }).catch(() => {});
+  // it is asked for only once the last stop is within a screen of the window, so a visit that never gets there asks nothing
+  SM.whenNear(end, () => {
+    fetch("/api/garden", { headers: { Accept: "application/json" } }).then((r) => r.json()).then((d) => {
+      if (!d || !d.live || !Array.isArray(d.flowers)) return;
+      d.flowers.slice().reverse().forEach((f) => {
+        // the guestbook sends Lana's and Peanut's along with the visitors' (their ids start "seed-"); they are already
+        // in the sky above, so they are left out here and never counted as a visitor's
+        if (!f || !f.name || String(f.id || "").startsWith("seed-")) return;
+        // one this visitor left is already in the sky where they put it: it is now shown for everyone, so it stops
+        // saying it is waiting
+        const own = list.find((v) => v.mine && v.id && v.id === f.id);
+        if (own) { own.pending = false; return; }
+        const v = { name: String(f.name), note: String(f.note || ""), kind: FROM_KIND[f.kind] || "star", color: FROM_COL[f.color] || "lilac", ...spot(f.id || f.name + f.t) };
+        list.push(v); zones[zoneOf(v.x)].append(starEl(v));
+      });
+      mine.forEach((m) => { if (m.pending && list.some((v) => v.mine && v.id === m.id && !v.pending)) m.pending = false; });
+      keepMine();
+      count();
+    }).catch(() => {});
+  });
 
   let lit = null;
   const show = (b) => {
