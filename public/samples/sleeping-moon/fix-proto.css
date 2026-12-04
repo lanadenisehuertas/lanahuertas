@@ -1,7 +1,7 @@
 /* Prototype: accessibility fixes from the final audit (fix-proto.js). */
 
 /* the dawn ending: the masthead and foot in deep ink, which reads at AA on the pink sky (lilac ink did not, 3.95:1) */
-body:has(#talk.current) .mast, body:has(#talk.current) .foot { --ink: #2b1470 !important; --text: #2b1470 !important; }
+body.at-talk:not(#_) .mast, body.at-talk:not(#_) .foot { --ink: #2b1470 !important; --text: #2b1470 !important; }
 
 /* the phone menu's button stays above the open menu, so it can always close it */
 .menu-open #menu { position: relative; z-index: 61; }

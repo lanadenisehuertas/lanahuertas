@@ -101,7 +101,10 @@
   layer.setAttribute("aria-hidden", "true");
   const pool = Array.from({ length: 22 }, () => layer.appendChild(Object.assign(document.createElement("i"), { className: "spk" })));
   let next = 0, tint = "#fff1c9";
-  const retint = () => { tint = SM.stop?.dataset.sky === "dawn" ? "#fffdf4" : (SM.stop && getComputedStyle(SM.stop).getPropertyValue("--mark").trim()) || "#fff1c9"; };
+  // the sparks take the stop's --mark. It is one colour on every stop (moon.css, reel.css, stops.css) except the dawn,
+  // whose sparks are nearly white, so it is looked up here: asking the browser for it restyled the page at every stop
+  const MARK = { dawn: "#fffdf4" };
+  const retint = () => { tint = MARK[SM.stop?.dataset.sky] || "#fff1c9"; };
   SM.onStop?.(retint);
   const spark = (x, y, spread = 14, small = false) => {
     const el = pool[next++ % pool.length], a = Math.random() * 6.28, d = spread * (0.5 + Math.random());
@@ -148,16 +151,22 @@
   /* headings the scroll writes */
   const written = $$("#talk .end-h, #talk .t-big").map((h) => { SM.type(h); h.classList.add("wtype"); return h; });
   // read in the page's read pass, written in a scrub, so the headings cost no layout of their own while the page moves
-  const writtenAt = () => written.map((h) => {
+  // and read only while Contact is near: from further off every heading is out of reach of the window anyway
+  const talkEl = $("#talk");
+  const writtenAt = () => {
+    const w = talkEl && SM.where(talkEl);
+    if (w && (w.top > w.vh * 2 || w.bottom < -w.vh)) return [];
+    return written.map((h) => {
     const r = h.getBoundingClientRect(), H = SM.vh;
     if (r.top > H * 1.2 || r.bottom < -H * 0.2) return -1;
     return Math.round(clamp((H * 0.96 - r.top) / (H * 0.42)) * h._ch.length);
   });
+  };
   let writtenRead = null;
   SM.measure(() => { writtenRead = writtenAt(); });
   SM.scrub(() => {
     const ns = writtenRead || writtenAt(); writtenRead = null;
-    written.forEach((h, i) => { const n = ns[i]; if (n >= 0 && h._n !== n) { h._n = n; h._ch.forEach((c, j) => c.classList.toggle("w", j < n)); } });
+    written.forEach((h, i) => { const n = ns[i] ?? -1; if (n >= 0 && h._n !== n) { h._n = n; h._ch.forEach((c, j) => c.classList.toggle("w", j < n)); } });
   });
 
   /* ================================================================ the star chart: every work, one click away */

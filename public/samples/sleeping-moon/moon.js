@@ -79,6 +79,17 @@ const SM = (() => {
 
   /* ====================================================================== bitmap */
   const all = new Set(), near = new Set();
+  /* Each picture's size and place are read when the browser has just laid the page out and says they changed, and kept,
+     so a build in the middle of a scroll asks the page nothing: asking laid the page out there and then. A picture that
+     is skipped or hidden says nothing worth keeping (no size), and is read when it is built. A window that changes size
+     forgets them all first, and they are said again. */
+  const sizes = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => {
+    const bm = e.target._bmOf, f = bm.full, w = f.offsetWidth, h = f.offsetHeight;
+    bm.box = w && h ? { w, h, left: f.offsetLeft, top: f.offsetTop } : null;
+  })) : null;
+  const watch = (b) => { if (sizes && b.full) { sizes.observe(b.full); sizes.observe(b.pic); } };
+  const unwatch = (b) => { if (sizes && b.full) { sizes.unobserve(b.full); sizes.unobserve(b.pic); } };
+  addEventListener("resize", () => all.forEach((b) => { b.box = null; unwatch(b); watch(b); }));
   /* Pictures that have loaded are built one after another, each in a task of its own between frames, never several in
      one go: a build reads the picture's size and its pixels, and when a scroll brings many pictures near at once,
      building them all together held up the frames of that scroll for a long moment. A task builds what it can in a few
@@ -112,6 +123,12 @@ const SM = (() => {
       this.phase = pic.dataset.phase ? +pic.dataset.phase : 1;   // a moon's lit part: 1 full, 0.5 half, 0 new
       this.timers = {};
       all.add(this);
+      if (this.full) { this.full._bmOf = pic._bmOf = this; watch(this); }
+    }
+    /** the image's size and place in the picture: kept by the size observer (sizes, below), read only if it has not
+        yet said */
+    measure() {
+      return this.box || { w: this.full.offsetWidth, h: this.full.offsetHeight, left: this.full.offsetLeft, top: this.full.offsetTop };
     }
     async load() {
       if (this.loading) return this.loading;
@@ -236,9 +253,9 @@ const SM = (() => {
         puts it all in place together, and a part left over from a build that a newer one has overtaken puts nothing */
     *steps() {
       if (!this.imgs) return;
-      const w = this.full.offsetWidth, h = this.full.offsetHeight;
+      const { w, h, left, top } = this.measure();
       if (!w || !h) return;
-      const gen = (this.gen = (this.gen || 0) + 1), left = this.full.offsetLeft, top = this.full.offsetTop;
+      const gen = (this.gen = (this.gen || 0) + 1);
       const cs = getComputedStyle(this.pic);
       this.ink = rgb(cs.getPropertyValue("--ink") || "#b9a2ff");
       this.paper = this.kind === "photo" || this.kind === "paint" ? rgb(cs.getPropertyValue("--ground") || "#0c0620") : null;
@@ -496,7 +513,7 @@ const SM = (() => {
       itself down on a phone hands its pictures back this way, room-proto.js) */
   const forget = (scope) => all.forEach((b) => {
     if (!scope.contains(b.pic)) return;
-    all.delete(b); near.delete(b); io.unobserve(b.pic); far.unobserve(b.pic);
+    all.delete(b); near.delete(b); io.unobserve(b.pic); far.unobserve(b.pic); unwatch(b);
     Object.values(b.timers).forEach((t) => { cancelAnimationFrame(t); clearTimeout(t); });
     b.gen = (b.gen || 0) + 1;
     if (b.imgs) b.imgs.forEach((im) => im.close && im.close());
@@ -952,6 +969,10 @@ const SM = (() => {
     if (current === s) return;
     const prev = current; current = s;
     stops.forEach((x) => x.classList.toggle("current", x === s));
+    // the dawn changes the bands' look: said on the body, so the stylesheets need no body:has(), which the browser
+    // re-checks as classes change anywhere in the page, as they do all through a scroll (:not(#_) keeps the weight the
+    // rules had with the id inside :has)
+    document.body.classList.toggle("at-talk", s.id === "talk");
     if (issue) issue.textContent = s.dataset.label || "";
     if (route) {
       $$("a[data-stop]", route).forEach((a) => a.setAttribute("aria-current", String(a.dataset.stop === s.id)));

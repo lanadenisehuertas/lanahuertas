@@ -151,10 +151,10 @@ dialog.atlas[open] { animation: at-in 200ms linear both; }
   .route a i { font-size: 16px; }
   .route .home { font-size: 16px; }
   /* at the dawn ending the foot's line goes, so the letter and its maker have the whole height */
-  body:has(#talk.current) .foot { display: none; }
+  body.at-talk:not(#_) .foot { display: none; }
 }
 /* at the dawn ending the foot's fade would wash out the links under the letter */
-body:has(#talk.current) .foot::before { opacity: 0; }
+body.at-talk:not(#_) .foot::before { opacity: 0; }
 /* the masthead's shade reaches the very top and sides of the window, so nothing scrolling under it is ever seen cut in
    half in the gap above it */
 .mast::before { inset: calc(-1 * var(--edge)) calc(-1 * var(--edge)) -70% calc(-1 * var(--edge)); background: linear-gradient(var(--ground) 60%, transparent); }
