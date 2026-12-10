@@ -171,3 +171,8 @@ img.rm-pl, img.rm-beam, .rm-hang img { display: block; max-width: none; }
 /* they rest while the room is off screen or the camera has gone through the window (.rm-rest), and the window's night
    rests once the moon has risen in its place (.rm-off) */
 .rm-rest .rm-drape, .rm-rest .rm-glass > *, .rm-rest .rm-dust i, .rm-glass.rm-off > * { animation-play-state: paused; }
+
+/* the wide room's three rendered layers (room-proto.js, blenderPlanes): they never take the pointer, and the wall's shade
+   is a black box cut to the wall's own shape by the wall's picture */
+.rm-bb { display: block; max-width: none; pointer-events: none; }
+.rm-shade.rm-bb { background: #04020d; }
