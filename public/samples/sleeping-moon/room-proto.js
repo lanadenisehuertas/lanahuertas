@@ -42,7 +42,7 @@
                     // the side walls are short and the room reads as a room, not a corridor)
 
   /* the pictures: [width, height] of each file */
-  const IMG = { "frame-line": [1920, 1080], "frame-tall-line": [1080, 1920], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
+  const IMG = { "frame-line": [2560, 1440], "frame-tall-line": [1296, 2400], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
   const SIX = ["brands", "posters", "films", "products", "about", "contact"];
   const SRC = (k) => (SIX.includes(k) ? `art/c_${k}.webp` : `art/room/${k}.webp`);
@@ -77,12 +77,12 @@
       name: { top: 706, role: 28 }, cell: 0.5,
       // the room is three pictures (blenderPlanes), so the camera only drifts in, level, and the pointer slides the near
       // layer over the far one
-      blender: true, res: [1920, 1080], layers: "", near: -376, hole: { x0: 788, x1: 1098, y0: 161, y1: 725 }, look: { x: 90, y: 50 },
+      blender: true, res: [2560, 1440], px: 0.75, layers: "", near: -376, hole: { x0: 1108, x1: 1418, y0: 341, y1: 905 }, look: { x: 90, y: 50 },
       cams: [{ x: 0, y: 0, z: 120, pitch: 0 }, { x: 0, y: 0, z: -240, pitch: 0 }],
       ring: { x: -16, y: -94, z: -560, r: 260, out: -2200 },
       items: [
         // the window's frame and curtains: one picture, as large as the wall's, hung just in front of it
-        ["window", "frame-line", 2107, 0, 593, -992],
+        ["window", "frame-line", 2810, 0, 790, -992],
         // where the render shows them, at their own depths (the cards, phone and projector stand on the furniture's layer)
         ["about", "about", 154, 388, -76, -982],
         ["contact", "contact", 108, -70, 214, -975],
@@ -98,7 +98,7 @@
       view: { w: 720, h: 1280 }, box: { w: 900, h: 1200, back: -1000, front: 700 },
       name: { top: 150, role: 36 }, cell: 0.5,
       // its own render (a narrower room, art-src/room-blender, VARIANT tall), hung the same way as the wide one's
-      blender: true, res: [1080, 1920], layers: "-tall", near: -470, hole: { x0: 397, x1: 682, y0: 713, y1: 1230 },
+      blender: true, res: [1296, 2400], px: 720 / 1080, layers: "-tall", near: -470, hole: { x0: 505, x1: 790, y0: 953, y1: 1470 },
       cams: [{ x: 0, y: 0, z: 150, pitch: 0 }, { x: 0, y: 0, z: -220, pitch: 0 }],
       ring: { x: 0, y: 12, z: -560, r: 200, out: -2200 },
       // the moon's stop comes up from below on phones, under the night, and reaches the top at 5 screens, where the stage
@@ -107,7 +107,7 @@
       // up the page with it while the circle dissolves, and nothing ever stands still over the page as it scrolls under
       beat: { push: [2.98, 3.95], land: [3.95, 4.85], night: [5.0, 5.2], cout: [5.0, 5.16], mout: [5.04, 5.2] },
       items: [
-        ["window", "frame-tall-line", 1352, 0, 1202, -992],
+        ["window", "frame-tall-line", 1622, 0, 1502, -992],
         ["about", "about", 141, 428, -5, -982],
         ["contact", "contact", 113, 65, 352, -975],
         ["posters", "posters", 201, -106, 508, -780],
@@ -218,10 +218,11 @@
   /* the wide room is rendered in Blender (art-src/room-blender) as three flat layers hung in the room's own perspective:
      the wall, with a real hole where the window is (the moon and the window's night show through it); the window's frame
      and curtains, which fade as the camera comes close; and the furniture, nearer the eye. Sized so that at the first view
-     one rendered pixel is view.w / 1920 of the view's, and the six stand where the render shows their places */
+     one rendered pixel is px of the view's, and the six stand where the render shows their places. Each render has a
+     margin round the view's own frame, so the room still fills a screen whose shape the view does not */
   const blenderPlanes = (set) => {
     RAS = [];
-    const c0 = set.cams[0], [RW, RH] = set.res, K = set.view.w / RW, back = set.box.back;
+    const c0 = set.cams[0], [RW, RH] = set.res, K = set.px, back = set.box.back;
     const s = (z) => (K * (P - (z - c0.z))) / P;
     const sw = s(back), { x0, x1, y0, y1 } = set.hole;
     const gx = (x0 - RW / 2) * sw + c0.x, gy = (y0 - RH / 2) * sw + c0.y, gw = (x1 - x0) * sw, gh = (y1 - y0) * sw;
@@ -490,6 +491,9 @@
     // the six keep clear of the frame's sides, and of the masthead and the foot, which lie over the stage
     const band = Math.max(4.2 * U, 48);
     edge = { x: 12, t: band * 1.1, b: SM.COLUMN.matches ? 16 : band };
+    // the role's two lines keep clear of the foot, which lies over the stage, however the screen's shape fits the view
+    // (the scroll cue under them may run on under the foot)
+    words.style.top = Math.min(set.name.top, set.view.h / 2 + (SH / 2 - edge.b - 12) / kv - (role ? role.offsetHeight : 0)).toFixed(1) + "px";
   };
 
   /* ------------------------------------------------------------------ waking: by the pointer or a tap, or as it lifts */

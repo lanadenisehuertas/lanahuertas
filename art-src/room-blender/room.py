@@ -29,7 +29,10 @@ VARIANT = globals().get("VARIANT", "wide")
 TALL = VARIANT == "tall"
 OUT = os.path.join(HERE, "out-tall" if TALL else "out")
 os.makedirs(OUT, exist_ok=True)
-RES = (1080, 1920) if TALL else (1920, 1080)
+BASE = (1080, 1920) if TALL else (1920, 1080)       # the frame the room is composed for
+# rendered with a margin round it at the same scale, so the room still fills a screen of another shape (the page fits
+# the frame inside the screen, and the margin covers the rest)
+RES = (1296, 2400) if TALL else (2560, 1440)
 random.seed(7)
 
 # ------------------------------------------------------------------ a scene of its own, so nothing open is touched
@@ -390,12 +393,12 @@ for i in range(48):
 
 # ------------------------------------------------------------------ eye and light
 cam_data = bpy.data.cameras.new("eye")
-cam_data.lens, cam_data.sensor_width, cam_data.sensor_fit = (69 if TALL else 54), 36, "HORIZONTAL"
+cam_data.lens, cam_data.sensor_width, cam_data.sensor_fit = (69 if TALL else 54), 36 * RES[0] / BASE[0], "HORIZONTAL"
 cam = bpy.data.objects.new("eye", cam_data)
 coll.objects.link(cam)
 cam.location = (0.0, -14.0, 4.55) if TALL else (0.18, -20.8, 4.55)
 cam.rotation_euler = (math.radians(90), 0, 0)       # level, so that every upright stays upright
-cam_data.shift_y = 0.0 if TALL else -0.057
+cam_data.shift_y = 0.0 if TALL else -0.057 * max(BASE) / max(RES)   # the same shift in pixels
 scene.camera = cam
 
 world = bpy.data.worlds.get("room_w") or bpy.data.worlds.new("room_w")
