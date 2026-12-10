@@ -1,9 +1,9 @@
-/* Prototype: the room. The page opens inside a quiet study at night, built as a real 3D room (CSS 3D planes and
-   standing pictures in one perspective). Everything but the work is drawn in line: the walls, floor and ceiling are black
-   planes with a few engraved lilac lines, the desk and the side table are line drawings, and the window is the one
-   picture beside the work. The six things of the work (the cards and the phone on the desk, the projector on the
-   table, the easel on the floor, the mirror on the wall, the letter on the sill) are the only bitmaps: asleep in lilac,
-   and woken into colour for good by the pointer or a tap.
+/* Prototype: the room. The page opens inside a quiet study at night, a 3D room modelled and lit in Blender
+   (art-src/room-blender) and rendered as engraved, dithered line art in three layers that hang in one CSS 3D
+   perspective: the wall (with a real hole where the window is), the window's frame and curtains, and the furniture
+   (blenderPlanes). Wide screens and phones each have their own render. The six things of the work (the cards and the
+   phone on the desk, the projector on the table, the easel on the floor, the mirror on the wall, the letter on the
+   sill) stand in it as pictures of their own: asleep in lilac, and woken into colour for good by the pointer or a tap.
    One story, scrubbed by the scroll:
      the camera drifts a short way toward the window and a little to the side, just enough for the near things to slide
      past the far ones and show the room's depth (the pointer moves it a touch the same way); the room says only what
@@ -42,7 +42,7 @@
                     // the side walls are short and the room reads as a room, not a corridor)
 
   /* the pictures: [width, height] of each file */
-  const IMG = { window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
+  const IMG = { "frame-line": [2560, 1440], "frame-tall-line": [1296, 2400], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
   const SIX = ["brands", "posters", "films", "products", "about", "contact"];
   const SRC = (k) => (SIX.includes(k) ? `art/c_${k}.webp` : `art/room/${k}.webp`);
@@ -72,40 +72,48 @@
   const SETS = {
     wide: {
       view: { w: 1440, h: 810 }, box: { w: 1400, h: 800, back: -1000, front: 600 },
-      name: { top: 618, role: 30 },
-      // the camera's drift: from the first view to the last before the push, a short way in and a little to the left,
-      // on a straight line (a sideways step, not a turn, so the near pieces slide past the far wall and show the depth)
-      cams: [{ x: 40, y: -40, z: 120, pitch: -3.5 }, { x: 0, y: -46, z: -240, pitch: -3 }],
-      ring: { x: 0, y: -60, z: -560, r: 260, out: -2200 },
+      // the role sits low on the floor, under the furniture and the easel; the six sleep in finer cells, to match the
+      // rendered room's own dither (cell, a share of the usual size)
+      name: { top: 706, role: 28 }, cell: 0.5,
+      // the room is three pictures (blenderPlanes), so the camera only drifts in, level, and the pointer slides the near
+      // layer over the far one
+      blender: true, res: [2560, 1440], px: 0.75, layers: "", near: -376, hole: { x0: 1108, x1: 1418, y0: 341, y1: 905 }, look: { x: 90, y: 50 },
+      cams: [{ x: 0, y: 0, z: 120, pitch: 0 }, { x: 0, y: 0, z: -240, pitch: 0 }],
+      ring: { x: -16, y: -94, z: -560, r: 260, out: -2200 },
       items: [
-        // the window sits a little low on its wall, so the tip of its arch clears the masthead on a 16:9 screen
-        ["window", "window", 370, 0, 272, -992],
-        ["about", "about", 150, 350, -30, -982],
-        ["contact", "contact", 104, -50, 268, -975],
-        ["posters", "posters", 180, -205, 400, -720],
-        ["table", "table-line", 270, -395, 400, -380], ["films", "films", 200, -402, ["table", 0.16], -376],
-        ["desk", "desk-line", 350, 355, 400, -380], ["brands", "brands", 170, 320, ["desk", 0.2], -376], ["products", "products", 58, 478, ["desk", 0.2], -376],
+        // the window's frame and curtains: one picture, as large as the wall's, hung just in front of it
+        ["window", "frame-line", 2810, 0, 790, -992],
+        // where the render shows them, at their own depths (the cards, phone and projector stand on the furniture's layer)
+        ["about", "about", 154, 388, -76, -982],
+        ["contact", "contact", 108, -70, 214, -975],
+        ["posters", "posters", 187, -240, 363, -720],
+        ["films", "films", 212, -445, 82, -370],
+        ["brands", "brands", 180, 339, 138, -370],
+        ["products", "products", 61, 496, 138, -370],
       ],
     },
     tall: {
       // a phone's tall view is filled by a shorter lens: with the wide room's long one the room would sit small in it
       lens: 1300,
       view: { w: 720, h: 1280 }, box: { w: 900, h: 1200, back: -1000, front: 700 },
-      name: { top: 150, role: 36 },
-      cams: [{ x: 0, y: 40, z: 150, pitch: -3 }, { x: 40, y: 48, z: -220, pitch: -2.5 }],
-      ring: { x: 40, y: 50, z: -560, r: 200, out: -2200 },
+      name: { top: 150, role: 36 }, cell: 0.5,
+      // its own render (a narrower room, art-src/room-blender, VARIANT tall), hung the same way as the wide one's
+      blender: true, res: [1296, 2400], px: 720 / 1080, layers: "-tall", near: -470, hole: { x0: 505, x1: 790, y0: 953, y1: 1470 },
+      cams: [{ x: 0, y: 0, z: 150, pitch: 0 }, { x: 0, y: 0, z: -220, pitch: 0 }],
+      ring: { x: 0, y: 12, z: -560, r: 200, out: -2200 },
       // the moon's stop comes up from below on phones, under the night, and reaches the top at 5 screens, where the stage
       // lets go and goes on up the page with it. The circle and the moon land at the moon's resting place first, and the
       // night opens only once the stage and the stop move as one: so the room's moon lies on the stop's own moon and goes
       // up the page with it while the circle dissolves, and nothing ever stands still over the page as it scrolls under
       beat: { push: [2.98, 3.95], land: [3.95, 4.85], night: [5.0, 5.2], cout: [5.0, 5.16], mout: [5.04, 5.2] },
       items: [
-        ["window", "window", 290, 40, 300, -992],
-        ["about", "about", 150, 270, 20, -982],
-        ["contact", "contact", 96, 0, 296, -975],
-        ["posters", "posters", 120, -100, 600, -780],
-        ["table", "table-line", 220, -180, 600, -470], ["films", "films", 160, -186, ["table", 0.16], -466],
-        ["desk", "desk-line", 280, 215, 600, -470], ["brands", "brands", 136, 180, ["desk", 0.2], -466], ["products", "products", 48, 300, ["desk", 0.2], -466],
+        ["window", "frame-tall-line", 1622, 0, 1502, -992],
+        ["about", "about", 141, 428, -5, -982],
+        ["contact", "contact", 113, 65, 352, -975],
+        ["posters", "posters", 201, -106, 508, -780],
+        ["films", "films", 206, -302, 196, -464],
+        ["brands", "brands", 140, 266, 256, -464],
+        ["products", "products", 66, 388, 256, -464],
       ],
     },
   };
@@ -187,6 +195,49 @@
   /** one rail and a crown moulding along a wall w wide and h tall, dotted like the rules of the moon's board, so the room is drawn
       in the same hand as the page it flies to */
   const rail = (w, h) => `<path d="M0 ${h * 0.74}H${w}M0 18H${w}" stroke="${DIM}" stroke-width="4" stroke-dasharray="4 12" fill="none"/>`;
+  /* the window's night: stars that twinkle, thin clouds, a falling star and a haze, in a pane gw wide; and the sequence of
+     random numbers it was made with, which the dust goes on with */
+  const windowNight = (gw) => {
+    let gs = 3, glass = "";
+    const grnd = () => ((gs = (gs * 16807) % 2147483647) - 1) / 2147483646;
+    // the stars twinkle in three groups, each group one layer that breathes at its own pace, rather than each star an
+    // animation of its own, which the browser would have to restyle on every frame the page moves
+    const tw = ["", "", ""];
+    for (let i = 0; i < 26; i++) {
+      const x = (8 + grnd() * 84).toFixed(1), y = (4 + grnd() * 80).toFixed(1), d = (2.5 + grnd() * 3).toFixed(1);
+      const px = i === 7 || i === 18 ? " rm-px" : "", gold = grnd() < 0.2 ? " rm-gold" : "";
+      grnd(); grnd();   // the twinkle's pace and phase, once per star: kept so the clouds after keep their places
+      tw[i % 3] += `<i class="rm-st${px}${gold}" style="left:${x}%;top:${y}%;--d:${d}px"></i>`;
+    }
+    glass += tw.map((g, k) => `<span class="rm-tw rm-tw-${k}">${g}</span>`).join("");
+    glass += [[18, 46, 0.62], [42, 61, 0.8], [66, 38, 0.5]].map(([top, dur, sc], k) =>
+      `<b class="rm-cloud" style="top:${top}%;--cw:${(gw * sc).toFixed(0)}px;--gw:${gw.toFixed(0)}px;--t:${dur}s;--w:${(-dur * (0.2 + k * 0.3)).toFixed(1)}s"></b>`).join("");
+    glass += `<b class="rm-fall"></b><b class="rm-haze"></b>`;
+    return { glass, grnd };
+  };
+  /* the wide room is rendered in Blender (art-src/room-blender) as three flat layers hung in the room's own perspective:
+     the wall, with a real hole where the window is (the moon and the window's night show through it); the window's frame
+     and curtains, which fade as the camera comes close; and the furniture, nearer the eye. Sized so that at the first view
+     one rendered pixel is px of the view's, and the six stand where the render shows their places. Each render has a
+     margin round the view's own frame, so the room still fills a screen whose shape the view does not */
+  const blenderPlanes = (set) => {
+    RAS = [];
+    const c0 = set.cams[0], [RW, RH] = set.res, K = set.px, back = set.box.back;
+    const s = (z) => (K * (P - (z - c0.z))) / P;
+    const sw = s(back), { x0, x1, y0, y1 } = set.hole;
+    const gx = (x0 - RW / 2) * sw + c0.x, gy = (y0 - RH / 2) * sw + c0.y, gw = (x1 - x0) * sw, gh = (y1 - y0) * sw;
+    const { glass } = windowNight(gw);
+    const pane = `<div class="rm-glass" style="width:${gw.toFixed(0)}px;height:${gh.toFixed(0)}px;transform:translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,${back - 2}px)">${glass}</div>`;
+    const place2 = (z) => { const k = s(z), w = RW * k, h = RH * k; return { w, h, tf: `translate3d(${(c0.x - w / 2).toFixed(1)}px,${(c0.y - h / 2).toFixed(1)}px,${z}px)` }; };
+    const wall = place2(back), furn = place2(set.near);
+    const src = (n) => `art/room/${n}${set.layers}-line.webp`;
+    const mask = `-webkit-mask:url(${src("far")}) 0 0/100% 100% no-repeat;mask:url(${src("far")}) 0 0/100% 100% no-repeat`;
+    return pane +
+      `<img class="rm-pl rm-bb" src="${src("far")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${wall.w.toFixed(0)}px;height:${wall.h.toFixed(0)}px;transform:${wall.tf}">` +
+      `<i class="rm-shade rm-bb" style="width:${wall.w.toFixed(0)}px;height:${wall.h.toFixed(0)}px;transform:${place2(back + 1).tf};${mask}"></i>` +
+      `<img class="rm-leaf rm-bb" src="${src("near")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${furn.w.toFixed(0)}px;height:${furn.h.toFixed(0)}px;transform:${furn.tf}">` +
+      `<i class="rm-beam"></i>`;
+  };
   const planes = (set) => {
     RAS = [];
     const { w, h, back, front } = set.box, d = front - back, win = set.items.find((i) => i[0] === "window");
@@ -234,21 +285,7 @@
     // the pane is exactly the hole's box and sits just behind the wall, so the window's stone frame, drawn in front,
     // covers everything of it but the glass
     const gw = hx1 - hx0, gh = hy1 - ya, gx = hx0, gy = ya;
-    let gs = 3, glass = "";
-    const grnd = () => ((gs = (gs * 16807) % 2147483647) - 1) / 2147483646;
-    // the stars twinkle in three groups, each group one layer that breathes at its own pace, rather than each star an
-    // animation of its own, which the browser would have to restyle on every frame the page moves
-    const tw = ["", "", ""];
-    for (let i = 0; i < 26; i++) {
-      const x = (8 + grnd() * 84).toFixed(1), y = (4 + grnd() * 80).toFixed(1), d = (2.5 + grnd() * 3).toFixed(1);
-      const px = i === 7 || i === 18 ? " rm-px" : "", gold = grnd() < 0.2 ? " rm-gold" : "";
-      grnd(); grnd();   // the twinkle's pace and phase, once per star: kept so the clouds after keep their places
-      tw[i % 3] += `<i class="rm-st${px}${gold}" style="left:${x}%;top:${y}%;--d:${d}px"></i>`;
-    }
-    glass += tw.map((g, k) => `<span class="rm-tw rm-tw-${k}">${g}</span>`).join("");
-    glass += [[18, 46, 0.62], [42, 61, 0.8], [66, 38, 0.5]].map(([top, dur, sc], k) =>
-      `<b class="rm-cloud" style="top:${top}%;--cw:${(gw * sc).toFixed(0)}px;--gw:${gw.toFixed(0)}px;--t:${dur}s;--w:${(-dur * (0.2 + k * 0.3)).toFixed(1)}s"></b>`).join("");
-    glass += `<b class="rm-fall"></b><b class="rm-haze"></b>`;
+    const { glass, grnd } = windowNight(gw);
     const pane = `<div class="rm-glass" style="width:${gw.toFixed(0)}px;height:${gh.toFixed(0)}px;transform:translate3d(${(gx - w / 2).toFixed(1)}px,${(gy - h / 2).toFixed(1)}px,${back - 2}px)">${glass}</div>`;
     // motes of dust drifting slowly in the light from the window, between it and the eye
     let dust = "";
@@ -320,7 +357,7 @@
     if (built === key) return;
     // a phone on its side keeps the phone's page (the moon's stop in one column, so the phone's beats and landing), but
     // its screen is wide, so it is given the wide room, which fills it, rather than the tall one standing small in the middle
-    built = key; set = SETS[key === "side" ? "wide" : key]; B = { ...BEAT, ...(key === "wide" ? {} : SETS.tall.beat) }; P = set.lens || 2400;
+    built = key; set = SETS[key === "side" ? "wide" : key]; B = { ...BEAT, ...(key === "wide" ? {} : SETS.tall.beat) }; P = set.lens || 2400; LOOK = set.look || { x: 36, y: 16 };
     SPAN = key === "wide" ? 5 : 5.22;
     stageSize();
     const { w: vw, h: vh } = set.view, r = set.ring;
@@ -348,7 +385,7 @@
         <div class="rm-world">
           <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high">
           <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt=""></span></div>
-          ${planes(set)}
+          ${set.blender ? blenderPlanes(set) : planes(set)}
           ${set.items.map(piece).join("")}
           <div class="rm-circle" style="width:${r.r * 3}px;height:${r.r * 3}px">
             <canvas class="rm-sharp"></canvas><canvas class="rm-soft"></canvas>
@@ -430,7 +467,7 @@
     for (const [id, art, w] of set.items) {
       if (art.endsWith("-line")) continue;
       const sc = Math.max(...set.cams.map((c) => P / (P - Math.min(-120, pos[id].z - c.z)))), base = w > U * 22 ? 0.28 : 0.14;
-      $(".pic", els[id]).dataset.cell = (0.26 / (kv * sc * base)).toFixed(3);
+      $(".pic", els[id]).dataset.cell = ((0.26 * (set.cell || 1)) / (kv * sc * base)).toFixed(3);
     }
     // the role reads at 17px or more however small the room is drawn (a phone on its side draws it at half size)
     const role = $(".rm-role", host);
@@ -454,6 +491,9 @@
     // the six keep clear of the frame's sides, and of the masthead and the foot, which lie over the stage
     const band = Math.max(4.2 * U, 48);
     edge = { x: 12, t: band * 1.1, b: SM.COLUMN.matches ? 16 : band };
+    // the role's two lines keep clear of the foot, which lies over the stage, however the screen's shape fits the view
+    // (the scroll cue under them may run on under the foot)
+    words.style.top = Math.min(set.name.top, set.view.h / 2 + (SH / 2 - edge.b - 12) / kv - (role ? role.offsetHeight : 0)).toFixed(1) + "px";
   };
 
   /* ------------------------------------------------------------------ waking: by the pointer or a tap, or as it lifts */
@@ -556,7 +596,7 @@
 
   /* the pointer moves the camera a little to the side and up or down (LOOK, in room units at its far end), so the near
      things slide over the far ones; the scroll is followed on a spring */
-  const LOOK = { x: 36, y: 16 };
+  let LOOK = { x: 36, y: 16 };
   let lx = 0, ly = 0, tlx = 0, tly = 0, p = 0, v = 0, raf = 0, lastT = 0, inView = false;
   if (SM.HOVER) addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch" || still()) return;
@@ -697,7 +737,7 @@
     // the walls keep their black whole (so the moon behind them is only ever seen through the glass); only their lines dim
     fades.near.forEach((el) => op(el, near));
     fades.lines.forEach((el) => op(el, near * dim));
-    fades.shades.forEach((el) => op(el, 1 - dim));
+    fades.shades.forEach((el) => op(el, (1 - dim) * near));
     // the furniture also dissolves as the camera carries it toward the edge of the frame, so the frame never cuts it
     fades.room.forEach((el) => { const id = el.dataset.id; if (id) clr[id] = clear(cam, yaw, pitch, pos[id]); op(el, id ? room * clr[id] : room); });
     op(vig, 0.75 * sm(BEAT.lift, BEAT.lift + 0.8, p) * (1 - sm(0.3, 0.8, q)));

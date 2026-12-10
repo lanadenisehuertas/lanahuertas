@@ -108,7 +108,7 @@ export async function bake() {
       let ready = false;
       for (let i = 0; i < 300 && !ready; i++) {
         await page.wait(100);
-        ready = await page.run(`location.search === "?bake=${room}" && document.readyState === "complete" && !!window.__roomPlanes && !!document.querySelector(".rm-stage img[data-ras]")`).catch(() => false);
+        ready = await page.run(`location.search === "?bake=${room}" && document.readyState === "complete" && !!window.__roomPlanes && !!document.querySelector(".rm-stage .rm-world")`).catch(() => false);
       }
       if (!ready) throw new Error(`the ${room} room was not built`);
       let bytes = 0, files = 0;
