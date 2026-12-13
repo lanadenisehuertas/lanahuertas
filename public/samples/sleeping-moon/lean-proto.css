@@ -1,3 +1,32 @@
 /* Phones: each stop below the moon's is drawn only while it is near the screen, and skipped altogether further away,
    at the height it last had (lean-proto.js) */
 .lean main > section.stop:not(.hero) { content-visibility: auto; }
+
+/* ---------- phones: say where you are and what to do ----------
+   The foot, which carries the hints on a wide screen, and the route, which names the room, are not shown on a phone,
+   so a phone said nothing of either: the room you were in, that the paged rooms move by a swipe, that the intro
+   wants a scroll and that the doors open. */
+.steps .tally, .rm-hint, .door-hint { display: none; }
+@media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
+  /* the masthead names the room you are in, in place of the almanac's name */
+  .past .issue.named { font-size: 0; }
+  .past .issue.named span { display: inline; margin: 0; font: 400 16px/1.2 var(--lab); color: var(--ink); }
+  /* a paged room writes out where you are, and that it moves by a swipe until you have moved one */
+  /* the stars across the top; under them where you are, and the arrows at the right */
+  .paged .steps, .paged .po-text .steps { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0; }
+  .paged .steps .count { display: contents; }
+  .paged .steps .pips { grid-column: 1 / -1; }
+  .paged .steps .tally { display: block; padding-left: 6px; font: italic 400 16px/1 "Redaction", Georgia, serif; color: var(--text); white-space: nowrap; }
+  .paged .steps .tally b { font-weight: 400; color: var(--mark); }
+  .swiped .steps .tally b { display: none; }
+  /* the intro's cue says what it wants (inside the room's view, which is scaled to the screen: about 16px on a phone) */
+  .rm-hint { display: block; margin-top: 12px; font: italic 400 30px/1.2 "Redaction", Georgia, serif; color: #b9a2ff; text-align: center; }
+  /* under the six doors: they open, and the scroll goes on */
+  .door-hint { display: block; position: relative; z-index: 4; margin: 14px 16px 0; text-align: center; font: italic 400 17px/1.35 "Redaction", Georgia, serif; color: var(--text); }
+  /* About: the moon and the year that ride along the top are kept small, so the years passing under them have the room */
+  .cal-pin { padding: 6px 0 12px; column-gap: 12px; row-gap: 2px; }
+  .cal-moon { width: 12vw; }
+  .cal-year { font-size: 10vw; }
+  .mo-pic { width: 5.5vw; }
+  .yr-n { font-size: 11vw; }
+}

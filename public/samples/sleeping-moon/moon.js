@@ -973,7 +973,7 @@ const SM = (() => {
     // re-checks as classes change anywhere in the page, as they do all through a scroll (:not(#_) keeps the weight the
     // rules had with the id inside :has)
     document.body.classList.toggle("at-talk", s.id === "talk");
-    if (issue) issue.textContent = s.dataset.label || "";
+    if (issue) { issue.textContent = s.dataset.label || ""; issue.parentElement.classList.toggle("named", !!s.dataset.label); }
     if (route) {
       $$("a[data-stop]", route).forEach((a) => a.setAttribute("aria-current", String(a.dataset.stop === s.id)));
       const i = stops.indexOf(s), f = Math.max(0.08, 1 - i / Math.max(1, stops.length - 1));
@@ -1349,12 +1349,14 @@ const SM = (() => {
   };
   /** where you are in a room, as a row of small stars (one per piece: those passed lit, the one in front larger and
       bright, those to come faint; "3 of 12" is read out), and the two thin arrows: the one control every room uses */
-  const steps = (label) => `<div class="steps"><p class="count label"><span class="vh"></span><span class="pips" aria-hidden="true"></span></p><span class="arws"><button class="arw prev" type="button" aria-label="Previous ${label}">${arrow(-1)}</button><button class="arw next" type="button" aria-label="Next ${label}">${arrow(1)}</button></span></div>`;
+  const steps = (label) => `<div class="steps" data-what="${label[0].toUpperCase() + label.slice(1)}"><p class="count label"><span class="vh"></span><span class="pips" aria-hidden="true"></span><span class="tally" aria-hidden="true"><span class="tn"></span><b> · swipe</b></span></p><span class="arws"><button class="arw prev" type="button" aria-label="Previous ${label}">${arrow(-1)}</button><button class="arw next" type="button" aria-label="Next ${label}">${arrow(1)}</button></span></div>`;
   const setSteps = (box, i, n) => {
     const c = $(".count", box), pips = $(".pips", c);
     if (pips.childElementCount !== n) { pips.innerHTML = "<i></i>".repeat(n); c._i = -1; }
     if (c._i !== i) {
       c._i = i; $(".vh", c).textContent = `${i + 1} of ${n}`;
+      // on a phone the place is also written out beside the stars (.tally, lean-proto.css): "Brand 3 of 10"
+      const tn = $(".tn", c); if (tn) tn.textContent = `${c.closest("[data-what]")?.dataset.what || ""} ${i + 1} of ${n}`.trim();
       [...pips.children].forEach((p, k) => (p.className = k < i ? "was" : k === i ? "now" : ""));
     }
     $(".prev", box).disabled = i === 0; $(".next", box).disabled = i === n - 1;
@@ -1385,6 +1387,8 @@ const SM = (() => {
       const t = Math.max(0, Math.min(n - 1, i)) + rest;
       cancelAnimationFrame(raf); raf = 0;
       from = pg.q; pg.t = t; t0 = 0;
+      // moved by the visitor (a swipe, an arrow, a star, a key): the rooms stop saying they can be swiped
+      document.documentElement.classList.add("swiped");
       if (instant) { pg.q = t; kick(); return; }
       dur = Math.min(1500, 700 + 220 * Math.max(0, Math.abs(t - from) - 1));
       raf = requestAnimationFrame(step);
