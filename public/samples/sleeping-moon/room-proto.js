@@ -406,7 +406,7 @@
             ${SIX.map((_, k) => { const a = (DOORMAP[k] * Math.PI) / 3 + 0.5, x = r.r * 1.5 + Math.cos(a) * r.r * 0.84, y = r.r * 1.5 + Math.sin(a) * r.r * 0.84; return `<i class="rm-bloom" style="left:${(x - bs / 2).toFixed(1)}px;top:${(y - bs / 2).toFixed(1)}px;width:${bs}px;height:${bs}px"></i>`; }).join("")}
           </div>
         </div>
-        <div class="rm-words" style="top:${set.name.top}px"><p class="rm-role" style="font-size:${set.name.role}px">${ROLE.map((l) => `<span class="rm-l">${l.split(" ").map((w) => `<span class="rm-w">${[...w].map((c) => `<span class="rm-c" data-c="${c}">${c}</span>`).join("")}</span>`).join(" ")}</span>`).join(" ")}</p><span class="pl-cue rm-cue"><i></i></span></div>
+        <div class="rm-words" style="top:${set.name.top}px"><p class="rm-role" style="font-size:${set.name.role}px">${ROLE.map((l) => `<span class="rm-l">${l.split(" ").map((w) => `<span class="rm-w">${[...w].map((c) => `<span class="rm-c" data-c="${c}">${c}</span>`).join("")}</span>`).join(" ")}</span>`).join(" ")}</p><span class="rm-hint">Scroll to wake the room</span><span class="pl-cue rm-cue"><i></i></span></div>
       </div>
       <canvas class="rm-echo" aria-hidden="true"></canvas>
       <i class="rm-vig" aria-hidden="true"></i><i class="rm-flash" aria-hidden="true"></i>
