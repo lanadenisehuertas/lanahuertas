@@ -131,6 +131,9 @@
      a little softer, at about a fifth of the memory. A wide screen at ordinary density keeps them at full size. */
   let PK = 1;
   const PS = () => (PK < 1 ? ` scale(${(1 / PK).toFixed(4)})` : "");
+  /** the share of its size a layer showing a picture w CSS pixels wide is laid out at, so it holds no more than the
+      picture's own px pixels at the screen's density (never more than its full size) */
+  const lean = (w, px) => Math.min(1, px / (w * (devicePixelRatio || 1)));
   /* Every plane is a bitmap picture, not live drawing. A 3D layer that holds drawing is redrawn by iPhone Safari at the
      size it takes on the screen, and as the camera pushes through the window the walls and the floor fill several
      screens: drawn at that size at three times density they came to well over a gigabyte, and the tab crashed just
@@ -228,14 +231,22 @@
     const gx = (x0 - RW / 2) * sw + c0.x, gy = (y0 - RH / 2) * sw + c0.y, gw = (x1 - x0) * sw, gh = (y1 - y0) * sw;
     const { glass } = windowNight(gw);
     const pane = `<div class="rm-glass" style="width:${gw.toFixed(0)}px;height:${gh.toFixed(0)}px;transform:translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,${back - 2}px)">${glass}</div>`;
-    const place2 = (z) => { const k = s(z), w = RW * k, h = RH * k; return { w, h, tf: `translate3d(${(c0.x - w / 2).toFixed(1)}px,${(c0.y - h / 2).toFixed(1)}px,${z}px)` }; };
+    /* Each layer is laid out no larger than its render's own pixels at the screen's density (lean) and scaled back up by
+       its own transform from its top left corner, as the drawn planes are (PK). Laid out at its size in the room, the
+       tall room's wall, its shade (a mask as big as the wall) and the window's frame were each bigger than their render
+       by half again in each direction: at three times density each layer that has to be painted, the shade's mask and
+       the frame's box, came to some 175MB, more than the render itself could ever show */
+    const place2 = (z) => {
+      const k = s(z), w = RW * k, h = RH * k, q = lean(w, RW), lw = w * q, lh = h * q;
+      return { w, h, lw, lh, tf: `translate3d(${(c0.x - w / 2).toFixed(1)}px,${(c0.y - h / 2).toFixed(1)}px,${z}px)${q < 1 ? ` scale(${(1 / q).toFixed(4)})` : ""}` };
+    };
     const wall = place2(back), furn = place2(set.near);
     const src = (n) => `art/room/${n}${set.layers}-line.webp`;
     const mask = `-webkit-mask:url(${src("far")}) 0 0/100% 100% no-repeat;mask:url(${src("far")}) 0 0/100% 100% no-repeat`;
     return pane +
-      `<img class="rm-pl rm-bb" src="${src("far")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${wall.w.toFixed(0)}px;height:${wall.h.toFixed(0)}px;transform:${wall.tf}">` +
-      `<i class="rm-shade rm-bb" style="width:${wall.w.toFixed(0)}px;height:${wall.h.toFixed(0)}px;transform:${place2(back + 1).tf};${mask}"></i>` +
-      `<img class="rm-leaf rm-bb" src="${src("near")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${furn.w.toFixed(0)}px;height:${furn.h.toFixed(0)}px;transform:${furn.tf}">` +
+      `<img class="rm-pl rm-bb" src="${src("far")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${wall.lw.toFixed(1)}px;height:${wall.lh.toFixed(1)}px;transform-origin:0 0;transform:${wall.tf}">` +
+      `<i class="rm-shade rm-bb" style="width:${wall.lw.toFixed(1)}px;height:${wall.lh.toFixed(1)}px;transform-origin:0 0;transform:${place2(back + 1).tf};${mask}"></i>` +
+      `<img class="rm-leaf rm-bb" src="${src("near")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${furn.lw.toFixed(1)}px;height:${furn.lh.toFixed(1)}px;transform-origin:0 0;transform:${furn.tf}">` +
       `<i class="rm-beam"></i>`;
   };
   const planes = (set) => {
@@ -378,7 +389,10 @@
       // would be turned to face the other way
       const inner = line ? (id === "desk" && pos[id].x < 0 ? img(art).replace("<img ", '<img style="transform:scaleX(-1)" ') : img(art)) : `<span class="pic" data-kind="paint" data-enter="manual" data-still${six ? "" : ' data-lift="0.3"'}>${img(art)}</span>`;
       const nm = six ? `<span class="rm-nm">${id[0].toUpperCase() + id.slice(1)}</span>` : "";
-      return `<div class="rm-it ${six ? "rm-six" : "rm-leaf rm-furn"}" data-id="${id}" style="width:${w}px;height:${pos[id].h.toFixed(1)}px">${inner}${nm}</div>`;
+      // a drawn item bigger on the page than its picture's own pixels (the window's frame) is laid out lean, as the planes are
+      const q = !six && line ? lean(w, IMG[art][0]) : 1;
+      pos[id].q = q;
+      return `<div class="rm-it ${six ? "rm-six" : "rm-leaf rm-furn"}" data-id="${id}" style="width:${(w * q).toFixed(1)}px;height:${(pos[id].h * q).toFixed(1)}px">${inner}${nm}</div>`;
     };
     const bs = r.r * 0.8;
     host.innerHTML = `<div class="rm-view" aria-hidden="true" style="width:${vw}px;height:${vh}px;perspective:${P}px">
@@ -441,7 +455,11 @@
   };
   const roomKey = () => (!SM.COLUMN.matches ? "wide" : SM.vw > SM.vh ? "side" : "tall");
   /** a standing picture at its place in the room, turned to face the camera */
-  const place = (el, p, yaw) => { el.style.transform = `translate3d(${(p.x - p.w / 2).toFixed(1)}px,${p.top.toFixed(1)}px,${p.z}px) rotateY(${yaw.toFixed(2)}deg)`; };
+  // (an item laid out lean, q, is scaled back up about the foot of its middle, its transform origin, so its foot stays put)
+  const place = (el, p, yaw) => {
+    const q = p.q || 1, w = p.w * q, h = p.h * q;
+    el.style.transform = `translate3d(${(p.x - w / 2).toFixed(1)}px,${(p.top + p.h - h).toFixed(1)}px,${p.z}px) rotateY(${yaw.toFixed(2)}deg)${q < 1 ? ` scale(${(1 / q).toFixed(4)})` : ""}`;
+  };
   /* the night beyond the window, a far plane of sparse stars kept as single pixels, the room's one wide bitmap, is the
      picture art/room/sky-stars.webp (.rm-sky, in build): drawn at one pixel a cell and stretched five times by CSS
      (room-proto.css), unsmoothed */
