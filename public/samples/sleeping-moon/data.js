@@ -1031,7 +1031,7 @@ const DATA = {
    "cta": "See the repo",
    "shots": [
     [
-     "/work/drc/style-atlas.webp",
+     "/work/drc/samples-20261213.webp",
      1600,
      1000
     ],
@@ -1046,7 +1046,7 @@ const DATA = {
      1000
     ],
     [
-     "/work/drc/what-changed.webp",
+     "/work/drc/what-changed-20261213.webp",
      1600,
      1000
     ]
