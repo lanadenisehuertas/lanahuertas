@@ -20,7 +20,7 @@
 <link rel="preload" href="/samples/brand/fonts/Redaction-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/samples/brand/fonts/Redaction-Italic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:css moon.css page.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/03391356.css">
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/f95f217e.css">
 <!-- /build -->
 <script>document.documentElement.classList.add("js"); try { localStorage.removeItem("quiet"); var q = sessionStorage.getItem("quiet"); if (q === "1" || (q === null && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("quiet"); } catch (e) {}</script>
 </head>
@@ -52,7 +52,7 @@
 <main id="read">
   <header class="lead">
     <h1 class="display">PsyClick</h1>
-    <p class="big">A questionnaire shows what a client chooses to say. PsyClick also shows the clinician how they typed it.</p>
+    <p class="big">A desktop app that times how a client types and moves the mouse, so a clinician has more to go on than a questionnaire.</p>
     <dl class="facts">
       <div><dt>My part</dt><dd>Lead UI/UX, backend, project manager</dd></div>
       <div><dt>Team</dt><dd>Four people, undergraduate thesis at FEU Tech</dd></div>
@@ -63,69 +63,58 @@
   </header>
   <figure class="shot"><img src="/work/psyclick/app-dashboard.webp" srcset="/work/psyclick/app-dashboard-sm.webp 960w, /work/psyclick/app-dashboard.webp 1600w" sizes="(max-width: 760px) calc(100vw - 32px), min(80vw, 1180px)" width="1600" height="1000" alt="The clinician's dashboard: a button to start an assessment, four counts, and a list of clients who need attention" fetchpriority="high"><figcaption>The clinician's first screen. Every client and score on this page is sample data.</figcaption></figure>
 
-  <section class="row">
+  <section class="open">
     <h2>The problem</h2>
-    <div>
-      <p class="big">The Philippines has two to three mental health workers for every 100,000 people. When a client does sit down with one, that session has to count.</p>
-      <p>Clinics lean on two short questionnaires, the PHQ-9 and the GAD-7. They are quick, but a client who is not ready to talk can tick “not at all” on every line. How a person moves is harder to hide: depression can show as longer pauses and slower keys, anxiety as jerky cursor paths and more errors.</p>
-      <p>The clinic already owns the sensor. It is the keyboard and the mouse.</p>
-    </div>
+    <p class="big">The Philippines has two to three mental health workers for every 100,000 people, so a first session has a lot to do in very little time.</p>
+    <p>Clinics lean on two short questionnaires, the PHQ-9 and the GAD-7. They are quick, but a client who is not ready to talk can tick “not at all” on every line. Movement is harder to mask: depression can show as longer pauses and slower keys, anxiety as jerky cursor paths and more errors. Every clinic computer already has a keyboard and a mouse that can record this.</p>
   </section>
 
-  <section class="row">
-    <h2>The client’s side</h2>
-    <div>
+  <section class="side">
+    <div class="side-say">
+      <h2>What the client sees</h2>
       <p>The person at the keyboard may be having a hard day, so each screen asks for one thing. The first page lists all four parts and how long they take, says there are no wrong answers, and offers a break.</p>
-      <p>Two warm-ups come before any question. They look like practice, and they are also how the app learns this person’s normal pace.</p>
+      <p>Consent comes before any of it, and says in plain words that only the timing is measured.</p>
+      <p>The two warm-ups look like practice. The app uses them to learn this person’s normal pace.</p>
     </div>
+    <figure class="shot"><img src="/work/psyclick/case-welcome.webp" width="1000" height="750" alt="The welcome page: four short parts, three reassurances and a button that says I'm ready, let's start" loading="lazy"><figcaption>The welcome page</figcaption></figure>
   </section>
-  <div class="pair">
-    <figure class="shot"><img src="/work/psyclick/app-welcome.webp" srcset="/work/psyclick/app-welcome-sm.webp 960w, /work/psyclick/app-welcome.webp 1600w" sizes="(max-width: 760px) calc(100vw - 32px), min(39vw, 580px)" width="1600" height="1000" alt="The welcome page, listing four short parts and three reassurances" loading="lazy"><figcaption>The whole session, explained before it starts.</figcaption></figure>
-    <figure class="shot"><img src="/work/psyclick/app-typing.webp" srcset="/work/psyclick/app-typing-sm.webp 960w, /work/psyclick/app-typing.webp 1600w" sizes="(max-width: 760px) calc(100vw - 32px), min(39vw, 580px)" width="1600" height="1000" alt="The typing warm-up: a paragraph to copy, a box to type in and a progress bar" loading="lazy"><figcaption>Warm-up one: copy a paragraph.</figcaption></figure>
-    <figure class="shot"><img src="/work/psyclick/app-clicking.webp" srcset="/work/psyclick/app-clicking-sm.webp 960w, /work/psyclick/app-clicking.webp 1600w" sizes="(max-width: 760px) calc(100vw - 32px), min(39vw, 580px)" width="1600" height="1000" alt="The clicking warm-up: five numbered circles to click in order" loading="lazy"><figcaption>Warm-up two: click five circles in order.</figcaption></figure>
-    <figure class="shot"><img src="/work/psyclick/app-intake.webp" srcset="/work/psyclick/app-intake-sm.webp 960w, /work/psyclick/app-intake.webp 1600w" sizes="(max-width: 760px) calc(100vw - 32px), min(39vw, 580px)" width="1600" height="1000" alt="The consent step, which says only the timing of keys and cursor movement is measured" loading="lazy"><figcaption>Consent says what is measured: timing, never the words.</figcaption></figure>
+  <div class="steps-3">
+    <figure class="shot"><img src="/work/psyclick/case-consent.webp" width="660" height="495" alt="The consent step, with one box to tick" loading="lazy"><figcaption>1. Consent</figcaption></figure>
+    <figure class="shot"><img src="/work/psyclick/case-typing.webp" width="1060" height="795" alt="The typing warm-up: a paragraph to copy and a box to type in" loading="lazy"><figcaption>2. Copy a paragraph</figcaption></figure>
+    <figure class="shot"><img src="/work/psyclick/case-clicking.webp" width="1120" height="840" alt="The clicking warm-up: five numbered circles" loading="lazy"><figcaption>3. Click five circles in order</figcaption></figure>
   </div>
 
-  <section class="row">
-    <h2>The clinician’s side</h2>
-    <div>
+  <section class="side report">
+    <figure class="shot"><img src="/work/psyclick/case-report.webp" width="475" height="830" alt="A client's report: two flags, two questionnaire scores, a chart of eight timing measures and a sentence on what stood out" loading="lazy"><figcaption>One client’s report</figcaption></figure>
+    <div class="side-say">
+      <h2>What the clinician sees</h2>
+      <p>The report reads from the top down, with the most urgent thing first.</p>
       <ol class="picks">
-        <li><h3>The urgent people come first</h3><p>The dashboard opens on who needs attention. Anyone who answered the self-harm question above zero sits at the top, ahead of every other flag.</p></li>
-        <li><h3>A flag says what to do</h3><p>Green, amber and red always carry words: No concerns, Follow up, Review now. Nobody has to read the colour alone.</p></li>
-        <li><h3>A flag says why</h3><p>The report names what stood out in a plain sentence, such as long pauses before certain prompts, beside the scores and a chart of the eight timing measures.</p></li>
-        <li><h3>The app never diagnoses</h3><p>The report ends on the same line each time: decision support only, a clinician reviews every flag.</p></li>
+        <li><b>Urgency.</b> A self-harm answer is the first thing on the report, and it puts the client at the top of the dashboard list above.</li>
+        <li><b>What to do.</b> Each colour carries words: No concerns, Follow up or Review now.</li>
+        <li><b>How far.</b> The scores sit beside one number that says how far the typing moved past this person’s own limit.</li>
+        <li><b>Why.</b> The chart shows all eight timing measures, and one sentence names what stood out.</li>
       </ol>
-    </div>
-  </section>
-  <figure class="shot"><img src="/work/psyclick/app-report.webp" srcset="/work/psyclick/app-report-sm.webp 960w, /work/psyclick/app-report.webp 1600w" sizes="(max-width: 760px) calc(100vw - 32px), min(80vw, 1180px)" width="1600" height="1000" alt="A client's report open over the dashboard, with two scores, a chart of eight timing measures and a sentence on what stood out" loading="lazy"><figcaption>The report opens over the list, so the clinician keeps their place.</figcaption></figure>
-
-  <section class="row">
-    <h2>How it decides</h2>
-    <div>
-      <p>A slow typist is not a warning sign. PsyClick compares each person with their own warm-up, not with other people, and flags a session only when they move well away from it. It first takes out the delay each keyboard and mouse adds, so a cheap keyboard does not look like a slow client.</p>
-      <p>We chose written rules over a trained model. A clinician can follow a rule back to its reason, and we did not have the clinical data to train a model honestly.</p>
+      <p>Every report closes by saying that a clinician reviews every flag. PsyClick supports a decision and makes no diagnosis.</p>
     </div>
   </section>
 
-  <section class="row">
-    <h2>What we found</h2>
-    <div>
-      <p>105 healthy adults set the reference. Then we ran 15 sessions in a clinic with a licensed psychologist, and five software engineers scored the app.</p>
-      <dl class="nums">
-        <div><dt>89 to 90%</dt><dd>of the noise a keyboard or mouse adds, removed across four setups</dd></div>
-        <div><dt>25 to 30</dt><dd>short typing windows until the app knows a person’s normal pace</dd></div>
-        <div><dt>4.64 of 5</dt><dd>from the engineers, on the ISO/IEC 25010 software quality model</dd></div>
-      </dl>
-      <p>The psychologist called it “very helpful to a clinician”. They also pointed out that fidgeting with the mouse may affect the data. This was a pilot, so PsyClick stays a second signal for a clinician and not a replacement for one. The design says so on every report.</p>
-    </div>
+  <section class="open">
+    <h2>Making it fair</h2>
+    <p>Some people always type slowly, so PsyClick compares each client with their own warm-up. Keyboards and mice add their own delay too, and that had to come out before any score meant anything. We ran four setups through the app to check.</p>
+    <table class="noise">
+      <caption>How much the score varied on each setup. Lower is better.</caption>
+      <thead><tr><th scope="col">Setup</th><th scope="col">Before correction</th><th scope="col">After</th></tr></thead>
+      <tbody><tr><th scope="row">Membrane keyboard, 800 DPI mouse</th><td><i class="was" style="--v:0.745"></i><span>8.43</span></td><td><i style="--v:0.079"></i><span>0.89</span></td></tr><tr><th scope="row">Mechanical keyboard, 800 DPI mouse</th><td><i class="was" style="--v:0.637"></i><span>7.21</span></td><td><i style="--v:0.067"></i><span>0.76</span></td></tr><tr><th scope="row">Mechanical keyboard, 1600 DPI mouse</th><td><i class="was" style="--v:0.811"></i><span>9.18</span></td><td><i style="--v:0.083"></i><span>0.94</span></td></tr><tr><th scope="row">Laptop keyboard and trackpad</th><td><i class="was" style="--v:1.000"></i><span>11.32</span></td><td><i style="--v:0.099"></i><span>1.12</span></td></tr></tbody>
+    </table>
+    <p>We also chose written rules over a trained model. A clinician can trace a rule back to its reason, and we had too little clinical data to train a model.</p>
   </section>
 
-  <section class="row">
-    <h2>What comes next</h2>
-    <div>
-      <p>Measuring how often the flags match a clinician’s own rating, a study with diagnosed patients, and a larger reference group that includes older adults.</p>
-      <p class="acts"><a class="go" href="/#products">See the other products</a><a class="go" href="/#talk">Write to me</a></p>
-    </div>
+  <section class="open">
+    <h2>Where it stands</h2>
+    <p>It is a pilot. 105 healthy adults set the reference, and we ran 15 sessions in a clinic with a licensed psychologist, who called it “very helpful to a clinician” and warned that fidgeting with the mouse may affect the data. Five software engineers scored the app 4.64 out of 5 on the ISO/IEC 25010 quality model.</p>
+    <p>We have not yet measured how often its flags match a clinician’s own rating. That study comes next, with diagnosed patients and a wider reference group that includes older adults.</p>
+    <p class="acts"><a class="go" href="/#products">See the other products</a><a class="go" href="/#talk">Write to me</a></p>
   </section>
 </main>
 
