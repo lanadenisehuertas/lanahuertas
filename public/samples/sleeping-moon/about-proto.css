@@ -155,8 +155,10 @@ strong.ach { font-weight: 600; color: var(--mark); }
 }
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .tb { width: 100%; height: calc(196 * var(--u)); margin-top: 48px; }
-  .tb .idx-h { left: calc(8 * var(--u)); top: calc(10 * var(--u)); }
+  .tb .idx-h { left: 16px; top: calc(4 * var(--u)); }
   .tool, .cn { left: calc(var(--px) * var(--u)); top: calc(var(--py) * var(--u)); }
+  /* a constellation's name stands on the same edge as the heading, clear of its first star */
+  .cn { left: 16px; margin-top: calc(-3 * var(--u)); }
   .tool { width: calc(var(--ps) * var(--u)); }
 }
 @media (prefers-reduced-motion: reduce) { .tool .pic, .tool .glow, .tool .tw { transition: none; } }
@@ -196,7 +198,7 @@ strong.ach { font-weight: 600; color: var(--mark); }
    under the heading across the board, and a tap on the label puts it away */
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .tb-hits { display: none; }
-  .tb-hint { left: calc(8 * var(--u)); right: 16px; top: calc(10 * var(--u) + 36px); max-width: none; }
+  .tb-hint { left: 16px; right: 16px; top: calc(4 * var(--u) + 38px); max-width: none; }
   .tb-say { pointer-events: auto; }
   /* the constellations hold still on a phone: each was a layer as big as the board, three of them, kept only for a
      slide of a few pixels, and a phone's memory is better spent on the pictures */
@@ -209,7 +211,7 @@ strong.ach { font-weight: 600; color: var(--mark); }
 .fr-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 400ms linear; pointer-events: none; }
 .fr-vid.on { opacity: 1; }
 .quiet .fr-vid { display: none; }
-.yr-list .e-t { text-wrap: balance; }
+.yr-list .e-t, .me-say .display { text-wrap: balance; }
 /* Peanut by the mirror (about-proto.js): small, sat at its foot on the right, a little in front of the frame and inside
    the mirror's own column, so she never covers the words beside it */
 .mirror .peanut { position: absolute; z-index: 3; right: -7%; bottom: -2%; width: 18%; }

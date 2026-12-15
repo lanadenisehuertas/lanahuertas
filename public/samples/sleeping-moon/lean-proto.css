@@ -16,9 +16,11 @@
   .paged .steps, .paged .po-text .steps { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0; }
   .paged .steps .count { display: contents; }
   .paged .steps .pips { grid-column: 1 / -1; }
-  .paged .steps .tally { display: block; padding-left: 6px; font: italic 400 16px/1 "Redaction", Georgia, serif; color: var(--text); white-space: nowrap; }
+  .paged .steps .tally { display: block; font: italic 400 16px/1 "Redaction", Georgia, serif; color: var(--text); white-space: nowrap; }
   .paged .steps .tally b { font-weight: 400; color: var(--mark); }
   .swiped .steps .tally b { display: none; }
+  /* the arrows end the line, so here it is their right edge that lines up with the words */
+  .pk-text .arws { margin: 0 -9px 0 0; }
   /* the intro's cue says what it wants (inside the room's view, which is scaled to the screen: about 16px on a phone) */
   .rm-hint { display: block; margin-top: 12px; font: italic 400 30px/1.2 "Redaction", Georgia, serif; color: #b9a2ff; text-align: center; }
   /* under the six doors: they open, and the scroll goes on */
@@ -29,4 +31,8 @@
   .cal-year { font-size: 10vw; }
   .mo-pic { width: 5.5vw; }
   .yr-n { font-size: 11vw; }
+  /* the gaps are sized by the window's width, which on a phone left one entry nearly as close to the next as to its own
+     lines; they keep a floor here */
+  .yr { gap: 16px; }
+  .yr-list { gap: 36px; }
 }
