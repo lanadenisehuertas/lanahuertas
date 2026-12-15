@@ -9,6 +9,7 @@
  "women-in-cs": "Women's History Month feature on seven computing pioneers: Grace Hopper, Ada Lovelace, Annie Easley, Margaret Hamilton, Gladys West, Dorothy Vaughan and Sister Mary Keller. I cut out archival portraits from a century of sources and gave them one violet grade.",
  "techibig": "Valentine's key art: a Las Vegas marquee in a dusk landscape, with heart-shaped bulbs and arrow signs. The palette is chrome and blush.",
  "cs-night": "Performer lineup for CS Night 2026, the chapter's 19th anniversary, staged as a masquerade ball.",
+ "handog-ngiti": "Tarpaulin poster for the student council's Christmas celebration for service crews, security officers and student leaders. The details hang on glossy baubles against pine branches, in deep green, cherry red and cream.",
  "spooktechular": "Halloween event graphic. A candy-filled jack-o'-lantern, lit from below by a wedge of orange, with skeleton and monster hands reaching in from the edges.",
  "back-to-school": "Semester opener drawn as an annotated flat-lay. Each item has a hand-drawn callout and a joke, like headphones that cancel noise but not responsibilities. Students shared it far more than the usual announcement.",
  "pride-month": "Pride Month post. The students in a desaturated classroom photo are painted back in as flat rainbow silhouettes, with a ribbon sweeping through the frame.",

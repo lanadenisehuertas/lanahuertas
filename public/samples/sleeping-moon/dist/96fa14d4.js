@@ -29,7 +29,7 @@
   <section class="stop b-stop b-end" id="onward" data-label="I Brands" data-hint="Two more brands, either side of this one." aria-labelledby="onward-h">
     <h2 class="vh" id="onward-h">The brands either side</h2>
     <div class="b-board b-onward">
-      <div class="b-text"><a class="go" href="/#brands">All sixteen brands</a></div>
+      <div class="b-text"><a class="go" href="/#brands">All eleven brands</a></div>
       <div class="b-near">${w(A,"Before")}${w(T,"After")}</div>
     </div>
   </section>`,o(".b-stop").forEach(e=>Object.entries(v).forEach(([t,s])=>e.style.setProperty(t,s)));const d=c(".b-world");SM.pictures(d).forEach(e=>e.load().then(()=>{e.show=1,e.draw()}).catch(()=>{}));let y=0,f=-1;SM.scrub(()=>{f!==SM.placedGen&&(f=SM.placedGen,y=document.documentElement.scrollHeight);const e=Math.max(1,y-SM.vh),s=(SM.y/e*2-1).toFixed(3);d._f!==s&&(d._f=s,d.style.setProperty("--f",s))}),SM.pictures(c("#page")),o(".b-board:not(.b-onward)").forEach(e=>SM.corners(e)),c("#kv").addEventListener("click",()=>SM.view(g,0)),o(".piece").forEach(e=>e.addEventListener("click",()=>SM.view(g,+e.dataset.i))),o(".near").forEach(e=>SM.wakeable(e,{line:e.dataset.line})),o(".swatch").forEach(e=>e.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.dataset.hex),SM.say(`Copied ${e.dataset.hex}`)}catch{SM.say(e.dataset.hex)}setTimeout(()=>SM.say(),1800)})),SM.start()})();

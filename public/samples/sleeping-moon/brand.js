@@ -64,7 +64,7 @@
   <section class="stop b-stop b-end" id="onward" data-label="I Brands" data-hint="Two more brands, either side of this one." aria-labelledby="onward-h">
     <h2 class="vh" id="onward-h">The brands either side</h2>
     <div class="b-board b-onward">
-      <div class="b-text"><a class="go" href="/#brands">All sixteen brands</a></div>
+      <div class="b-text"><a class="go" href="/#brands">All eleven brands</a></div>
       <div class="b-near">${near(prev, "Before")}${near(next, "After")}</div>
     </div>
   </section>`;
