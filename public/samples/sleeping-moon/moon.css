@@ -174,7 +174,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- buttons: one primary, one secondary ---------- */
 /* solid: a block of ink; line: words with an underline that draws across on hover. No outlines, no offset shadows. */
 /* one kind of button: italic Redaction words over a hairline; a brighter line draws across on hover, the arrow steps on */
-.btn, .go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 2px; white-space: nowrap;
+.btn, .go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; white-space: nowrap;
   font: italic 400 clamp(19px, calc(1.5 * var(--u)), 23px) / 1 "Redaction", Georgia, serif; color: var(--mark);
   background: linear-gradient(var(--mark), var(--mark)) 0 calc(100% - 7px) / 0% 1px no-repeat, linear-gradient(var(--rule), var(--rule)) 0 calc(100% - 7px) / 100% 1px no-repeat;
   transition: background-size 260ms var(--enter); }
@@ -206,13 +206,16 @@ main > .stop.paged { height: 100svh !important; }
 /* the row of stars wraps rather than widen the column it sits in, and the arrows drop under it when space is short */
 .steps { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
 .steps .count { min-width: 0; }
-.steps .pips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 11px; padding: 6px; }
+.steps .pips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 13px; padding: 6px; }
 /* a long row (fourteen stars or more, such as the brands) sits closer, so it stays on one line beside the words */
 .steps .pips:has(> i:nth-child(14)) { column-gap: 6px; }
-.steps .pips i { width: 3px; height: 3px; color: var(--ink); opacity: 0.4; background: currentColor; box-shadow: -3px 0, 3px 0, 0 -3px, 0 3px; }
+.steps .pips i { width: 3px; height: 3px; margin: 0; color: var(--ink); opacity: 0.4; background: currentColor; box-shadow: -3px 0, 3px 0, 0 -3px, 0 3px; }
 .steps .pips i.was { color: var(--text); opacity: 0.85; }
 .steps .pips i.now { color: var(--mark); opacity: 1; box-shadow: -3px 0, 3px 0, 0 -3px, 0 3px, -6px 0, 6px 0, 0 -6px, 0 6px; }
 .arws { display: inline-flex; }
+/* an arrow is drawn 9px inside its 44px reach; where the pair starts a line of its own it is the drawing, not the reach,
+   that lines up with the words above */
+.pk-text .arws { margin-left: -9px; }
 
 /* ---------- the viewer ---------- */
 /* while it is open the page under it stays where it was; the scrollbar's room is kept, so nothing shifts */

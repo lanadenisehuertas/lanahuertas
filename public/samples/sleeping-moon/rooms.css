@@ -35,13 +35,7 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 .po-hang:not([aria-current="true"]):is(:hover, .on, :focus-visible) .po-sheet { opacity: 1; }
 .po-hang:focus-visible .po-sheet { outline: 2px solid var(--mark); outline-offset: 6px; }
 .po-text { left: calc(10 * var(--u)); top: calc(20 * var(--u)); width: calc(19 * var(--u)); z-index: 2; }
-/* The poster's words are grouped by space instead of one even gap. Who it was for sits tight under the title, the
-   description stands a little apart from them, and the action and the counter each keep their own distance below. */
-#posters .pk-text { gap: 0; }
-#posters .po-m { margin-top: 6px; }
-#posters .po-d { margin-top: 20px; }
 .po-text .steps { display: none; }
-#posters #po-big { margin-top: 28px; }
 
 /* ---------- III Films: the monitor and the timeline ---------- */
 .fr { position: relative; width: calc(100 * var(--u)); height: calc(62.5 * var(--u)); }
@@ -55,7 +49,7 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 .fr-frame { position: relative; grid-area: 1 / 1; display: block; width: 100%; height: 100%; transform-origin: 50% 45%; }
 .fr-frame img { width: 100%; height: 100%; object-fit: cover; }
 /* the timecode counts with the scroll; each digit keeps its own width so the line never jitters */
-.fr-tc { display: flex; justify-content: end; align-items: baseline; gap: 12px; font: 400 16px/1 var(--lab); color: var(--text); }
+.fr-tc { display: flex; white-space: nowrap; justify-content: end; align-items: baseline; gap: 12px; font: 400 16px/1 var(--lab); color: var(--text); }
 .fr-tc .tc { font: 400 clamp(22px, calc(2 * var(--u)), 30px) / 1 "Redaction", Georgia, serif; color: var(--mark); font-variant-numeric: tabular-nums; min-width: 9.6ch; text-align: right; }
 .fr-tl { left: calc(10 * var(--u)); right: calc(10 * var(--u)); top: calc(42 * var(--u)); display: grid; grid-template-columns: calc(3 * var(--u)) minmax(0, 1fr); column-gap: calc(0.8 * var(--u)); }
 .tl-g, .lanes { display: grid; grid-template-rows: calc(2.4 * var(--u)) calc(6.4 * var(--u)) calc(3.2 * var(--u)); row-gap: calc(0.6 * var(--u)); }
@@ -86,19 +80,10 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 main > .stop.products { --a-ink: #b9a2ff; }
 .app .pk-text { top: calc(8 * var(--u)); }
 .a-role { font-size: 16px; line-height: 1.5; color: var(--text); }
-/* The words are grouped by space, as under the posters: the year sits tight under the name, the line about the app
-   and what I did follow a little apart, and the two links and the counter keep their own distance below. */
-#products .pk-text { gap: 0; }
-#products .pk-meta { margin-top: 6px; }
-#products .pk-tag { margin-top: 16px; }
-#products .say { margin-top: 10px; }
-#products .a-role { margin-top: 12px; }
 #products .cs { border: 0; cursor: pointer; }
-#products .steps { margin-top: 14px; }
 /* The case study is the way in, so it comes first in the mark colour; the live app sits beside it, a step quieter in
    the text colour, and wraps under it when the column is too narrow for both. Each keeps a reach of 44px. */
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 26px; margin-top: 24px; }
-.acts .go { margin-top: 0; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 26px; }
 .acts .live { font-size: 18px; color: var(--text); }
 .acts .live svg { width: 15px; height: 15px; }
 /* the app's frame (rooms.js): a bar of tabs over one screen, as on the case-study page. A desktop app or a game sits
@@ -196,12 +181,12 @@ main > .stop.products { --a-ink: #b9a2ff; }
   /* on a short phone the poster gives up some height, so the words under it end above the next-room link */
   @media (max-aspect-ratio: 1/1) and (max-height: 720px) {
     .po { --ph: min(38svh, 96vw); }
-    #posters .po-d { margin-top: 12px; }
   }
   /* films: the monitor on top, the words under it, the timeline at the foot */
-  .fr { width: 100%; height: 100svh; }
-  .fr-mon { left: 16px; right: 16px; width: auto; top: calc(var(--band) + 12px); }
-  .fr-text { left: 16px; right: 16px; width: auto; top: calc(var(--band) + 12px + (100vw - 32px) * 0.5625 + 54px); }
+  /* on a short phone the monitor is the smaller for it, so the words under it end above the timeline */
+  .fr { --fm: min((100vw - 32px) * 0.5625, 100svh - 512px); width: 100%; height: 100svh; }
+  .fr-mon { left: 16px; right: 16px; width: calc(var(--fm) / 0.5625); margin-inline: auto; top: calc(var(--band) + 12px); }
+  .fr-text { left: 16px; right: 16px; width: auto; top: calc(var(--band) + 12px + var(--fm) + 54px); }
   .fr-text .pk-name { font-size: 28px; }
   /* the timeline stands clear of the next-room link at the foot of the screen */
   .fr-tl { left: 16px; right: 16px; top: auto; bottom: 68px; grid-template-columns: minmax(0, 1fr); }
@@ -212,7 +197,7 @@ main > .stop.products { --a-ink: #b9a2ff; }
 
   /* phones, paged (SM.pager): the posters' own arrows under their words; the apps stand in one place, each at its own
      height, and only the one on show is seen, so the room is as tall as its tallest app rather than one screen */
-  .paged .po-text .steps { display: flex; margin-top: 14px; }
+  .paged .po-text .steps { display: flex; }
   main > .stop.products.paged { height: auto !important; }
   .products.paged .stage { display: grid; }
   .products.paged .stage { align-items: start; }
