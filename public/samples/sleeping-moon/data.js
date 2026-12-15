@@ -1074,6 +1074,7 @@ const DATA = {
     "React",
     "Supabase"
    ],
+   "study": "/psyclick",
    "href": "https://psyclick-app.vercel.app/",
    "cta": "Visit the live site",
    "shots": [

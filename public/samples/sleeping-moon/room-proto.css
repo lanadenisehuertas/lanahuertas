@@ -23,7 +23,28 @@
 /* the room is its own opening: while any of it shows, the masthead's title and role and the foot's place and year are
    not drawn over it. The page opens with .in-intro on the body, so the first paint is already clear; room-proto.js
    takes it off once the room is done, or when the page is opened further down */
-.in-intro :is(.issue, #sub, .foot > p:not(.live)) { visibility: hidden; }
+.in-intro :is(#sub, .foot > p:not(.live)) { visibility: hidden; }
+/* while the room is open the masthead says whose it is, and keeps Contact and the CV within reach: the route that
+   carries them later is not shown yet. Past the room the almanac's own title comes back */
+.issue b { font-weight: 400; }
+.issue .who, .t-in { display: none; }
+.in-intro .issue .who { display: inline; font: 400 26px/1 "Redaction", Georgia, serif; color: var(--mark); }
+.in-intro .issue .alm { display: none; }
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .in-intro .t-in { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+  .t-in:hover { color: var(--mark); }
+  /* the route is not shown yet, so it gives up its place in the masthead too */
+  .in-intro .mast { grid-template-columns: 1fr auto; }
+  .in-intro .centre { display: none; }
+}
+/* a narrow desktop: past the room, the almanac's title gives its place to the route */
+@media (max-width: 1100px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .past:not(.in-intro) .mast { grid-template-columns: auto 1fr auto; }
+  .past:not(.in-intro) .issue { display: none; }
+  .past:not(.in-intro) .centre { grid-column: 2; justify-items: start; }
+  .past:not(.in-intro) .tools { grid-column: 3; }
+}
+@media (max-width: 900px) and (min-width: 761px) and (min-aspect-ratio: 1/1) { .past:not(.in-intro) .switch span { display: none; } }
 
 .rm-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 /* the view: a fixed-size box scaled to the screen; its perspective is the camera's lens */

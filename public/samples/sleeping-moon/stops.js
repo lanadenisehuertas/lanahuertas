@@ -188,6 +188,7 @@
         <nav class="t-links" aria-label="Elsewhere">
           <a class="go" href="https://www.linkedin.com/in/lana-denise-huertas/" target="_blank" rel="noopener">LinkedIn ${ext}<span class="vh"> (opens a new tab)</span></a>
           <a class="go" href="https://github.com/lanadenisehuertas/" target="_blank" rel="noopener">GitHub ${ext}<span class="vh"> (opens a new tab)</span></a>
+          <a class="go" href="/cv">CV</a>
         </nav>
       </div>
       <div class="env" id="env">

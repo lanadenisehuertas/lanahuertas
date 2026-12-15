@@ -36,7 +36,11 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/", destination: `${MOON}/magic-proto.html` }],
+      beforeFiles: [
+        { source: "/", destination: `${MOON}/magic-proto.html` },
+        { source: "/psyclick", destination: `${MOON}/psyclick.html` },
+        { source: "/cv", destination: `${MOON}/cv.html` },
+      ],
       afterFiles: [],
       fallback: [
         // the page's stylesheets ask for ../brand/fonts, which from the root is /brand/fonts

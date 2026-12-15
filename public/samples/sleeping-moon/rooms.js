@@ -482,7 +482,7 @@
             <p class="say" id="say-${p.id}">${esc(f.say)}</p>
             <p class="a-role">${esc(p.role)}. ${esc(list3(p.stack.filter((t) => !p.role.toLowerCase().includes(t.toLowerCase()))))}.</p>
             <div class="acts">
-              ${p.more ? `<button class="go cs" type="button" aria-expanded="false" aria-controls="say-${p.id}">Read more</button>` : ""}
+              ${p.study ? `<a class="go" href="${p.study}">Read the case study</a>` : p.more ? `<button class="go cs" type="button" aria-expanded="false" aria-controls="say-${p.id}">Read more</button>` : ""}
               <a class="go live" href="${p.href}" target="_blank" rel="noopener">${esc(p.cta)} ${ext}<span class="vh"> (opens a new tab)</span></a>
             </div>
             ${SM.steps("app")}
