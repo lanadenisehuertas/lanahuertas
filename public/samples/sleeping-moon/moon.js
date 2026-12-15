@@ -99,7 +99,18 @@ const SM = (() => {
   /* The builds wait for the quiet between frames (requestIdleCallback) where the browser has it, so a scroll's frames come
      first; one held off for a fifth of a second runs anyway, so a picture is never left unbuilt for long */
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 200 }) : (fn) => setTimeout(fn, 0);
-  const buildSoon = (bm) => new Promise((done, fail) => { queued.push([bm, done, fail]); if (!builder) builder = idle(buildSome); });
+  /* Under the loading veil there is no scroll to protect, and the veil waits for the pictures in the room: those are built
+     before any others, and a build goes on in the next task rather than waiting for a quiet moment. In the queue's own
+     order, behind pictures from far down the page, they held the veil to its five seconds on a phone */
+  const veiled = () => document.documentElement.classList.contains("loading");
+  const later = (fn) => (veiled() ? setTimeout(fn, 0) : idle(fn));
+  const buildSoon = (bm) => new Promise((done, fail) => {
+    const job = [bm, done, fail], first = veiled() && !!bm.pic.closest(".room-intro");
+    job.first = first;
+    const at = first ? queued.findIndex((q) => !q.first) : -1;
+    if (at < 0) queued.push(job); else queued.splice(at, 0, job);
+    if (!builder) builder = later(buildSome);
+  });
   const buildSome = (deadline) => {
     const t0 = performance.now(), budget = deadline && !deadline.didTimeout ? Math.max(1, Math.min(4, deadline.timeRemaining())) : 4;
     while (queued.length) {
@@ -107,7 +118,7 @@ const SM = (() => {
       try { job.it = job.it || bm.steps(); if (job.it.next().done) { queued.shift(); done(); } } catch (e) { queued.shift(); fail(e); }
       if (performance.now() - t0 > budget) break;
     }
-    builder = queued.length ? idle(buildSome) : 0;
+    builder = queued.length ? later(buildSome) : 0;
   };
   class Bitmap {
     constructor(pic) {
@@ -1292,12 +1303,12 @@ const SM = (() => {
           bs[(k < 0 ? (e.shiftKey ? bs.length - 1 : 0) : k + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus();
         }
       });
-      box.addEventListener("close", () => opener?.isConnected && opener.focus({ preventScroll: true }));
+      box.addEventListener("close", () => { document.documentElement.classList.remove("viewing"); opener?.isConnected && opener.focus({ preventScroll: true }); });
     }
     // the focus goes back to what opened the viewer: the thing that was clicked, or else whatever had the focus (a
     // browser that does not focus a button when it is clicked would otherwise send the focus back to the page's top)
     const hit = lastClick && performance.now() - lastClick.t < 600 ? lastClick.el.closest("button, a[href], [tabindex]") : null;
-    items = list; opener = hit || document.activeElement; showItem(i); box.showModal();
+    items = list; opener = hit || document.activeElement; showItem(i); box.showModal(); document.documentElement.classList.add("viewing");
   };
   let lastClick = null;
   addEventListener("click", (e) => { if (e.target instanceof Element) lastClick = { el: e.target, t: performance.now() }; }, true);

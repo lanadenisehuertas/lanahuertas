@@ -1,6 +1,7 @@
 /* The two reading pages, on the same night as the rest: the PsyClick case study (psyclick.html) and the CV (cv.html).
    One column of rows: the heading on the left, the words beside it. The pictures here are plain images, awake from the
-   start, because they are there to be read. The CV also prints: scripts/moon/cv-pdf.mjs makes the PDF from it. */
+   start, because they are there to be read. The CV's
+   own file to download is public/Lana-Huertas-CV.pdf. */
 
 .read main { width: min(100% - 32px, 1180px); margin: 0 auto; padding: calc(var(--band) + clamp(40px, 7vh, 88px)) 0 96px; display: grid; gap: clamp(56px, 9vh, 112px); }
 .read main > * { min-width: 0; }
@@ -26,7 +27,7 @@
 .read :is(h1, h2, h3) { text-wrap: balance; }
 .case h2 { font: 400 clamp(30px, 3.2vw, 46px) / 1.1 var(--display-awake); color: var(--ink); }
 .open { display: grid; gap: 20px; }
-.open p:not(.big), .side-say p { max-width: 62ch; text-wrap: pretty; }
+.open p:not(.big), .side-say p { max-width: 56ch; text-wrap: pretty; }
 /* words beside one screen, cropped to the part the words are about */
 .side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px clamp(32px, 5vw, 80px); align-items: center; }
 .side.report { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: start; }

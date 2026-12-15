@@ -22,13 +22,20 @@
 <link rel="preload" href="/samples/brand/fonts/Redaction-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/samples/brand/fonts/Redaction-Italic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- relative, like the images themselves, so the preload and the image are one request at "/" and at this file's own address -->
-<!-- the moon and the six doors are asked for at low priority: they are first seen only after the room, so the desk, the
+<!-- the moon and the six doors are asked for at low priority: they are first seen only after the room, so the room, the
      type and the scripts come first, and the veil still waits for all of them (magic-proto.js) -->
 <link rel="preload" href="art/moon-asleep.webp" as="image" fetchpriority="low" media="(pointer: fine), (min-width: 601px) and (min-height: 501px)">
-<link rel="preload" href="art/room/desk-line.webp" as="image" fetchpriority="high">
+<!-- the room's three pictures: its script only makes them once every other script has run, and the veil waits for them, so
+     they are asked for now. An upright screen gets the tall room, any other the wide one (roomKey, room-proto.js) -->
+<link rel="preload" href="art/room/far-tall-line.webp" as="image" media="(orientation: portrait)">
+<link rel="preload" href="art/room/near-tall-line.webp" as="image" media="(orientation: portrait)">
+<link rel="preload" href="art/room/frame-tall-line.webp" as="image" media="(orientation: portrait)">
+<link rel="preload" href="art/room/far-line.webp" as="image" media="(orientation: landscape)">
+<link rel="preload" href="art/room/near-line.webp" as="image" media="(orientation: landscape)">
+<link rel="preload" href="art/room/frame-line.webp" as="image" media="(orientation: landscape)">
 <link rel="preload" href="art/room/sky-stars.webp" as="image" fetchpriority="high">
 <!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css depth-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/68c758ab.css">
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/9831a51d.css">
 <!-- /build -->
 <script>
 /* Phones: the address bar slides away and back as you scroll, which changes innerHeight and fires "resize" on nearly
@@ -183,7 +190,7 @@
 </main>
 
 <!-- build:js data.js moon.js journey.js | reel.js rooms.js stops.js | dawn-proto.js spell-proto.js room-proto.js depth-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | about-proto.js fix-proto.js desc-proto.js lean-proto.js -->
-<script src="/samples/sleeping-moon/dist/a4e42014.js"></script><script src="/samples/sleeping-moon/dist/808bb13f.js"></script><script src="/samples/sleeping-moon/dist/7244ef55.js"></script><script src="/samples/sleeping-moon/dist/7b8323da.js"></script><script src="/samples/sleeping-moon/dist/38907765.js"></script>
+<script src="/samples/sleeping-moon/dist/eb8a294f.js"></script><script src="/samples/sleeping-moon/dist/8809ece1.js"></script><script src="/samples/sleeping-moon/dist/7244ef55.js"></script><script src="/samples/sleeping-moon/dist/7b8323da.js"></script><script src="/samples/sleeping-moon/dist/38907765.js"></script>
 <!-- /build -->
 </body>
 </html>
