@@ -54,6 +54,8 @@
 .reach a, .jobs h3 a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .reach a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 .reach a:hover, .jobs h3 a:hover { color: var(--mark); }
+/* a finger's height to tap, without moving the lines around it */
+.jobs h3 a { display: inline-block; padding-block: 9px; margin-block: -9px; }
 .jobs { list-style: none; display: grid; gap: 24px; }
 .jobs .w { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; max-width: none; color: var(--ink); }
 .jobs ul { margin: 4px 0 0; padding-left: 18px; }

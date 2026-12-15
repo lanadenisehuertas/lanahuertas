@@ -1115,7 +1115,7 @@ const DATA = {
    "year": "2026",
    "kind": "desk",
    "p": "A skill for coding agents (Claude Code, Codex, Cursor) that researches real design work before it redesigns a site, then checks the result in a browser.",
-   "more": "A skill for coding agents (Claude Code, Codex, Cursor) that researches real design work before it redesigns a site, then checks the result in a browser. Give it a link or a screenshot and it measures the reference, rebuilds it with your own content and scores the match out of 100. It knows 47 design genres by name, writes an art-direction card before any code, and audits every render for contrast, overflow and AI-default tells. Free, MIT-licensed and in public beta.",
+   "more": "A skill for coding agents (Claude Code, Codex, Cursor) that researches real design work before it redesigns a site, then checks the result in a browser. Give it a link or a screenshot and it measures the reference, rebuilds it with your own content and scores the match out of 100. It knows 60 looks by name, shows two or three directions before any code, and checks every render for contrast, overflow and the defaults that make a page look AI-made. Free and MIT-licensed.",
    "role": "Design and development",
    "stack": [
     "Node.js",
@@ -1127,22 +1127,22 @@ const DATA = {
    "cta": "See the repo",
    "shots": [
     [
-     "/work/drc/style-atlas.webp",
+     "/work/drc/how-it-works.webp",
      1600,
      1000
     ],
     [
-     "/work/drc/before.webp",
-     1600,
-     844
-    ],
-    [
-     "/work/drc/proposal.webp",
+     "/work/drc/before-and-after.webp",
      1600,
      1000
     ],
     [
-     "/work/drc/what-changed.webp",
+     "/work/drc/samples.webp",
+     1600,
+     1000
+    ],
+    [
+     "/work/drc/depth-and-cost.webp",
      1600,
      1000
     ]
@@ -1156,8 +1156,8 @@ const DATA = {
    "tag": "A coach that follows your cycle",
    "year": "2026",
    "kind": "phone",
-   "p": "A mobile-first app that turns a strength and nutrition plan into a coach that adapts. It installs to the home screen, works offline and keeps every log on the phone.",
-   "more": "A mobile-first app that turns a strength and nutrition plan into a coach that adapts: workouts ease off during your period and push harder in your strongest week, targets come from your own stats, and progress is read on a seven-day average. It installs to the home screen, works offline and keeps every log on the phone. No login, no backend.",
+   "p": "A phone app that fits a strength and nutrition plan to the menstrual cycle. It installs to the home screen, works offline and keeps every log on the phone.",
+   "more": "A phone app that fits a strength and nutrition plan to the menstrual cycle. Workouts ease off during your period and get harder in your strongest week. A guided session walks you through each set and times the rest. Targets come from your own stats, and progress is read on a seven-day average. It installs to the home screen, works offline and keeps every log on the phone.",
    "role": "Design and full-stack",
    "stack": [
     "React",
@@ -1169,22 +1169,27 @@ const DATA = {
    "cta": "Open the app",
    "shots": [
     [
-     "/work/bloom/today.webp",
+     "/work/bloom/v2/today.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/cycle.webp",
+     "/work/bloom/v2/workout.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/food.webp",
+     "/work/bloom/v2/cycle.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/progress.webp",
+     "/work/bloom/v2/food.webp",
+     500,
+     1082
+    ],
+    [
+     "/work/bloom/v2/progress.webp",
      500,
      1082
     ]
