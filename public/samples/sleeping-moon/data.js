@@ -713,6 +713,87 @@ const DATA = {
    ],
    "ground": "#1d0e11",
    "ink": "#6e9af1"
+  },
+  {
+   "slug": "pacfmc",
+   "name": "PACFMC 2026",
+   "org": "Council for the Welfare of Children",
+   "date": "Dec 2026",
+   "tag": "Capiz waves for a presidential award.",
+   "brief": "Awarding-ceremony identity for the Presidential Award for Child-Friendly Municipalities and Cities: key visual, IDs and lanyards, signage, program and leis.",
+   "roles": [
+    "Key visual",
+    "Event branding",
+    "IDs and lanyards",
+    "Signage",
+    "Print"
+   ],
+   "tools": [
+    "Photoshop",
+    "Illustrator"
+   ],
+   "accent": "#f2a93b",
+   "href": null,
+   "backdrop": "/art/backdrops/pacfmc.webp",
+   "palette": [
+    "#1f3d7a",
+    "#5e7ba9",
+    "#aed3f0",
+    "#ebeaf8",
+    "#f2a93b"
+   ],
+   "imgs": [
+    [
+     "/work/sm/brands/pacfmc/overview-slide.webp",
+     "/work/brands/pacfmc/overview-slide.webp",
+     720,
+     405
+    ],
+    [
+     "/work/sm/brands/pacfmc/lanyard-mockup.webp",
+     "/work/brands/pacfmc/lanyard-mockup.webp",
+     720,
+     720
+    ],
+    [
+     "/work/sm/brands/pacfmc/id-mockup.webp",
+     "/work/brands/pacfmc/id-mockup.webp",
+     720,
+     579
+    ],
+    [
+     "/work/sm/brands/pacfmc/media-and-guests.webp",
+     "/work/brands/pacfmc/media-and-guests.webp",
+     720,
+     509
+    ],
+    [
+     "/work/sm/brands/pacfmc/child-protection-desk.webp",
+     "/work/brands/pacfmc/child-protection-desk.webp",
+     720,
+     1018
+    ],
+    [
+     "/work/sm/brands/pacfmc/program-page-1.webp",
+     "/work/brands/pacfmc/program-page-1.webp",
+     720,
+     1022
+    ],
+    [
+     "/work/sm/brands/pacfmc/program-flow.webp",
+     "/work/brands/pacfmc/program-flow.webp",
+     720,
+     507
+    ],
+    [
+     "/work/sm/brands/pacfmc/lei.webp",
+     "/work/brands/pacfmc/lei.webp",
+     720,
+     720
+    ]
+   ],
+   "ground": "#0b1633",
+   "ink": "#a9c4f5"
   }
  ],
  "posters": [
@@ -827,6 +908,20 @@ const DATA = {
    ],
    "ground": "#0e1d0f",
    "ink": "#efb363"
+  },
+  {
+   "id": "handog-ngiti",
+   "t": "Handog Ngiti 2023",
+   "m": "Student council",
+   "y": "2023",
+   "img": [
+    "/work/sm/handog-ngiti.webp",
+    "/work/handog-ngiti.webp",
+    720,
+    1260
+   ],
+   "ground": "#0a1e0f",
+   "ink": "#ef6a5e"
   }
  ],
  "films": [

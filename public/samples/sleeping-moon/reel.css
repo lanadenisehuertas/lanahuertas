@@ -73,9 +73,12 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
 .h-back .full, .h-rail .full { width: 100%; height: 100%; }
 .h-back { z-index: 0; } .h-rail { z-index: 2; }
 .h-row { position: absolute; z-index: 1; left: 7%; right: 7%; bottom: 18%; display: flex; justify-content: center; align-items: end; }
-/* --up (reel.js, from the scroll): the current brand's packet stands up out of the rail, its neighbours part way */
-.h-pk { --up: 0; position: relative; flex: none; width: calc(5 * var(--u)); min-width: 28px; margin-left: calc(-0.95 * var(--u));
-  transform: translate3d(0, calc(var(--up) * -3.2 * var(--u)), 0) rotate(calc((var(--i) - 4.5) * 1.3deg * var(--up)));
+/* --up (reel.js, from the scroll): the current brand's packet stands up out of the rail, its neighbours part way.
+   --n (reel.js) is how many brands there are: past ten, the packets overlap more, so the row keeps the span ten had
+   and stays on the rail */
+.h-pk { --up: 0; position: relative; flex: none; width: calc(5 * var(--u)); min-width: 28px;
+  margin-left: min(calc(-0.95 * var(--u)), calc(36.45 * var(--u) / (var(--n, 10) - 1) - 5 * var(--u)));
+  transform: translate3d(0, calc(var(--up) * -3.2 * var(--u)), 0) rotate(calc((var(--i) - (var(--n, 10) - 1) / 2) * 1.3deg * var(--up)));
   transition: translate 180ms var(--pop); }
 .h-pk:first-child { margin-left: 0; }
 .h-pk .pic .full { width: 100%; height: auto; }
@@ -109,7 +112,7 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
   .s-col .s-piece { height: auto; }
   .pk-card { max-width: none; }
   .holder { top: auto; bottom: 10px; left: 50%; width: calc(100vw - 32px); height: calc((100vw - 32px) / 3.85); }
-  .h-pk { width: 9%; min-width: 0; margin-left: -1.5%; }
+  .h-pk { width: 9%; min-width: 0; margin-left: min(-1.5%, calc(67.5% / (var(--n, 10) - 1) - 9%)); }
 }
 
 /* ---------- phones turned sideways: the window is short and wide, so the brand's words stand on the left and its work
