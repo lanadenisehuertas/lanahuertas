@@ -458,7 +458,7 @@
        the worlds change */
     stage.insertAdjacentHTML("beforeend", `<div class="holder">
       <span class="pic h-back" data-kind="paint"><img class="full" src="art/holder-back.webp" width="1600" height="416" alt="" loading="lazy"></span>
-      <div class="h-row" role="group" aria-label="The ten brands">${B.map((b, i) => `<button class="h-pk" type="button" data-i="${i}" style="--i:${i}" aria-label="${esc(b.name)}, ${i + 1} of ${B.length}">
+      <div class="h-row" role="group" aria-label="The ${B.length} brands" style="--n:${B.length}">${B.map((b, i) => `<button class="h-pk" type="button" data-i="${i}" style="--i:${i}" aria-label="${esc(b.name)}, ${i + 1} of ${B.length}">
         <span class="pic" data-kind="paint" style="--ink:${b.ink}"><img class="full" src="art/packets/p${i % PACKETS}.webp" width="200" height="416" alt="" loading="lazy"></span><span class="h-name" aria-hidden="true">${esc(b.name)}</span></button>`).join("")}</div>
       <span class="pic h-rail" data-kind="paint"><img class="full" src="art/holder.webp" width="1600" height="416" alt="" loading="lazy"></span>
     </div>`);

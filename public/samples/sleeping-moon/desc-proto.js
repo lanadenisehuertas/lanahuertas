@@ -1,4 +1,4 @@
-/* Prototype: the words for each piece of work, and the Brands room's way into the page of all ten brands.
+/* Prototype: the words for each piece of work, and the Brands room's way into the page of every brand.
    Each poster and film carries a short description, as written for the live site (lib/content.ts); each app carries
    its fuller paragraph from DATA in place of its one-line summary. The caption code in rooms.js names the piece; this
    layer follows the name and sets the description under it. */
@@ -86,7 +86,7 @@
     if (!p || !say) return;
     b._desc = true; say.textContent = p.p; say.classList.add("w-desc");
   });
-  /* the Brands room: each brand opens the page of all ten, at that brand */
+  /* the Brands room: each brand opens the page of them all, at that brand */
   const brands = () => $$('#brands a[href^="brand.html?b="]').forEach((a) => {
     a.href = "brands-proto.html#" + new URL(a.href).searchParams.get("b");
     a.textContent = "See the full branding";

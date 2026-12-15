@@ -3,8 +3,8 @@
    the left column, the key visual large on the right, the brief, the tools and the palette under the name, and then
    all its other pieces in a row across the foot of the board. The page takes the world of the brand being read: its
    ground and ink, and its backdrop behind everything, crossing over to the next brand's as the scroll reaches it.
-   A small index of ten moon phases sits fixed at the foot of the window, lit for the brand being read, with arrows
-   to the brands either side and the brand's name, which opens the list of all ten. The address's hash (#slug) says
+   A small index of moon phases, one per brand, sits fixed at the foot of the window, lit for the brand being read, with arrows
+   to the brands either side and the brand's name, which opens the list of them all. The address's hash (#slug) says
    which brand to open at. */
 (() => {
   const { $, $$ } = SM;
@@ -20,7 +20,7 @@
   const B = DATA.brands, N = B.length;
   const worldOf = (b) => ({ "--ground": b.ground, "--ink": b.ink, "--text": "#ece6ff", "--mark": "#fff1c9", "--rule": mix(b.ground, b.ink, 0.55) });
   const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
-  const WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
   const roman = (k) => ROMAN[k] || String(k + 1);
   const many = WORDS[N - 1] || String(N);
   // each brand has its own phase of the moon, waxing from a thin crescent for the first to full for the last
