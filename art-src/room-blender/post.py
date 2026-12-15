@@ -99,7 +99,7 @@ def room():
     near = layer_rgba("near-tone.png", "near-lines.png")
     for name, im in (("far", far), ("frame", frame), ("near", near)):
         im.save(OUT / f"{name}.png")
-        im.save(OUT / f"{name}.webp", quality=88, alpha_quality=90, method=6)
+        im.save(OUT / f"{name}.webp", quality=88, alpha_quality=80, method=6)  # above 80 the alpha weighs three to six times as much and looks the same
 
     whole = Image.new("RGBA", far.size, (4, 2, 13, 255))             # a flat preview: the night behind the glass
     for im in (far, frame, near):

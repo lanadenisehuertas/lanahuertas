@@ -221,6 +221,8 @@
   tools?.insertAdjacentHTML("afterbegin", `<button class="chart-btn" type="button" aria-haspopup="dialog" aria-label="All work: the star chart, this site's table of contents"><i></i>All work</button>`);
   $(".route")?.insertAdjacentHTML("beforeend", `<a class="chart-link" href="#" role="button">All work (star chart)</a>`);
   $$(".chart-btn, .chart-link").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openChart(); }));
+  // Contact, while the room is open, travels there like the route's own link does later
+  $("#t-talk")?.addEventListener("click", (e) => { e.preventDefault(); SM.travel("talk", { x: e.clientX, y: e.clientY }); });
   // the room's "See all work" (room-proto.js) opens it too
   SM.chart = openChart;
 

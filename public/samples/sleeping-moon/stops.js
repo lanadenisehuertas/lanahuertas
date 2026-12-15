@@ -21,7 +21,7 @@
     /* each entry in keywords: what and where, when, and a few points; the facts from the live About */
     const YEARS = [
       ["2026", [
-        { t: "UI/UX design intern, Eden Holdings Philippines", w: "August 2026 to now", p: ["Wireframes, user flows and Figma prototypes", "Design system and UI libraries", "AI-assisted research"] },
+        { t: "UI/UX design intern, Eden Holdings Philippines", w: "August to December 2026", p: ["Wireframes, user flows and Figma prototypes", "Design system and UI libraries", "AI-assisted research"] },
         { t: "1st runner-up, ImaGnation: GCash Innovation Challenge", w: "2026", p: [] },
         { t: "PMI Project Management Ready", w: "March 2026", p: [] },
       ]],
@@ -188,6 +188,7 @@
         <nav class="t-links" aria-label="Elsewhere">
           <a class="go" href="https://www.linkedin.com/in/lana-denise-huertas/" target="_blank" rel="noopener">LinkedIn ${ext}<span class="vh"> (opens a new tab)</span></a>
           <a class="go" href="https://github.com/lanadenisehuertas/" target="_blank" rel="noopener">GitHub ${ext}<span class="vh"> (opens a new tab)</span></a>
+          <a class="go" href="/cv">CV</a>
         </nav>
       </div>
       <div class="env" id="env">

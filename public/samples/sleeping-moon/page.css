@@ -1,0 +1,100 @@
+/* The two reading pages, on the same night as the rest: the PsyClick case study (psyclick.html) and the CV (cv.html).
+   One column of rows: the heading on the left, the words beside it. The pictures here are plain images, awake from the
+   start, because they are there to be read. The CV's
+   own file to download is public/Lana-Huertas-CV.pdf. */
+
+.read main { width: min(100% - 32px, 1180px); margin: 0 auto; padding: calc(var(--band) + clamp(40px, 7vh, 88px)) 0 96px; display: grid; gap: clamp(56px, 9vh, 112px); }
+.read main > * { min-width: 0; }
+.case { --ground: #092022; --ink: #a8e1e7; --text: #d5edf0; --rule: rgb(168 225 231 / 0.35); background: var(--ground); }
+.case .sky { display: none; }
+
+.lead { display: grid; gap: 24px; }
+.lead h1 { font: 400 clamp(56px, 9vw, 128px) / 0.95 var(--display-awake); letter-spacing: -0.015em; color: var(--ink); }
+.read .big { font: 400 clamp(23px, 2.3vw, 32px) / 1.3 var(--display-awake); color: var(--mark); max-width: 30em; text-wrap: pretty; }
+.read .acts { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 32px; }
+.facts dt, .row h2, .shot figcaption { font: 400 17px/1.35 var(--lab); color: var(--ink); }
+.facts dd { margin: 4px 0 0; }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 16px 32px; align-items: start; }
+.row h2 { font: 400 clamp(26px, 2.4vw, 34px) / 1.15 var(--display-awake); }
+.row > div { display: grid; gap: 20px; }
+.row p { max-width: 62ch; text-wrap: pretty; }
+.row h3 { font: 400 22px/1.25 var(--display-awake); color: var(--mark); }
+
+.shot img { width: 100%; height: auto; border-radius: 10px; }
+.shot figcaption { margin-top: 12px; }
+.read :is(h1, h2, h3) { text-wrap: balance; }
+.case h2 { font: 400 clamp(30px, 3.2vw, 46px) / 1.1 var(--display-awake); color: var(--ink); }
+.open { display: grid; gap: 20px; }
+.open p:not(.big), .side-say p { max-width: 56ch; text-wrap: pretty; }
+/* words beside one screen, cropped to the part the words are about */
+.side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px clamp(32px, 5vw, 80px); align-items: center; }
+.side.report { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: start; }
+.side-say { display: grid; gap: 20px; }
+.steps-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: calc(-1 * clamp(24px, 4vh, 60px)); }
+.picks { display: grid; gap: 14px; padding-left: 1.4em; max-width: 60ch; }
+.picks li::marker { color: var(--ink); }
+.picks b { font: 400 20px/1.3 var(--display-awake); color: var(--mark); }
+/* the four setups, each bar drawn to the same scale */
+.noise { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.noise caption { text-align: left; padding-bottom: 12px; color: var(--text); }
+.noise th { text-align: left; font-weight: 400; padding: 12px 24px 12px 0; }
+.noise thead th { font: 400 17px/1.3 var(--lab); color: var(--ink); }
+.noise :is(td, tbody th) { border-top: 1px solid var(--rule); }
+.noise td { padding: 12px 24px 12px 0; width: 34%; }
+.noise td i { display: inline-block; vertical-align: middle; width: calc((100% - 64px) * var(--v)); height: 12px; background: var(--mark); }
+.noise td .was { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
+.noise td span { margin-left: 10px; font-variant-numeric: tabular-nums; }
+
+/* the stars keep to the sides, so none is ever drawn through the words */
+.cv .sky .field { -webkit-mask: linear-gradient(90deg, #000, #000 calc(50% - 520px), transparent calc(50% - 500px), transparent calc(50% + 500px), #000 calc(50% + 520px)); mask: linear-gradient(90deg, #000, #000 calc(50% - 520px), transparent calc(50% - 500px), transparent calc(50% + 500px), #000 calc(50% + 520px)); }
+.cv main { gap: 56px; width: min(100% - 32px, 980px); }
+.reach { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.reach a, .jobs h3 a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.reach a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.reach a:hover, .jobs h3 a:hover { color: var(--mark); }
+/* a finger's height to tap, without moving the lines around it */
+.jobs h3 a { display: inline-block; padding-block: 9px; margin-block: -9px; }
+.jobs { list-style: none; display: grid; gap: 24px; }
+.jobs .w { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; max-width: none; color: var(--ink); }
+.jobs ul { margin: 4px 0 0; padding-left: 18px; }
+.skills b { font: 400 20px/1.3 var(--display-awake); color: var(--mark); margin-right: 8px; }
+
+/* the masthead keeps to one line; on a narrow desktop the almanac's title gives its place to the route */
+.read .issue, .read .tools { white-space: nowrap; }
+@media (max-width: 1000px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .read .mast { grid-template-columns: 1fr auto; }
+  .read .issue, .read .switch span { display: none; }
+  .read .centre { justify-items: start; }
+  .read .route a { padding: 0 7px; }
+}
+
+/* phones and upright tablets: the motion switch is a full touch target, as on the first page */
+@media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) { .switch { min-width: 44px; justify-content: center; } }
+
+@media (max-width: 760px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row, .side, .side.report, .steps-3 { grid-template-columns: minmax(0, 1fr); }
+  .steps-3 { margin-top: 0; }
+  /* each setup's name takes a line of its own over its two bars */
+  .noise thead th:first-child { display: none; }
+  .noise thead tr, .noise tbody tr { display: grid; grid-template-columns: 1fr 1fr; }
+  .noise tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  .noise tbody td { width: auto; border-top: 0; padding-top: 6px; }
+  .lead h1 { font-size: clamp(52px, 17vw, 84px); }
+}
+
+/* the CV on paper: dark ink on white, one A4 page */
+@media print {
+  @page { size: A4; margin: 10mm 14mm; }
+  html, .read { background: #fff !important; }
+  .read { --ground: #fff; --ink: #4a3a94; --text: #1d1833; --mark: #1d1833; --rule: #4a3a94; font-size: 9pt; line-height: 1.32; }
+  .chrome, .sky, .skip, .lantern, .read .acts, body > canvas { display: none !important; }
+  .read main { width: 100%; padding: 0; gap: 4mm; }
+  .lead { gap: 2mm; } .lead h1 { font-size: 28pt; } .read .big { font-size: 12pt; max-width: none; }
+  .reach { gap: 0 6mm; } .reach a { min-height: 0; text-decoration: none; }
+  .row { grid-template-columns: 34mm minmax(0, 1fr); gap: 0 6mm; } .row h2 { font-size: 13pt; } .row h3 { font-size: 11.5pt; }
+  .jobs { gap: 1.9mm; } .jobs li { break-inside: avoid; } .jobs ul { margin-top: 0; padding-left: 4mm; }
+  .row > div { gap: 1.5mm; } .skills b { font-size: 11pt; }
+}

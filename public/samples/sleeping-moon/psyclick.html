@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PsyClick, a case study by Lana Huertas</title>
+<meta name="description" content="How I designed PsyClick, a desktop app that times typing and mouse movement so a clinician can see what a questionnaire cannot.">
+<meta name="theme-color" content="#092022">
+<link rel="canonical" href="https://portfolio-lanahuertas.vercel.app/psyclick">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://portfolio-lanahuertas.vercel.app/psyclick">
+<meta property="og:title" content="PsyClick, a case study by Lana Huertas">
+<meta property="og:description" content="How I designed PsyClick, a desktop app that times typing and mouse movement so a clinician can see what a questionnaire cannot.">
+<meta property="og:image" content="https://portfolio-lanahuertas.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/samples/sleeping-moon/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/samples/brand/fonts/Redaction-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/samples/brand/fonts/Redaction-Italic.woff2" as="font" type="font/woff2" crossorigin>
+<!-- build:css moon.css page.css -->
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/fc42d2ca.css">
+<!-- /build -->
+<script>document.documentElement.classList.add("js"); try { localStorage.removeItem("quiet"); var q = sessionStorage.getItem("quiet"); if (q === "1" || (q === null && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("quiet"); } catch (e) {}</script>
+</head>
+<body class="past read case" data-route="always">
+<a class="skip" href="#read">Skip to the page</a>
+
+<div class="chrome">
+  <header class="mast">
+    <p class="issue">The night almanac <span id="issue-stop"></span></p>
+    <div class="centre">
+      <nav class="route" id="route" aria-label="Stops">
+        <a class="home" href="/#moon" data-stop="moon" aria-label="Back to the moon"><svg viewBox="0 0 22 22" aria-hidden="true"><circle class="l" cx="11" cy="11" r="9.5"/></svg></a>
+        <a href="/#brands" data-stop="brands"><i aria-hidden="true">I</i>Brands</a>
+        <a href="/#posters" data-stop="posters"><i aria-hidden="true">II</i>Posters</a>
+        <a href="/#films" data-stop="films"><i aria-hidden="true">III</i>Films</a>
+        <a href="/#products" data-stop="products" aria-current="true"><i aria-hidden="true">IV</i>Products</a>
+        <a href="/#about" data-stop="about"><i aria-hidden="true">V</i>About</a>
+        <a href="/#talk" data-stop="talk"><i aria-hidden="true">VI</i>Contact</a>
+        <a href="/cv">CV</a>
+      </nav>
+    </div>
+    <div class="tools">
+      <button class="menu-btn" type="button" id="menu" aria-expanded="false">Menu</button>
+      <button class="switch" type="button" role="switch" aria-checked="false" id="quiet" aria-label="Less motion" title="Stops the sparkles, drifting pieces and moving pictures"><span aria-hidden="true">Less motion</span><i></i></button>
+    </div>
+  </header>
+</div>
+
+<main id="read">
+  <header class="lead">
+    <h1 class="display">PsyClick</h1>
+    <p class="big">A desktop app that times how a client types and moves the mouse, so a clinician has more to go on than a questionnaire.</p>
+    <dl class="facts">
+      <div><dt>My part</dt><dd>Lead UI/UX, backend, project manager</dd></div>
+      <div><dt>Team</dt><dd>Four people, undergraduate thesis at FEU Tech</dd></div>
+      <div><dt>When</dt><dd>2025 to 2026</dd></div>
+      <div><dt>Made with</dt><dd>Electron, Python, React and Supabase</dd></div>
+    </dl>
+    <p class="acts"><a class="go" href="https://psyclick-app.vercel.app/" target="_blank" rel="noopener">Visit the live site <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg><span class="vh"> (opens a new tab)</span></a></p>
+  </header>
+  <figure class="shot"><img src="/work/psyclick/app-dashboard.webp" srcset="/work/psyclick/app-dashboard-sm.webp 960w, /work/psyclick/app-dashboard.webp 1600w" sizes="(max-width: 760px) calc(100vw - 32px), min(80vw, 1180px)" width="1600" height="1000" alt="The clinician's dashboard: a button to start an assessment, four counts, and a list of clients who need attention" fetchpriority="high"><figcaption>The clinician's first screen. Every client and score on this page is sample data.</figcaption></figure>
+
+  <section class="open">
+    <h2>The problem</h2>
+    <p class="big">The Philippines has two to three mental health workers for every 100,000 people, so a first session has a lot to do in very little time.</p>
+    <p>Clinics lean on two short questionnaires, the PHQ-9 and the GAD-7. They are quick, but a client who is not ready to talk can tick “not at all” on every line. Movement is harder to mask: depression can show as longer pauses and slower keys, anxiety as jerky cursor paths and more errors. Every clinic computer already has a keyboard and a mouse that can record this.</p>
+  </section>
+
+  <section class="side">
+    <div class="side-say">
+      <h2>What the client sees</h2>
+      <p>The person at the keyboard may be having a hard day, so each screen asks for one thing. The first page lists all four parts and how long they take, says there are no wrong answers, and offers a break.</p>
+      <p>Consent comes before any of it, and says in plain words that only the timing is measured.</p>
+      <p>The two warm-ups look like practice. The app uses them to learn this person’s normal pace.</p>
+    </div>
+    <figure class="shot"><img src="/work/psyclick/case-welcome.webp" width="1000" height="750" alt="The welcome page: four short parts, three reassurances and a button that says I'm ready, let's start" loading="lazy"><figcaption>The welcome page</figcaption></figure>
+  </section>
+  <div class="steps-3">
+    <figure class="shot"><img src="/work/psyclick/case-consent.webp" width="660" height="495" alt="The consent step, with one box to tick" loading="lazy"><figcaption>1. Consent</figcaption></figure>
+    <figure class="shot"><img src="/work/psyclick/case-typing.webp" width="1060" height="795" alt="The typing warm-up: a paragraph to copy and a box to type in" loading="lazy"><figcaption>2. Copy a paragraph</figcaption></figure>
+    <figure class="shot"><img src="/work/psyclick/case-clicking.webp" width="1120" height="840" alt="The clicking warm-up: five numbered circles" loading="lazy"><figcaption>3. Click five circles in order</figcaption></figure>
+  </div>
+
+  <section class="side report">
+    <figure class="shot"><img src="/work/psyclick/case-report.webp" width="475" height="830" alt="A client's report: two flags, two questionnaire scores, a chart of eight timing measures and a sentence on what stood out" loading="lazy"><figcaption>One client’s report</figcaption></figure>
+    <div class="side-say">
+      <h2>What the clinician sees</h2>
+      <p>The report reads from the top down, with the most urgent thing first.</p>
+      <ol class="picks">
+        <li><b>Urgency.</b> A self-harm answer is the first thing on the report, and it puts the client at the top of the dashboard list above.</li>
+        <li><b>What to do.</b> Each colour carries words: No concerns, Follow up or Review now.</li>
+        <li><b>How far.</b> The scores sit beside one number that says how far the typing moved past this person’s own limit.</li>
+        <li><b>Why.</b> The chart shows all eight timing measures, and one sentence names what stood out.</li>
+      </ol>
+      <p>Every report closes by saying that a clinician reviews every flag. PsyClick supports a decision and makes no diagnosis.</p>
+    </div>
+  </section>
+
+  <section class="open">
+    <h2>Making it fair</h2>
+    <p>Some people always type slowly, so PsyClick compares each client with their own warm-up. Keyboards and mice add their own delay too, and that had to come out before any score meant anything. We ran four setups through the app to check.</p>
+    <table class="noise">
+      <caption>How much the score varied on each setup. Lower is better.</caption>
+      <thead><tr><th scope="col">Setup</th><th scope="col">Before correction</th><th scope="col">After</th></tr></thead>
+      <tbody><tr><th scope="row">Membrane keyboard, 800 DPI mouse</th><td><i class="was" style="--v:0.745"></i><span>8.43</span></td><td><i style="--v:0.079"></i><span>0.89</span></td></tr><tr><th scope="row">Mechanical keyboard, 800 DPI mouse</th><td><i class="was" style="--v:0.637"></i><span>7.21</span></td><td><i style="--v:0.067"></i><span>0.76</span></td></tr><tr><th scope="row">Mechanical keyboard, 1600 DPI mouse</th><td><i class="was" style="--v:0.811"></i><span>9.18</span></td><td><i style="--v:0.083"></i><span>0.94</span></td></tr><tr><th scope="row">Laptop keyboard and trackpad</th><td><i class="was" style="--v:1.000"></i><span>11.32</span></td><td><i style="--v:0.099"></i><span>1.12</span></td></tr></tbody>
+    </table>
+    <p>We also chose written rules over a trained model. A clinician can trace a rule back to its reason, and we had too little clinical data to train a model.</p>
+  </section>
+
+  <section class="open">
+    <h2>Where it stands</h2>
+    <p>It is a pilot. 105 healthy adults set the reference, and we ran 15 sessions in a clinic with a licensed psychologist, who called it “very helpful to a clinician” and warned that fidgeting with the mouse may affect the data. Five software engineers scored the app 4.64 out of 5 on the ISO/IEC 25010 quality model.</p>
+    <p>PsyClick’s flags agreed with the clinician’s own ratings at a kappa of 0.466. That is moderate agreement, so the app stays a second opinion. The next study needs diagnosed patients, and a wider reference group that includes older adults.</p>
+    <p class="acts"><a class="go" href="/#products">See the other products</a><a class="go" href="/#talk">Write to me</a></p>
+  </section>
+</main>
+
+<!-- build:js moon.js -->
+<script src="/samples/sleeping-moon/dist/93f1a052.js"></script>
+<!-- /build -->
+</body>
+</html>
