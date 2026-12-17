@@ -22,7 +22,7 @@ const DEVICES: Record<EngineeringProject["visual"], { kind: "browser" | "phone";
     kind: "browser",
     url: "psyclick-app.vercel.app",
     screens: [
-      PSY("landing-trailer", "Landing", 1111),
+      PSY("landing-trailer-20261216", "Landing", 1111),
       PSY("app-dashboard", "Dashboard"),
       PSY("app-clients", "Clients"),
       PSY("app-intake", "Intake"),
@@ -40,7 +40,7 @@ const DEVICES: Record<EngineeringProject["visual"], { kind: "browser" | "phone";
     kind: "phone",
     screens: (["Today", "Food", "Cycle", "Progress"] as const).map((label) => ({
       label,
-      src: `/work/bloom/v2/${label.toLowerCase()}.webp`,
+      src: `/work/bloom/v3/${label.toLowerCase()}.webp`,
       w: 500,
       h: 1082,
     })),

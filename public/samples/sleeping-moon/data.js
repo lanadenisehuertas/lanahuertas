@@ -1157,7 +1157,7 @@ const DATA = {
    "year": "2026",
    "kind": "phone",
    "p": "A phone app that fits a strength and nutrition plan to the menstrual cycle. It installs to the home screen, works offline and keeps every log on the phone.",
-   "more": "A phone app that fits a strength and nutrition plan to the menstrual cycle. Workouts ease off during your period and get harder in your strongest week. A guided session walks you through each set and times the rest. Targets come from your own stats, and progress is read on a seven-day average. It installs to the home screen, works offline and keeps every log on the phone.",
+   "more": "A phone app that fits a strength and nutrition plan to the menstrual cycle. Workouts ease off during your period and get harder in your strongest week. A guided session walks you through each set and times the rest. Posy, a 3D flower, acts out each exercise in the guided workout and rests when you rest. Targets come from your own stats, and progress is read on a seven-day average. It installs to the home screen, works offline and keeps every log on the phone.",
    "role": "Design and full-stack",
    "stack": [
     "React",
@@ -1169,27 +1169,27 @@ const DATA = {
    "cta": "Open the app",
    "shots": [
     [
-     "/work/bloom/v2/today.webp",
+     "/work/bloom/v3/today.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/v2/workout.webp",
+     "/work/bloom/v3/workout.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/v2/cycle.webp",
+     "/work/bloom/v3/cycle.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/v2/food.webp",
+     "/work/bloom/v3/food.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/v2/progress.webp",
+     "/work/bloom/v3/progress.webp",
      500,
      1082
     ]
