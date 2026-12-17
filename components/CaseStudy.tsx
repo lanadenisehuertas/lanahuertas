@@ -13,8 +13,8 @@ const MOCKS = {
     kind: "browser" as const,
     // The live site's night keyboard scene (the pause, timed), then the hero.
     // The hero is the top frame, so it is what shows when motion is reduced.
-    src: "/work/psyclick/landing-trailer-sm.webp",
-    src2: "/work/psyclick/landing-keys-sm.webp",
+    src: "/work/psyclick/landing-trailer-20261216-sm.webp",
+    src2: "/work/psyclick/landing-keys-20261216-sm.webp",
     url: "psyclick-app.vercel.app",
     app: true,
   },
@@ -27,7 +27,7 @@ const MOCKS = {
   },
   bloom: {
     kind: "phone" as const,
-    src: "/work/bloom/v2/today.webp",
+    src: "/work/bloom/v3/today.webp",
     src2: undefined,
     url: "bloom-liart-delta.vercel.app",
     app: false,
