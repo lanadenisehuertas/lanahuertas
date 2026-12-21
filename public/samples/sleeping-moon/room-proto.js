@@ -45,7 +45,12 @@
   const IMG = { "frame-line": [2560, 1440], "frame-tall-line": [1296, 2400], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
   const SIX = ["brands", "posters", "films", "products", "about", "contact"];
-  const SRC = (k) => (SIX.includes(k) ? `art/c_${k}.webp` : `art/room/${k}.webp`);
+  /* A phone is given the tall room's three pictures at 972 of their 1296 columns, so that on slow 4G the whole room is
+     there before the loading screen lifts. The room keeps the render's measures (set.res); only the files are smaller.
+     magic-proto.html asks for the same files ahead */
+  const PHONE = matchMedia("(pointer: coarse) and (max-width: 600px)");
+  const FILE = (k) => `art/room/${k}${PHONE.matches && k.endsWith("-tall-line") ? "-972" : ""}.webp`;
+  const SRC = (k) => (SIX.includes(k) ? `art/c_${k}.webp` : FILE(k));
   /* a phone draws the doors no wider than 100px, so it is given copies 320 wide (scripts/moon/variants.py) of the ones
      that are wider than that. The same list is on the doors (magic-proto.html) and the dawn's six (stops.js), so each
      picture is still one file wherever it hangs */
@@ -241,7 +246,7 @@
       return { w, h, lw, lh, tf: `translate3d(${(c0.x - w / 2).toFixed(1)}px,${(c0.y - h / 2).toFixed(1)}px,${z}px)${q < 1 ? ` scale(${(1 / q).toFixed(4)})` : ""}` };
     };
     const wall = place2(back), furn = place2(set.near);
-    const src = (n) => `art/room/${n}${set.layers}-line.webp`;
+    const src = (n) => FILE(`${n}${set.layers}-line`);
     const mask = `-webkit-mask:url(${src("far")}) 0 0/100% 100% no-repeat;mask:url(${src("far")}) 0 0/100% 100% no-repeat`;
     return pane +
       `<img class="rm-pl rm-bb" src="${src("far")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${wall.lw.toFixed(1)}px;height:${wall.lh.toFixed(1)}px;transform-origin:0 0;transform:${wall.tf}">` +
