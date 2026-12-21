@@ -1336,8 +1336,12 @@ const SM = (() => {
     return el;
   };
 
+  /* A phone gives every twinkling star an animation of its own (magic-proto.css), so a field of stars that is off the
+     screen is marked .away and stands still until it comes back. The whole field is marked, not each star, so the stars
+     of one group always start again together and keep blinking as one. */
+  const starsSeen = window.IntersectionObserver && new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("away", !e.isIntersecting)), { rootMargin: "10% 0px" });
   /* stars: a fixed scatter per plate, the same on every load; keep them off the boxes given as [x0, y0, x1, y1] in percent */
-  const stars = (el, count = 40, avoid = [], seed = 7) => {
+  const stars =(el, count = 40, avoid = [], seed = 7) => {
     const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     const list = [];
     for (let k = 0; k < count; k++) {
@@ -1346,6 +1350,7 @@ const SM = (() => {
     }
     el.innerHTML = twinkle(list, (i) => (i % 3 === 0 ? 0 : i % 3 === 1 ? 1 : i % 6 === 2 ? 2 : -1),
       (s, o) => `<i class="${s.big ? "b" : ""}" style="left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;opacity:${o}"></i>`);
+    starsSeen?.observe(el);
   };
 
   /** the first screen's corner ornaments (a moth and a lily in opposite corners), on a room's board */

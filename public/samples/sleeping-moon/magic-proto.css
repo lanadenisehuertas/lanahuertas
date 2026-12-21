@@ -51,6 +51,9 @@
   .tg-0 > * { animation: tw-star 2600ms steps(2, jump-none) infinite; }
   .tg-1 > * { animation: tw-star 3700ms steps(2, jump-none) 900ms infinite; }
   .tg-2 > * { animation: tw-star 1900ms steps(2, jump-none) 400ms infinite; }
+  /* and only while it can be seen: not while the intro room's night covers every star (room-proto.js), nor in a field of
+     stars that is off the screen (.away, moon.js) */
+  .room-covers .tg > *, .stars.away .tg > * { animation: none; }
 }
 .comet { position: absolute; left: 0; top: 0; width: 4px; height: 4px; background: #fff1c9; opacity: 0; will-change: transform, opacity;
   box-shadow: 5px -3px 0 -0.5px #e9dcff, 10px -6px 0 -1px #b9a2ff, 16px -9px 0 -1px #b9a2ff, 23px -13px 0 -1.5px #8f7ad8, 31px -17px 0 -1.5px #6a58ad; }
