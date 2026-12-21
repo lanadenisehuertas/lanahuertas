@@ -1,6 +1,11 @@
 /* Phones: each stop below the moon's is drawn only while it is near the screen, and skipped altogether further away,
    at the height it last had (lean-proto.js) */
 .lean main > section.stop:not(.hero) { content-visibility: auto; }
+/* Each of them is a layer of its own as well. The sky behind the page is made of moving layers, so the browser lifts
+   whatever is painted over it onto layers of its own, and it packed the stops together into a few very tall ones: at
+   Films, the Brands stop two screens up was still held in layers some 8,500px tall. With a layer to each stop, a layer
+   ends where its stop ends. Only where there is no mouse: a narrow window on a desktop keeps its type as it was */
+@media (pointer: coarse) { .lean main > section.stop:not(.hero) { transform: translateZ(0); } }
 
 /* ---------- phones: say where you are and what to do ----------
    The foot, which carries the hints on a wide screen, and the route, which names the room, are not shown on a phone,

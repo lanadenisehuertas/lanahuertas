@@ -25,17 +25,28 @@
 <!-- the moon and the six doors are asked for at low priority: they are first seen only after the room, so the room, the
      type and the scripts come first, and the veil still waits for all of them (magic-proto.js) -->
 <link rel="preload" href="art/moon-asleep.webp" as="image" fetchpriority="low" media="(pointer: fine), (min-width: 601px) and (min-height: 501px)">
-<!-- the room's three pictures: its script only makes them once every other script has run, and the veil waits for them, so
-     they are asked for now. An upright screen gets the tall room, any other the wide one (roomKey, room-proto.js) -->
-<link rel="preload" href="art/room/far-tall-line.webp" as="image" media="(orientation: portrait)">
-<link rel="preload" href="art/room/near-tall-line.webp" as="image" media="(orientation: portrait)">
-<link rel="preload" href="art/room/frame-tall-line.webp" as="image" media="(orientation: portrait)">
-<link rel="preload" href="art/room/far-line.webp" as="image" media="(orientation: landscape)">
-<link rel="preload" href="art/room/near-line.webp" as="image" media="(orientation: landscape)">
-<link rel="preload" href="art/room/frame-line.webp" as="image" media="(orientation: landscape)">
-<link rel="preload" href="art/room/sky-stars.webp" as="image" fetchpriority="high">
+<!-- the room's pictures: its script only makes them once every other script has run, and the veil waits for them, so
+     they are asked for now, at high
+     priority: a link added by script otherwise waits behind the images in the page. An upright screen gets the tall room, any other the wide one (roomKey, room-proto.js). A phone
+     opened further down, by a link such as /#talk, does not build the room there (room-proto.js), so it asks for nothing
+     ahead: the pictures come when the room is built, as the reader comes back up to it (/#moon shows the room). This stands before the
+     stylesheet, so that it does not wait for it -->
+<script>
+(() => {
+  const is = (q) => matchMedia(q).matches;
+  if (location.hash.length > 1 && location.hash !== "#moon" && is("(max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px)")) return;
+  const tall = is("(orientation: portrait)") ? "-tall" : "";
+  const small = tall && is("(pointer: coarse) and (max-width: 600px)") ? "-972" : "";   // FILE, room-proto.js
+  const ask = (name) => {
+    const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.fetchPriority = "high";
+    l.href = "art/room/" + name + ".webp"; document.head.append(l);
+  };
+  ["far", "near", "frame"].forEach((n) => ask(n + tall + "-line" + small));
+  ask("sky-stars");
+})();
+</script>
 <!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css depth-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/4a1b9d4c.css">
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/7c1ba7b5.css">
 <!-- /build -->
 <script>
 /* Phones: the address bar slides away and back as you scroll, which changes innerHeight and fires "resize" on nearly
@@ -137,11 +148,11 @@
           <span class="label"><i aria-hidden="true">III</i>Films</span>
         </a>
         <a class="door" href="#products" data-stop="products" data-door="Products" data-line="Apps and tools I designed and built." style="--dx: 34.8; --cy: 12.2">
-          <span class="pic" data-enter="manual"><img class="full" src="art/c_products.webp" width="264" height="520" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" src="art/c_products.webp" srcset="art/w/samples/sleeping-moon/art/c_products-200.webp 200w, art/c_products.webp 264w" sizes="(pointer: coarse) and (max-width: 600px) 13vw, 264px" width="264" height="520" alt="" fetchpriority="low"></span>
           <span class="label"><i aria-hidden="true">IV</i>Products</span>
         </a>
         <a class="door" href="#about" data-stop="about" data-door="About" data-line="Who I am and where I have worked." style="--dx: 34.8; --cy: 25.4">
-          <span class="pic" data-enter="manual"><img class="full" src="art/c_about.webp" srcset="art/w/samples/sleeping-moon/art/c_about-320.webp 320w, art/c_about.webp 396w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 396px" width="396" height="520" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" src="art/c_about.webp" srcset="art/w/samples/sleeping-moon/art/c_about-260.webp 260w, art/w/samples/sleeping-moon/art/c_about-320.webp 320w, art/c_about.webp 396w" sizes="(pointer: coarse) and (max-width: 600px) 20vw, 396px" width="396" height="520" alt="" fetchpriority="low"></span>
           <span class="label"><i aria-hidden="true">V</i>About</span>
         </a>
         <a class="door" href="#talk" data-stop="talk" data-door="Contact" data-line="Write to me. I reply within two days." style="--dx: 34.8; --cy: 38.6">
@@ -190,7 +201,7 @@
 </main>
 
 <!-- build:js data.js moon.js journey.js | reel.js rooms.js stops.js | dawn-proto.js spell-proto.js room-proto.js depth-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | about-proto.js fix-proto.js desc-proto.js lean-proto.js -->
-<script src="/samples/sleeping-moon/dist/ed33bd14.js"></script><script src="/samples/sleeping-moon/dist/b7d93a53.js"></script><script src="/samples/sleeping-moon/dist/7244ef55.js"></script><script src="/samples/sleeping-moon/dist/7b8323da.js"></script><script src="/samples/sleeping-moon/dist/38907765.js"></script>
+<script src="/samples/sleeping-moon/dist/59f30b42.js"></script><script src="/samples/sleeping-moon/dist/cc9a4def.js"></script><script src="/samples/sleeping-moon/dist/40ec7fc7.js"></script><script src="/samples/sleeping-moon/dist/7b8323da.js"></script><script src="/samples/sleeping-moon/dist/38907765.js"></script>
 <!-- /build -->
 </body>
 </html>
