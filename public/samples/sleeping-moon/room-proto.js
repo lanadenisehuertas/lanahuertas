@@ -884,12 +884,25 @@
   let covering = false;
   const cover = (on) => { if (covering !== on) { covering = on; root.classList.toggle("room-covers", on); } };
   let ready = false, loads = [];
+  /* A phone opened by a link further down (/#talk) builds no room until it is known where it landed. The jump there, or
+     the scroll event that tells of it, can come after the room's first run, which then read the top of the page and built
+     the room, pictures and all, for a place the reader never saw. It has landed once the page has loaded, or as soon as
+     the reader touches it. /#moon is not one of these: the room's last frame is what is on the screen there */
+  let arriving = SM.COLUMN.matches && location.hash.length > 1 && location.hash !== "#moon";
+  if (arriving) {
+    const INPUTS = ["wheel", "touchstart", "keydown", "pointerdown"];
+    const arrived = () => { if (!arriving) return; arriving = false; INPUTS.forEach((t) => removeEventListener(t, arrived, true)); run(); };
+    const soon = () => requestAnimationFrame(() => requestAnimationFrame(arrived));
+    if (document.readyState === "complete") soon(); else addEventListener("load", soon, { once: true });
+    INPUTS.forEach((t) => addEventListener(t, arrived, { capture: true, passive: true }));
+  }
   const run = () => {
     if (!SM.where(sec).h) {   // the section's height as the scroll keeps it, so no layout each frame
       if (spoke) { spoke = false; hero.dataset.hint = REST; SM.say(); document.body.classList.remove("in-room"); inRoom = false; }
       showing(false); inView = false; cover(false); return;
     }
     if (!ready) return;
+    if (arriving && !built) { showing(false); inView = false; cover(false); return; }
     // on a phone the room is not built while the page is more than a screen past it (takeDown, below)
     if (!built && SM.COLUMN.matches) { if (!UNIT) stageSize(); if (scrollT() > SPAN + 1) { showing(false); inView = false; cover(false); return; } }
     build();
