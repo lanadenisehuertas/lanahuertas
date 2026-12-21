@@ -51,10 +51,12 @@
   const PHONE = matchMedia("(pointer: coarse) and (max-width: 600px)");
   const FILE = (k) => `art/room/${k}${PHONE.matches && k.endsWith("-tall-line") ? "-972" : ""}.webp`;
   const SRC = (k) => (SIX.includes(k) ? `art/c_${k}.webp` : FILE(k));
-  /* a phone draws the doors no wider than 100px, so it is given copies 320 wide (scripts/moon/variants.py) of the ones
-     that are wider than that. The same list is on the doors (magic-proto.html) and the dawn's six (stops.js), so each
-     picture is still one file wherever it hangs */
-  const SMALL = (k) => (["brands", "films", "about", "contact"].includes(k) ? ` srcset="art/w/samples/sleeping-moon/art/c_${k}-320.webp 320w, art/c_${k}.webp ${IMG[k][0]}w" sizes="(pointer: coarse) and (max-width: 600px) 100px, ${IMG[k][0]}px"` : "");
+  /* a phone draws the doors small, so it is given smaller copies (scripts/moon/variants.py) of the ones that are wider
+     than it can show: 320 wide, and narrower ones for the two upright pictures, which it draws narrower still (their
+     sizes are the share of the screen's width they take in a door). The same list is on the doors (magic-proto.html) and
+     the dawn's six (stops.js), so each picture is still one file wherever it hangs */
+  const COPIES = { brands: [[320], "100px"], films: [[320], "100px"], contact: [[320], "100px"], about: [[260, 320], "20vw"], products: [[200], "13vw"] };
+  const SMALL = (k) => (COPIES[k] ? ` srcset="${COPIES[k][0].map((w) => `art/w/samples/sleeping-moon/art/c_${k}-${w}.webp ${w}w, `).join("")}art/c_${k}.webp ${IMG[k][0]}w" sizes="(pointer: coarse) and (max-width: 600px) ${COPIES[k][1]}, ${IMG[k][0]}px"` : "");
   const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the star's point j, as in spell-proto.js
   /* what Lana does, in the room's two lines. It sleeps like everything else, in a 1-bit cut of the type (the finer of
      the two, so every word reads from the first frame), and wakes letter by letter into the smooth italic as the scroll

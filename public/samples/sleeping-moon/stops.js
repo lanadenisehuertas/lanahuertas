@@ -178,8 +178,8 @@
     // letter's own object goes to the address
     const SIX = [["brands", "Brands", 420, 271], ["posters", "Posters", 216, 420], ["films", "Films", 420, 382], ["products", "Products", 213, 420], ["about", "About", 320, 420], ["contact", "Write to me", 420, 351]];
     // the doors' own files and phone copies (the same list as magic-proto.html's doors, whose widths these are)
-    const WIDE = { brands: 520, films: 520, about: 396, contact: 520 };
-    const small = (k) => (WIDE[k] ? ` srcset="art/w/samples/sleeping-moon/art/c_${k}-320.webp 320w, art/c_${k}.webp ${WIDE[k]}w" sizes="(pointer: coarse) and (max-width: 600px) 100px, ${WIDE[k]}px"` : "");
+    const COPIES = { brands: [520, [320], "100px"], films: [520, [320], "100px"], contact: [520, [320], "100px"], about: [396, [260, 320], "20vw"], products: [264, [200], "13vw"] };
+    const small = (k) => (COPIES[k] ? ` srcset="${COPIES[k][1].map((w) => `art/w/samples/sleeping-moon/art/c_${k}-${w}.webp ${w}w, `).join("")}art/c_${k}.webp ${COPIES[k][0]}w" sizes="(pointer: coarse) and (max-width: 600px) ${COPIES[k][2]}, ${COPIES[k][0]}px"` : "");
     const sixA = ([k, n, w, h]) => `<a href="${k === "contact" ? "#t-mail" : "#" + k}" aria-label="${n}"><span class="pic" data-kind="paint" data-lift="1" style="--ar:${w} / ${h}"><img class="full" src="art/c_${k}.webp"${small(k)} width="${w}" height="${h}" alt="" loading="lazy"></span></a>`;
     mount.innerHTML = `<div class="dawnboard">
       <div class="t-head">
