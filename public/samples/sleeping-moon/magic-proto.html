@@ -26,7 +26,8 @@
      type and the scripts come first, and the veil still waits for all of them (magic-proto.js) -->
 <link rel="preload" href="art/moon-asleep.webp" as="image" fetchpriority="low" media="(pointer: fine), (min-width: 601px) and (min-height: 501px)">
 <!-- the room's pictures: its script only makes them once every other script has run, and the veil waits for them, so
-     they are asked for now. An upright screen gets the tall room, any other the wide one (roomKey, room-proto.js). A phone
+     they are asked for now, at high
+     priority: a link added by script otherwise waits behind the images in the page. An upright screen gets the tall room, any other the wide one (roomKey, room-proto.js). A phone
      opened further down, by a link such as /#talk, does not build the room there (room-proto.js), so it asks for nothing
      ahead: the pictures come when the room is built, as the reader comes back up to it (/#moon shows the room). This stands before the
      stylesheet, so that it does not wait for it -->
@@ -36,13 +37,12 @@
   if (location.hash.length > 1 && location.hash !== "#moon" && is("(max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px)")) return;
   const tall = is("(orientation: portrait)") ? "-tall" : "";
   const small = tall && is("(pointer: coarse) and (max-width: 600px)") ? "-972" : "";   // FILE, room-proto.js
-  const ask = (name, priority) => {
-    const l = document.createElement("link"); l.rel = "preload"; l.as = "image";
-    if (priority) l.fetchPriority = priority;
+  const ask = (name) => {
+    const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.fetchPriority = "high";
     l.href = "art/room/" + name + ".webp"; document.head.append(l);
   };
   ["far", "near", "frame"].forEach((n) => ask(n + tall + "-line" + small));
-  ask("sky-stars", "high");
+  ask("sky-stars");
 })();
 </script>
 <!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css depth-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
