@@ -8,11 +8,9 @@
 main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 
 /* ---------- II Posters: the line ---------- */
-.po { --ph: calc(43 * var(--u)); --glow: #b9a2ff; position: relative; width: calc(100 * var(--u)); height: calc(62.5 * var(--u)); }
+.po { --ph: calc(43 * var(--u)); position: relative; width: calc(100 * var(--u)); height: calc(62.5 * var(--u)); }
 .po > * { position: absolute; }
 /* a soft light of the poster in the middle, in its own colour, never a box */
-.po-glow { left: calc(27 * var(--u)); top: calc(2 * var(--u)); width: calc(60 * var(--u)); height: calc(60 * var(--u)); pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 26%, transparent), transparent); }
 /* the window the line is drawn through: from the words' right edge to the right edge of the screen */
 .po-win { left: calc(31 * var(--u)); right: calc(50% - 50vw); top: 0; bottom: 0; overflow: hidden; z-index: 1; }
 .po-win::before { content: ""; position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: calc(5 * var(--u)); pointer-events: none; background: linear-gradient(90deg, #000, transparent); }
@@ -53,12 +51,12 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 .fr-tc .tc { font: 400 clamp(22px, calc(2 * var(--u)), 30px) / 1 "Redaction", Georgia, serif; color: var(--mark); font-variant-numeric: tabular-nums; min-width: 9.6ch; text-align: right; }
 .fr-tl { left: calc(10 * var(--u)); right: calc(10 * var(--u)); top: calc(42 * var(--u)); display: grid; grid-template-columns: calc(3 * var(--u)) minmax(0, 1fr); column-gap: calc(0.8 * var(--u)); }
 .tl-g, .lanes { display: grid; grid-template-rows: calc(2.4 * var(--u)) calc(6.4 * var(--u)) calc(3.2 * var(--u)); row-gap: calc(0.6 * var(--u)); }
-.tl-g { align-items: center; font: 400 16px/1 var(--lab); color: var(--ink); }
+.tl-g { align-items: center; font: 400 16px/1 var(--lab); color: var(--text); }
 .lanes { position: relative; min-width: 0; }
 .ruler { position: relative; border-bottom: 2px dotted var(--rule); }
 .ruler i { position: absolute; bottom: 0; width: 1px; height: calc(0.6 * var(--u)); background: var(--rule); }
 .ruler i.big { width: 2px; height: calc(1.2 * var(--u)); background: var(--ink); }
-.ruler b { position: absolute; top: 0; font: 400 16px/1 var(--lab); color: var(--ink); translate: -50% 0; white-space: nowrap; }
+.ruler b { position: absolute; top: 0; font: 400 16px/1 var(--lab); color: var(--text); translate: -50% 0; white-space: nowrap; }
 .ruler b.start { translate: 0 0; }
 .ruler b.end { translate: -100% 0; }
 .track { display: flex; gap: 2px; min-width: 0; }
@@ -91,19 +89,16 @@ main > .stop.products { --a-ink: #b9a2ff; }
    beside it. The film of the app in use is the first tab; the landing page (where there is one) and each screen follow,
    one at a time in the same frame, so the interface reads at its own size rather than as a strip of thumbnails. */
 .a-view { margin: 0; }
-.a-bar { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); border-bottom: 0;
-  border-radius: 12px 12px 0 0; background: color-mix(in srgb, var(--ground) 55%, #000); }
-.a-dots { display: inline-flex; gap: 6px; flex: none; }
-.a-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--rule); }
+.a-bar { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; background: none; }
 .a-tabs { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 6px 2px; }
 .a-tabs::-webkit-scrollbar { display: none; }
-.a-tab { flex: none; min-height: 32px; padding: 0 12px; border-radius: 999px; font: 400 14px/1 var(--lab); color: var(--text); opacity: 0.74;
+.a-tab { flex: none; min-height: 32px; padding: 0 12px; border-bottom: 2px solid transparent; font: 400 15px/1 var(--body); color: var(--text); opacity: 0.8;
   white-space: nowrap; transition: color 160ms, background-color 160ms, opacity 160ms; }
 .a-tab:hover { opacity: 1; color: var(--mark); }
-.a-tab[aria-selected="true"] { opacity: 1; color: var(--ground); background: var(--mark); }
+.a-tab[aria-selected="true"] { opacity: 1; color: var(--mark); border-bottom-color: currentColor; }
 .a-tab:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-.a-stage { position: relative; aspect-ratio: var(--ar, 16 / 10); overflow: hidden; border: 1px solid var(--rule); border-radius: 0 0 12px 12px;
-  background: #07040f; box-shadow: 0 calc(1.6 * var(--u)) calc(4 * var(--u)) rgb(0 0 0 / 0.6); }
+.a-stage { position: relative; aspect-ratio: var(--ar, 16 / 10); overflow: hidden; border: 1px solid var(--rule);
+  background: #07040f; }
 .a-pan { position: absolute; inset: 0; }
 .a-pan[hidden] { display: none; }
 /* the film's picture is what blooms in a handover, so it is a box of its own for the rim of moonlight over it */
@@ -125,7 +120,6 @@ main > .stop.products { --a-ink: #b9a2ff; }
 .phone .a-view { left: calc(38 * var(--u)); top: calc(5.4 * var(--u)); display: grid; grid-template-columns: auto auto; grid-template-rows: 1fr auto;
   column-gap: calc(2.4 * var(--u)); align-items: start; }
 .phone .a-bar { grid-column: 1; grid-row: 1; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: none; }
-.phone .a-dots { display: none; }
 .phone .a-tabs { flex-direction: column; align-items: stretch; overflow: visible; padding: 0; }
 .phone .a-tab { text-align: left; min-height: 40px; padding: 0 16px; }
 .phone .a-stage { grid-column: 2; grid-row: 1 / 3; height: calc(51 * var(--u)); aspect-ratio: 780 / 1688; border-radius: calc(2.8 * var(--u)); }
@@ -175,7 +169,6 @@ main > .stop.products { --a-ink: #b9a2ff; }
   .po-track { top: 4px; gap: 8vw; }
   .po-hang { padding-top: 11vw; transform-origin: 50% 4vw; }
   .po-pin { width: 4.6vw; }
-  .po-glow { left: 0; right: 0; width: auto; top: var(--band); height: 70svh; }
   .po-text { left: 16px; right: 16px; width: auto; top: calc(var(--band) + var(--ph) + 13vw + 36px); }
   .po-text .pk-name { font-size: 28px; }
   /* on a short phone the poster gives up some height, so the words under it end above the next-room link */
@@ -209,7 +202,6 @@ main > .stop.products { --a-ink: #b9a2ff; }
   .products .stage { position: relative; height: auto; overflow: visible; display: block; }
   .products .reel-plate { position: relative; inset: auto; opacity: 1; visibility: visible; }
   .products .r-board { height: auto; padding-bottom: 40px; }
-  .products .r-glow { display: none; }
   .r-board.app > * { position: relative; left: auto; top: auto; right: auto; width: auto; }
   /* The interface comes first and large: the frame runs the width of the page, its tabs in a row that scrolls sideways
      under a finger (the pager leaves a swipe that starts on the tabs alone). A phone app's phone stands centred under

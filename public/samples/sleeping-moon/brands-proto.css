@@ -5,7 +5,7 @@
 
 /* the names of all ten at the top, a line of links to jump to any one of them */
 .b-index { width: calc(100 * var(--u)); margin: 0 auto; padding: calc(var(--band) + 6 * var(--u)) calc(10 * var(--u)) calc(2 * var(--u)); }
-.b-index-h { margin: 0 0 calc(2 * var(--u)); font: 400 clamp(40px, calc(5 * var(--u)), 76px) / 1 var(--display); color: var(--ink); }
+.b-index-h { margin: 0 0 calc(2 * var(--u)); font: 400 clamp(40px, calc(5 * var(--u)), 76px) / 1 var(--display-awake); color: var(--text); }
 .b-index ul { display: flex; flex-wrap: wrap; gap: 6px calc(2.2 * var(--u)); margin: 0; padding: 0; list-style: none; }
 .b-index a { display: inline-block; padding: 10px 0; font: italic 400 clamp(19px, calc(1.6 * var(--u)), 24px) / 1.1 "Redaction", Georgia, serif; color: var(--mark); text-decoration: none; transition: transform 160ms var(--enter); }
 .b-index a:hover { transform: translateY(-3px); text-decoration: underline; text-underline-offset: 6px; }

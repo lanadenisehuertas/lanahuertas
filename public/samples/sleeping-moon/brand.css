@@ -29,8 +29,6 @@
 
 /* ---------- the key visual, with a soft light of the brand's own colour behind it, never a box ---------- */
 .b-work { display: grid; justify-items: start; }
-.b-glow { position: absolute; left: 50%; top: 50%; width: 130%; height: 120%; translate: -50% -50%; pointer-events: none; z-index: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 20%, transparent), transparent); }
 /* the key visual is as wide as its column allows and no taller than --kvh. Its width is worked out from its own shape
    (--a, width over height, set by the page) before the picture arrives, so nothing moves when it does */
 .kv { --kvh: calc(48 * var(--u)); position: relative; z-index: 1; display: block; width: min(100%, calc(var(--kvh) * var(--a, 1))); cursor: zoom-in; }
@@ -63,7 +61,6 @@ main > .b-end { min-height: 0; padding-bottom: calc(var(--edge) + var(--band) + 
 /* ---------- phones and upright tablets: one column ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .b-board { width: 100%; min-height: 0; grid-template-columns: minmax(0, 1fr); row-gap: 22px; padding: 8px 16px 24px; }
-  .b-glow { width: 100%; }
   .b-world::after { background: color-mix(in srgb, var(--ground) 55%, transparent); }
   .b-work { order: -1; justify-items: center; }
   .b-text { padding-top: 0; }

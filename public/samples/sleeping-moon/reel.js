@@ -7,7 +7,7 @@
        behind a few pale sparkles, and the old ones break up under them after (SM.bloom, in moon.js), so there is
        always a picture there;
      the words leave letter by letter, lifting and fading, and the next plate's come in letter by letter, its title
-       spelled out of runes first (SM.letters, below);
+       brought in a line at a time (SM.letters, below);
      the world, its ground, its backdrop and its light, blends smoothly from one to the next.
    While a plate is shown it keeps drifting a little with the scroll, so no scroll is ever a dead one. Each plate is its
    thing's own world: its ground colour, its ink, and its backdrop cut into flat tones. Brands and products use it.
@@ -34,107 +34,35 @@
   const set = (el, prop, v) => { const c = el._sv || (el._sv = {}); if (c[prop] !== v) { c[prop] = v; el.style[prop] = v; } };
 
   /* ================================================================ the words' handover
-     A column of words (.pk-text) is split once, as it first takes part in a handover: the title into letters (the same
-     .ch letters words-proto.js lights under the pointer, so it reuses them), each short line into words of letters,
-     a long line and an italic one into words (single letters would break the italic's kerning), and anything else
-     (links, the steps) is kept whole. Each piece has k, its place in the reading order from 0 to 1, the title taking
-     the first third. drive(box, w, lv, en) then moves them:
+     A column of words (.pk-text) hands over line by line. drive(box, w, lv, en) moves its lines:
        w, 0 to 1, how far the column has arrived with its plate: its lines come in one after another;
-       lv, 0 to 1, how far the words have left: each letter in turn lifts and fades;
-       en, 0 to 1, how far the words have come: each letter in turn drops into place, and the title's letters show a
-         rune until they are nearly in (runes(), written only when a letter's rune changes).
-     Each line's and each letter's opacity and offset are written on it, and only when they change, so a frame restyles
-     the few letters that moved, never the whole column. The text itself is never changed, so screen readers, and the
-     scripts that read a title back, see the same words. A column whose words are replaced (a caption that moves on) is
-     split again the next time a handover asks for it. */
-  const RUNES = ["☾", "☽", "✶", "✧", "⋆", "ᚱ", "ᛟ", "ᚦ", "ᛉ", "ᚠ", "◇", "✦", "ᛃ", "ᛗ"];
-  const LONG = 110;   // a line longer than this goes word by word
-  const TITLE = 0.3, BLOCK = 8;
-  const fresh = (box, st) => st && st.count === box.childElementCount && st.parts.every((p) => p.el.firstChild === p.first);
-  const letters = (box) => {
-    if (!box) return null;
-    let st = box._hw;
-    if (fresh(box, st)) return st;
-    const kids = [...box.children], parts = [];
-    let rest = 0;
-    for (const el of kids) {
-      // a piece split before and not changed since keeps what it was
-      const was = el._hwp && el.firstChild === el._hwp.first ? el._hwp : null;
-      const text = was ? was.text : el.textContent.trim().replace(/\s+/g, " ");
-      const plain = was ? was.kind !== "block" : text && !el.children.length && !el.matches("a, button");
-      const title = plain && el.matches(".pk-name");
-      const kind = title ? "title" : plain ? (text.length > LONG || el.matches(".pk-tag") ? "words" : "line") : "block";
-      const w = kind === "block" ? BLOCK : text.length;
-      if (kind !== "title") rest += w;
-      parts.push({ el, kind, text, w });
-    }
+       lv, 0 to 1, how far the words have left: each line in turn lifts a little and fades;
+       en, 0 to 1, how far the words have come.
+     A line is one piece, so it can be read the whole time it is on screen. */
+  const lines = (box) => {
+    const st = box._hw;
+    if (st && st.count === box.childElementCount) return st;
+    const kids = [...box.children], all = kids.reduce((n, el) => n + Math.max(8, el.textContent.length), 0);
     let at = 0;
-    const kOf = (w) => { const k = TITLE + ((1 - TITLE) * at) / Math.max(1, rest); at += w; return k; };
-    for (const p of parts) {
-      const { el, kind, text } = p;
-      if (kind === "block") { el.classList.add("hw"); el._hwp = { kind, text, first: (p.first = el.firstChild), k: kOf(p.w) }; continue; }
-      const ws = text.split(" "), lts = [];
-      if (kind === "title") {
-        const n = text.replace(/ /g, "").length;
-        let j = 0;
-        el.innerHTML = ws.map((w) => `<span style="white-space:nowrap">${[...w].map((c) => `<span class="ch lt">${esc(c)}</span>`).join("")}</span>`).join(" ");
-        el._ch = $$(".ch", el); el.classList.add("wl");
-        el._ch.forEach((c) => lts.push({ el: c, k: (TITLE * j++) / Math.max(1, n) }));
-      } else if (kind === "line") {
-        el.innerHTML = ws.map((w) => `<span class="wd">${[...w].map((c) => `<span class="lt">${esc(c)}</span>`).join("")}</span>`).join(" ");
-        el._wd = $$(".wd", el);
-        $$(".lt", el).forEach((c) => lts.push({ el: c, k: kOf(1) }));
-      } else {
-        el.innerHTML = ws.map((w) => `<span class="wd lt">${esc(w)}</span>`).join(" ");
-        el._wd = $$(".wd", el);
-        el._wd.forEach((c, i) => lts.push({ el: c, k: kOf(ws[i].length + 1) }));
-      }
-      el._hwp = { kind, text, first: (p.first = el.firstChild), lts };
-    }
-    st = box._hw = { count: box.childElementCount, parts, title: parts.find((p) => p.kind === "title")?.el, en: -1 };
-    return st;
+    for (const el of kids) { el._k = at / all; at += Math.max(8, el.textContent.length); }
+    return (box._hw = { count: kids.length });
   };
   /** how far a piece at place k has left (lv) or come (en) */
   const lvAt = (lv, k) => clamp((lv - k * 0.62) / 0.38), enAt = (en, k) => clamp((en - k * 0.62) / 0.38);
   /** move a column of words: w its arrival, lv how far its words have left, en how far they have come (see above) */
   const drive = (box, w = 1, lv = 0, en = 1) => {
     if (!box) return;
-    const moving = lv > 0 || en < 1;
-    // the column is split only for a handover; one split before keeps being driven back to rest until its words change
-    const st = moving ? letters(box) : fresh(box, box._hw) ? box._hw : null;
-    const kids = box.children;
+    const moving = lv > 0 || en < 1, kids = box.children;
+    if (moving) lines(box);
     for (let i = 0; i < kids.length; i++) {
-      const el = kids[i], p = st ? el._hwp : null, o = clamp((w - Math.min(i, 6) * 0.08) / 0.45);
+      const el = kids[i], o = clamp((w - Math.min(i, 6) * 0.08) / 0.45);
       let op = o, ty = (1 - o) * 10;
-      if (p && p.kind === "block") { const l = lvAt(lv, p.k), e = enAt(en, p.k); op *= (1 - l) * e; ty += l * -10 + (1 - e) * 8; }
+      if (moving) { const l = lvAt(lv, el._k || 0), e = enAt(en, el._k || 0); op *= (1 - l) * e; ty += l * -10 + (1 - e) * 8; }
       set(el, "opacity", op >= 0.999 ? "" : op.toFixed(3));
       set(el, "translate", Math.abs(ty) < 0.05 ? "" : `0 ${ty.toFixed(1)}px`);
-      if (!p || !p.lts) continue;
-      for (const L of p.lts) {
-        // in steps of a twentieth and of a fiftieth of an em, finer than the eye follows, so a letter is restyled only
-        // when it visibly moves
-        const l = lvAt(lv, L.k), e = enAt(en, L.k), a = Math.round((1 - l) * e * 20) / 20, y = Math.round((l * -0.6 + (1 - e) * 0.35) * 50) / 50;
-        set(L.el, "opacity", a >= 1 ? "" : String(a));
-        // a flat offset, not a 3D one: a 3D one made each moving letter a layer of its own, dozens per handover
-        set(L.el, "transform", y === 0 ? "" : `translateY(${y}em)`);
-      }
     }
   };
-  /** the title's letters: hidden, then a rune that changes as the scroll moves, then the letter */
-  const runes = (box, en) => {
-    const st = box?._hw;
-    if (!st?.title?._ch) return;
-    const E = Math.round(en * 200);
-    if (st.en === E) return;
-    st.en = E;
-    const ch = st.title._ch, n = ch.length;
-    ch.forEach((c, j) => {
-      const k = (TITLE * j) / Math.max(1, n), rune = en < 1 && en < k * 0.62 + 0.3;
-      const g = rune ? RUNES[(j * 5 + Math.floor(en * 48)) % RUNES.length] : "";
-      if (c._g !== g) { c._g = g; if (g) { c.dataset.g = g; c.classList.add("rn"); } else c.classList.remove("rn"); }
-    });
-  };
-  SM.letters = { prep: letters, runes, drive };
+  SM.letters = { prep: lines, drive };
 
   /* the moment of a step at which the next plate takes over, and how long it takes, as fractions of the step: the
      handover runs over about a fifth of a screen, and the rest of the step is the thing alone and whole, so wherever
@@ -160,7 +88,7 @@
       const it = items[i];
       const el = document.createElement("article");
       el.className = "reel-plate"; el.dataset.i = i; el.inert = true;
-      el.style.cssText = `--ground:${it.ground};--ink:${it.ink};--text:#ece6ff;--mark:#fff1c9;--rule:${mix(it.ground, it.ink, 0.55)};z-index:${i + 1};visibility:hidden`;
+      el.style.cssText = `--ground:${it.ground};--ink:${it.ink};--text:#f1ede3;--mark:#fff1c9;--rule:${mix(it.ground, it.ink, 0.55)};z-index:${i + 1};visibility:hidden`;
       el.setAttribute("aria-label", `${it.name}, ${i + 1} of ${n}`);
       el.innerHTML = `${it.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(it.ground, it.ink, 0.2)};--pos:50% 50%" aria-hidden="true"><img class="full" loading="lazy" src="${it.backdrop}" width="1536" height="1024" alt=""></span>` : ""}<i class="r-fall" aria-hidden="true"></i>${it.board(i, n)}`;
       stage.append(el);
@@ -176,7 +104,7 @@
     /* the window's masthead and foot take the colours of the world behind them (SM.band, in moon.js, asks the stop
        under each band for its tone): blended from one world to the next as the scroll hands one over to the other,
        or, stacked, the world of the plate under the band */
-    const tones = items.map((it) => SM.tone({ ground: it.ground, ink: it.ink, text: "#ece6ff", mark: "#fff1c9", rule: mix(it.ground, it.ink, 0.55) }));
+    const tones = items.map((it) => SM.tone({ ground: it.ground, ink: it.ink, text: "#f1ede3", mark: "#fff1c9", rule: mix(it.ground, it.ink, 0.55) }));
     let tone = null;
     stop._tone = (y) => {
       if (!stacked()) return tone || tones[Math.max(0, cur)];
@@ -202,14 +130,13 @@
       return `linear-gradient(90deg, ${at(1, 0)}, ${at(0.82, 26)}, ${at(0.18, 58)}, ${at(0, 80)}), linear-gradient(0deg, ${at(1, 0)}, ${at(0.6, 16)}, ${at(0, 34)})`;
     };
     /** write a plate's state onto the elements it moves: its arrival a (0 to 1, its work rises), its drift f (-1 to 1),
-        its words' arrival w, how much of its world is there g (its backdrop, its light, the film's caption), the fall of
-        ground over its backdrop ga, its corners gn, the colour its ground has blended to (sky: a colour, "clear" while
+        its words' arrival w, how much of its world is there g (its backdrop, the film's caption), the fall of
+        ground over its backdrop ga, the colour its ground has blended to (sky: a colour, "clear" while
         it comes in over the last, or null for its own), and its words' handover (lv, en) */
     const paint = (el) => {
       const s = el._st, U = SM.u(), q = el._q || (el._q = {
-        bd: $(".backdrop", el), fall: $(".r-fall", el), glow: $(".r-glow", el), text: $(".pk-text", el), pin: $(".pk-in", el),
+        bd: $(".backdrop", el), fall: $(".r-fall", el), text: $(".pk-text", el), pin: $(".pk-in", el),
         pieces: $$(".s-piece", el).map((p, d) => [p, d]), cap: $(".a-film figcaption", el) });
-      const corners = q.corners || (q.corners = $(".corners", el));
       const sky = s.sky === "clear" ? null : s.sky || el._ground;
       set(el, "backgroundColor", s.sky === "clear" ? "transparent" : s.sky || "");
       if (q.fall) { set(q.fall, "background", fall(sky || el._ground)); set(q.fall, "opacity", s.ga >= 1 ? "" : s.ga.toFixed(3)); }
@@ -217,9 +144,7 @@
         set(q.bd, "opacity", s.g >= 1 ? "" : s.g.toFixed(3));
         set(q.bd, "transform", `translate3d(0, ${(s.f * -2.6 * U).toFixed(1)}px, 0) scale(${(1.04 + (1 - s.a) * 0.05).toFixed(4)})`);
       }
-      if (q.glow) { const o = s.a * s.g; set(q.glow, "opacity", o >= 1 ? "" : o.toFixed(3)); }
       if (q.cap) set(q.cap, "opacity", s.g >= 1 ? "" : s.g.toFixed(3));
-      if (corners) set(corners, "opacity", s.gn >= 1 ? "" : s.gn.toFixed(3));
       if (q.text) set(q.text, "transform", `translate3d(0, ${((1 - s.a) * 3 * U + s.f * -0.8 * U).toFixed(1)}px, 0)`);
       if (q.pin) {
         const fx = q.pin._fx || 0, fy = q.pin._fy ?? 300;
@@ -230,7 +155,6 @@
         set(p, "transform", `translate3d(0, ${((1 - pa) * 3 * U + s.f * -1 * (1.8 + d * 0.6) * U).toFixed(1)}px, 0)`);
       }
       drive(q.text, s.w, s.lv, s.en);
-      if (q.text && (s.lv > 0 || s.en < 1 || q.text._hw)) runes(q.text, s.en);
     };
     /** a plate's arrival (0 to 1: its work rises), its drift (-1 to 1: how far the scroll is through it), its words'
         arrival with the stop (0 to 1) and how far its pictures have woken (0 to 1, from their lilac sleep) */
@@ -376,12 +300,11 @@
       return {
         name: b.name, ground: b.ground, ink: b.ink, backdrop: b.backdrop,
         board: (i, n) => `<div class="r-board room">
-          <div class="r-glow" aria-hidden="true"></div>
           <div class="pk-text">
             <h3 class="pk-name display">${esc(b.name)}</h3>
             <p class="pk-meta">${esc(b.org)}, ${esc(longDate(b.date))}</p>
-            <p class="pk-tag">${esc(b.tag)}</p>
-            <p class="say">${esc(b.roles.map((r, k) => (k && /^[A-Z][a-z]/.test(r) ? r.charAt(0).toLowerCase() + r.slice(1) : r)).join(", "))}</p>
+            <p class="say">${esc(b.brief)}</p>
+            <p class="a-role">${esc(b.roles.map((r, k) => (k && /^[A-Z][a-z]/.test(r) ? r.charAt(0).toLowerCase() + r.slice(1) : r)).join(", "))}.</p>
             <a class="go" href="brand.html?b=${b.slug}">See all ${N} pieces</a>
             ${SM.steps("brand")}
           </div>
@@ -401,7 +324,6 @@
         </div>`,
         setup: (el, it, i) => {
           SM.setSteps(el, i, B.length);
-          SM.corners($(".r-board", el));
           $(".prev", el).addEventListener("click", () => room.jump(i - 1));
           $(".next", el).addEventListener("click", () => room.jump(i + 1));
           $(".pk-card", el).addEventListener("click", () => SM.view(list, 0));
@@ -457,10 +379,10 @@
     /* the holder: one packet per brand standing behind a carved rail, on the ground under the work; it stays while
        the worlds change */
     stage.insertAdjacentHTML("beforeend", `<div class="holder">
-      <span class="pic h-back" data-kind="paint"><img class="full" src="art/holder-back.webp" width="1600" height="416" alt="" loading="lazy"></span>
+      <span class="pic h-back" data-kind="paint"><img class="full" src="art/px/holder-back.webp" width="1600" height="416" alt="" loading="lazy"></span>
       <div class="h-row" role="group" aria-label="The ${B.length} brands" style="--n:${B.length}">${B.map((b, i) => `<button class="h-pk" type="button" data-i="${i}" style="--i:${i}" aria-label="${esc(b.name)}, ${i + 1} of ${B.length}">
-        <span class="pic" data-kind="paint" style="--ink:${b.ink}"><img class="full" src="art/packets/p${i % PACKETS}.webp" width="200" height="416" alt="" loading="lazy"></span><span class="h-name" aria-hidden="true">${esc(b.name)}</span></button>`).join("")}</div>
-      <span class="pic h-rail" data-kind="paint"><img class="full" src="art/holder.webp" width="1600" height="416" alt="" loading="lazy"></span>
+        <span class="pic" data-kind="paint" style="--ink:${b.ink}"><img class="full" src="art/px/packets/p${i % PACKETS}.webp" width="200" height="416" alt="" loading="lazy"></span><span class="h-name" aria-hidden="true">${esc(b.name)}</span></button>`).join("")}</div>
+      <span class="pic h-rail" data-kind="paint"><img class="full" src="art/px/holder.webp" width="1600" height="416" alt="" loading="lazy"></span>
     </div>`);
     const holder = $(".holder", stage);
     holderBms = SM.pictures(holder);

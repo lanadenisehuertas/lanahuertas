@@ -1,9 +1,8 @@
-/* Prototype: the spell. Before the moon rises, the scroll casts it up. A circle is drawn round the place the moon will
-   be, runes are written between its rings as the pen passes, a six-pointed star is drawn inside, and the words of the
-   spell are written under it. Then, as the moon rises through it, the circle breaks apart and fades and the star's
-   six points fly out and become the six doors. The lines are smooth; only the runes are small bitmaps. Everything is exactly as far along as the scroll: scrolling back unwrites
-   it. Runes near the pointer catch the light. Phones get the same spell on a stage of its own above the moon.
-   Quiet mode and reduced motion skip it. */
+/* Prototype: the dial. Before the moon rises, the scroll draws a lunar dial round the place it will be: two rings, the
+   twelve phases of a month between them, and six small moons, one for each kind of work. Then, as the moon rises
+   through it, the rings break apart and fade and the six fly out and become the doors. The lines are smooth; only the
+   phases are small bitmaps. Everything is exactly as far along as the scroll: scrolling back undoes it. Phones get the
+   same dial on a stage of its own above the moon. Quiet mode and reduced motion skip it. */
 (() => {
   const { $, $$ } = SM;
   const hero = $("#moon"), board = $("#board");
@@ -16,20 +15,19 @@
   const CAST = 1.15;                      // screens of scroll the casting takes, before the moon starts to rise
   const INK = "#b9a2ff", DIM = "rgba(185,162,255,0.42)", GOLD = "#fff1c9";
 
-  /* the runes: 7 x 7 cell glyphs (a crescent, a star, an eye, fire, water, the sun, an hourglass, a key) */
-  const G = [
-    "..###../.##..../##...../##...../##...../.##..../..###..",
-    "...#.../...#.../..###../#######/..###../...#.../...#...",
-    "......./..###../.#...#./#..#..#/.#...#./..###../.......",
-    "...#.../..#.#../..#.#../.#...#./.#...#./#######/.......",
-    "#######/.#...#./.#...#./..#.#../..#.#../...#.../.......",
-    "..###../.#...#./#.....#/#..#..#/#.....#/.#...#./..###..",
-    "#######/.#...#./..#.#../...#.../..#.#../.#...#./#######",
-    "..###../..#.#../..###../...#.../.#####./...#.../...#...",
-  ].map((g) => g.split("/").flatMap((row, y) => [...row].map((c, x) => (c === "#" ? [x - 3, y - 3] : null)).filter(Boolean)));
+  /* the dial's twelve marks: the moon through a month, new to full and back, each a small bitmap 7 cells across */
+  const G = Array.from({ length: 12 }, (_, k) => {
+    const lit = (1 - Math.cos((k / 12) * Math.PI * 2)) / 2, wax = k <= 6, out = [];
+    for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+      const d = x * x + y * y;
+      if (d > 11) continue;
+      const half = Math.sqrt(11 - y * y), side = wax ? x : -x;
+      if (d > 7 || side > half * (1 - 2 * lit)) out.push([x, y]);   // its rim, and as much of its face as is lit
+    }
+    return out;
+  });
   const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
-  const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the star's point j (0 points right, then clockwise)
-  const EDGES = [[0, 2], [2, 4], [4, 0], [1, 3], [3, 5], [5, 1]];
+  const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the dial's place j (0 points right, then clockwise)
 
   /** a canvas W x H cells, each cell `cell` CSS pixels, backed at the screen's resolution: the spell is drawn in cells
       and the canvas's transform scales them, so its lines come out smooth rather than as enlarged pixels. most, if
@@ -43,7 +41,7 @@
   };
 
   /** draw the spell at cast progress s and rise progress p. Everything is measured in cells (g: centre, radius, the
-      doors' places). The rings and the star are smooth lines; the runes alone keep the bitmap, as small glyphs of
+      doors' places). The rings are smooth lines; the phases alone keep the bitmap, as small glyphs of
       square cells, so the board keeps a trace of its 1-bit hand without a field of pixels. */
   function cast(ctx, W, H, g, s, p, ptr) {
     ctx.clearRect(0, 0, W, H);
@@ -74,7 +72,7 @@
     ring(R, f1, 1, 0, INK, true);
     ring(R * 1.035, f1, 1, 2.2, DIM, false);
     ring(R * 0.84, f2, -1, 3, INK, false);
-    // the runes, written between the rings as the pen goes past; the newest, and any near the pointer, are gold. Their
+    // the phases, set between the rings as the pen goes past; the newest, and any near the pointer, are gold. Their
     // cells are one path per colour, so neighbouring squares join without seams; as the moon rises they go cell by cell
     const ink = new Path2D(), gold = new Path2D();
     for (let k = 0; k < 12; k++) {
@@ -82,25 +80,15 @@
       if (f1 < at) break;
       const a = A0 + at * TAU + rot, x = Math.round(cx + Math.cos(a) * R * 0.92), y = Math.round(cy + Math.sin(a) * R * 0.92);
       const near = ptr && Math.hypot(ptr[0] - x, ptr[1] - y) < R * 0.24, fresh = f1 < 1 && f1 - at < 0.05;
-      G[k % G.length].forEach(([gx, gy]) => { if (!gone || hash(x + gx, y + gy) > gone) (near || fresh ? gold : ink).rect(x + gx - 0.5, y + gy - 0.5, 1, 1); });
+      G[k].forEach(([gx, gy]) => { if (!gone || hash(x + gx, y + gy) > gone) (near || fresh ? gold : ink).rect(x + gx - 0.5, y + gy - 0.5, 1, 1); });
     }
     ctx.setLineDash([]); ctx.globalAlpha = 1;
     ctx.fillStyle = INK; ctx.fill(ink);
     ctx.fillStyle = GOLD; ctx.fill(gold);
-    // the six-pointed star: two triangles, one edge after another
+    // six places on the inner ring, one for each room, lit one after another
     const P = Array.from({ length: 6 }, (_, j) => { const a = (j * Math.PI) / 3 + rot; return [cx + Math.cos(a) * R * 0.84, cy + Math.sin(a) * R * 0.84]; });
-    const reached = new Set(), edges = new Path2D();
-    EDGES.forEach(([a, b], e) => {
-      const f = clamp(f3 * 6 - e);
-      if (f <= 0) return;
-      const [x0, y0] = P[a], [x1, y1] = P[b];
-      edges.moveTo(x0, y0); edges.lineTo(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
-      reached.add(a);
-      if (f >= 1) reached.add(b); else pen = [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f];
-    });
-    stroke(edges, INK, LW, broken(R / 9), true);
-    ctx.setLineDash([]); ctx.globalAlpha = 1;
-    // its points: gold glints that, as the moon rises, fly out on an arc to where the doors wake, trailing light
+    const reached = new Set(P.map((_, j) => j).filter((j) => f3 > 0 && f3 * 6 >= j));
+    // they are small moons that, as the moon rises, fly out on an arc to where the doors wake, trailing light
     const pts = [];
     P.forEach(([x, y], j) => {
       if (!reached.has(j)) return;
@@ -119,15 +107,8 @@
   }
   /** a soft round dot */
   const dot = (ctx, x, y, r, colour, a) => { ctx.globalAlpha = a; ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; };
-  /** a four-point glint with a soft halo, r cells from its centre to the tip of a point */
-  const glint = (ctx, x, y, r) => {
-    const h = ctx.createRadialGradient(x, y, 0, x, y, r * 1.6);
-    h.addColorStop(0, "rgba(255,241,201,0.55)"); h.addColorStop(1, "rgba(255,241,201,0)");
-    ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = GOLD; ctx.beginPath();
-    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
-    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
-  };
+  /** a small full moon, r cells across */
+  const glint = (ctx, x, y, r) => dot(ctx, x, y, r * 0.62, GOLD, 1);
 
   /** the six rooms' names, one beside each point of the star while it is drawn (the star is a map of the site) */
   const NAMES = $$(".door", board).map((d) => d.dataset.door);
@@ -160,16 +141,16 @@
       chars.forEach((c, i) => { c.classList.toggle("w", i < n); c.classList.toggle("n", i < n && i >= n - 3 && n < chars.length); });
     };
   };
-  const words = "Each point of the star is a room of my work. Keep scrolling and the moon wakes them.";
+  const words = "Each small moon is one kind of work. Keep scrolling to see them all.";
   // the study (study-proto.js) casts the spell on its floor and borrows these to do it
   SM.spell = { cast, hires, incantation, words };
   /** with the study in the page, the spell is already cast when the board is reached: it only breaks into the doors */
   const studied = () => document.documentElement.classList.contains("has-study");
   /* how long the board waits before the moon rises: with the study, the room's circle has already landed here by 0.65
-     screens, so the moon rises straight away rather than after a held half screen of nothing moving */
-  const cast0 = () => (studied() ? 0.65 : CAST);
+     of the room's steps, each 0.62 of a screen (room-proto.css), so the moon rises straight away rather than after a held half screen of nothing moving */
+  const cast0 = () => (studied() ? 0.65 * 0.62 : CAST);
   // the first words say what is about to happen; the page under it keeps its own title
-  const TITLE = "Six rooms of work, asleep.", tEl = $(".pl-title", hero);
+  const TITLE = "Lana Huertas", tEl = $(".pl-title", hero);
   if (tEl) {
     tEl._ch = null; tEl.textContent = TITLE; SM.type(tEl);
     tEl.removeAttribute("aria-label");
@@ -177,8 +158,8 @@
   }
   const titleText = TITLE;
   // the first frame says whose work this is: a signature under the title, which leaves with the title as the spell begins
-  const BY = "By Lana Huertas, UI/UX and graphic designer in Manila.";
-  if (tEl && !$(".pl-by", hero)) tEl.insertAdjacentHTML("afterend", `<p class="pl-by">By Lana Huertas</p>`);
+  const BY = "UI/UX and graphic designer in Manila";
+  if (tEl && !$(".pl-by", hero)) tEl.insertAdjacentHTML("afterend", `<p class="pl-by">UI/UX and graphic designer in Manila</p>`);
   const byEl = $(".pl-by", hero);
 
   /* ================================================================ wide screens: the spell on the moon's own board */
@@ -199,7 +180,7 @@
       targets: $$(".door", board).map((d) => { const r = ($(".pic", d) || d).getBoundingClientRect(); return [(r.left + r.width / 2 - b.left) / cell, (r.top + r.height / 2 - b.top) / cell]; }) };
     last = "";
   };
-  const hint = { cast: "Scroll: a spell draws the map of the six rooms.", rise: "Keep scrolling: the moon wakes the rooms." };
+  const hint = { cast: "Scroll to raise the moon.", rise: "Keep scrolling. The work is just below." };
   const run = () => {
     const on = hero.classList.contains("rising") && !still();
     if (on !== hero.classList.contains("casting")) {

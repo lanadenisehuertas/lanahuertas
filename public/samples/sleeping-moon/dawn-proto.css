@@ -186,7 +186,7 @@
   .talk .t-moth { width: 56px; }
   .talk .t-lily { width: 40px; }
   .t-head { position: relative; justify-items: center; text-align: center; width: 100%; }
-  .talk .t-big { font-size: clamp(60px, 19vw, 110px); margin: 0 0 20px; }
+  .talk .t-big { font-size: clamp(52px, 17vw, 110px); margin: 0 0 20px; }
   .t-mail { flex-direction: column; align-items: center; gap: 0; }
   .talk .t-addr { font-size: 22px; }
   .t-links { justify-content: center; gap: 0 28px; margin-top: 4px; }

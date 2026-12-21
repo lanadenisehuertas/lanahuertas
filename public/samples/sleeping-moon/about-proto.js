@@ -1,5 +1,4 @@
 /* Prototype: About and the films' previews (see about-proto.css).
-   - The statement's key words, prizes and honours, roles where Lana led and a few strong lines are marked.
    - "What I work with" is a board of constellations; its full list in words is folded away under it.
    - Each film listed in LOOPS gets a short silent loop (loops/films/<id>.mp4) on the monitor while it is under the
      playhead. The list is empty until the loops are cut from the films. */
@@ -13,279 +12,18 @@
     mo.observe(document.querySelector("main"), { childList: true, subtree: true });
   };
 
-  /* ---------------------------------------------------------------- what matters, marked */
-  const PRIZE = /runner-up|high honors|Certiport|Project Management Ready/i;
-  const LEAD = /\bhead\b|\bintern\b|\bfreelance\b/i;
-  const STRONG = ["Elite Scholar and DOST Scholar", "Co-founded it and built its identity", "Led a 10-member editing team", "Design system and UI libraries"];
-  const KEY_WORDS = ["pictures", "remember"];
-  when(() => $(".yrs"), () => {
-    $$(".yr-list > li").forEach((li) => {
-      const t = $(".e-t", li)?.textContent || "";
-      if (PRIZE.test(t)) li.classList.add("prize");
-      else if (LEAD.test(t)) li.classList.add("lead");
-      $$("li", li).forEach((b) => { if (STRONG.includes(b.textContent.trim())) b.innerHTML = `<strong class="ach">${b.innerHTML}</strong>`; });
-    });
-    // a prize's star turns over once, with a little stardust, the first time it comes into view
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target); e.target.classList.add("seen");
-      const r = $(".e-t", e.target).getBoundingClientRect();
-      setTimeout(() => SM.sparkle?.(r.left + 10, r.top + r.height / 2, 6), 300);
-    }), { rootMargin: "0px 0px -25% 0px" });
-    $$(".yr-list > li.prize").forEach((li) => io.observe(li));
-  });
-  // the statement's key words are marked as its letters are split, by the writing below
-
   /* ---------------------------------------------------------------- Peanut, Lana's orange cat, sits by the mirror
      Asleep in lilac like everything else, Peanut wakes into orange when pointed at (or as the scroll brings the mirror
      in, on touch screens), with a line under the statement. */
   when(() => $(".me .mirror"), () => {
     const m = $(".me .mirror");
-    m.insertAdjacentHTML("beforeend", `<span class="pic peanut" data-kind="paint"><img class="full" src="art/peanut.webp" width="332" height="640" alt="Peanut, Lana's orange tabby cat, sitting with eyes half closed, a gold crescent charm on her collar" loading="lazy"></span>`);
-    $(".me-roles")?.insertAdjacentHTML("afterend", `<p class="me-cat">And Peanut, my orange cat, who supervises.</p>`);
+    m.insertAdjacentHTML("beforeend", `<span class="pic peanut" data-kind="paint"><img class="full" src="art/px/peanut.webp" width="332" height="640" alt="Peanut, Lana's orange tabby cat, sitting with eyes half closed, a gold crescent charm on her collar" loading="lazy"></span>`);
+    $(".me-roles")?.insertAdjacentHTML("afterend", `<p class="me-cat">The cat is Peanut.</p>`);
     SM.pictures(m).filter((b) => b.pic.classList.contains("peanut")).forEach((b) => {
       SM.whenNear(m, () => b.load().then(() => b.setShow(1)).catch(() => {}));
       if (!SM.HOVER) new IntersectionObserver(([e]) => b.setFloor(e.isIntersecting ? 1 : 0), { threshold: 0.6 }).observe(b.pic);
     });
   });
-
-  /* ---------------------------------------------------------------- the statement holds while it is written
-     Wide screens: the mirror and the statement stay on screen for about a screen more of scroll, and the
-     statement writes itself through that hold (words-proto.js reads the hold's progress). */
-  when(() => $(".me .me-say"), () => {
-    if (SM.COLUMN.matches) return;
-    const me = $(".me"), wrap = document.createElement("div");
-    wrap.className = "me-hold";
-    me.before(wrap); wrap.append(me);
-  });
-
-  /* ---------------------------------------------------------------- About's words, written by the scroll
-     Every line of About is split into letters once, and each letter keeps one number, --f: 0 before the scroll has
-     reached it, 1 once it is written. About-proto.css turns that number into the letter's look, a different look for
-     each kind of line, so the page reads as written by several hands:
-     - the statement: each letter flickers up as a rune, sets in the coarse pixel cut (70, then 35) and resolves into
-       the smooth face; its key words ignite in pale gold as they land;
-     - its kicker is written in by a moonlit quill, the ink wet and bright behind the nib, drying to gold;
-     - the roles are typed, with a caret; Peanut's line tumbles in letter by letter, as if batted into place;
-     - year by year: the year numbers roll like an odometer or condense out of the pixel cut, in turn; the titles take
-       turns between the runes, a breath of letter-spacing drawn in, the pixel cut and words rising one by one, and
-       each lights its key word; the dates are typed; the lines are typed or inked, entry by entry.
-     The scroll alone drives it, so it all runs back when scrolling back. Each line starts as its top comes into the
-     window and is whole by the time its top is 70% of the way down it, so wherever the scroll rests, what sits in the
-     upper part of the window is written. The statement's lines are written as the statement comes up to its hold, and
-     are all whole once it is held, so a jump to About lands on them whole. Where each line is gets read once, and
-     again only when the page changes size, in the page's read pass; the scrub only does sums and writes the letters
-     whose number changed. Quiet mode sets every letter whole. */
-  // the lines are split into letters only once About is within a screen of the window: splitting them all as the page
-  // opened made thousands of letters at once and held a phone's first seconds (the letters start whole, so nothing shows)
-  when(() => $(".me-cat") && $(".yrs .yr-n"), () => SM.whenNear($("#about"), () => {
-    const RUNES = ["☾", "☽", "✶", "✧", "⋆", "ᚱ", "ᛟ", "ᚦ", "ᛉ", "ᚠ", "◇", "✦", "ᛃ", "ᛗ"];
-    // each title's key word, the one that catches the light as it lands
-    const KEYS = { "UI/UX design intern": ["UI/UX"], "1st runner-up": ["1st", "runner-up"], "PMI Project": ["PMI"], "IT Specialist": ["Python"],
-      "Android Development": ["Kotlin"], "Computer Science": ["Computer", "Science"], "Creatives head": ["Creatives"], "Freelance": ["Freelance"],
-      "Regional Science": ["high", "honors"], "Editing head": ["CybeRS"], "Multimedia editor": ["Multimedia"], "First graphics": ["First"] };
-    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-    const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-    // a fixed little random, so a letter's rune and tumble are the same on every visit
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
-    /** split a line into words and letters once (inline marks such as a strong line are kept round their letters); a
-        hidden copy keeps the words whole for screen readers, and the letters are left out of the reading */
-    const splitFx = (el, mode, keys = []) => {
-      const words = (text) => text.split(/(\s+)/).map((w) => {
-        if (!w) return "";
-        if (/^\s+$/.test(w)) return " ";
-        const cs = [...w], m = cs.length, em = keys.includes(bare(w)) ? " em" : "";
-        return `<span class="wd${em}" style="white-space:nowrap">` + cs.map((c, j) =>
-          `<span class="ch d" data-c="${esc(c)}" style="--i:${j};--j:${(j - (m - 1) / 2).toFixed(1)};--s:${rnd() < 0.5 ? -1 : 1}">${esc(c)}</span>`).join("") + "</span>";
-      }).join("");
-      const build = (node) => [...node.childNodes].map((n) => n.nodeType === 3 ? words(n.textContent)
-        : n.nodeType === 1 ? `<${n.localName}${n.className ? ` class="${esc(n.className)}"` : ""}>${build(n)}</${n.localName}>` : "").join("");
-      // a line the pointer's letters (words-proto.js) split first is taken back to its words, so its text is not doubled
-      const vh = el.querySelector(":scope > .vh"); if (vh) el.textContent = vh.textContent;
-      const text = el.textContent.trim().replace(/\s+/g, " ");
-      el.innerHTML = `<span class="vh">${esc(text)}</span><span aria-hidden="true">${build(el).trim()}</span>`;
-      return el;
-    };
-    /** a year as an odometer: each digit is a short strip of digits that rolls up to its own, the last one furthest */
-    const splitOdo = (el) => {
-      const text = el.textContent.trim(), SP = [2, 3, 5, 8];
-      el.innerHTML = `<span class="vh">${esc(text)}</span><span aria-hidden="true"><span class="wd" style="white-space:nowrap">` + [...text].map((d, i) => {
-        const k = SP[i] ?? 4, seq = Array.from({ length: k + 1 }, (_, j) => (+d - k + j + 20) % 10);
-        return `<span class="ch od" data-c="${d}" style="--k:${k}">${d}<span class="od-s">${seq.map((x) => `<b>${x}</b>`).join("")}</span></span>`;
-      }).join("") + "</span></span>";
-      return el;
-    };
-
-    /* each line to write: how it looks (mode), how its letters are staggered (one by one, or a word at a time) and how
-       wide each letter's own stretch is, as a share of the line's progress; how much of the window it takes to write
-       (span, in screens: 0.28 has it whole as its top passes 72% of the way down) and how far it waits behind the line
-       it is measured by (lag); whether it is in the statement's hold */
-    const items = [];
-    const add = (el, mode, o = {}) => {
-      if (!el || el._fx) return;
-      if (mode === "odo") splitOdo(el); else splitFx(el, mode, o.keys);
-      el._ch = $$(".ch", el); el._wd = $$(".wd", el); el._fx = mode;
-      el.classList.add("wl", "fx", `fx-${mode}`);
-      const ch = el._ch, n = ch.length, w = o.w ?? 0.3;
-      if (o.word) {
-        const ws = el._wd, m = ws.length;
-        ws.forEach((wd, k) => $$(".ch", wd).forEach((c) => { c._a = m > 1 ? (k / (m - 1)) * (1 - w) : 0; c._w = w; }));
-      } else ch.forEach((c, i) => { c._a = n > 1 ? (i / (n - 1)) * (1 - w) : 0; c._w = w; });
-      ch.forEach((c) => { c._r = (rnd() * RUNES.length) | 0; });
-      let pen = null;
-      if (o.pen) { pen = document.createElement("i"); pen.className = `fx-pen fx-${o.pen}`; pen.setAttribute("aria-hidden", "true"); el.append(pen); }
-      items.push({ el, mode, pen, hold: !!o.hold, anc: o.anc || null, span: o.span ?? 0.33, lag: o.lag || 0, spark: !!o.spark,
-        runes: mode === "runes", px: mode === "runes" || mode === "pixel", P: null });
-    };
-    const holdEl = $(".me-hold");
-    add($(".me-say .display:not(.kick)"), "runes", { w: 0.38, hold: true, span: 0.28, keys: KEY_WORDS, spark: true });
-    add($(".me-say .display.kick"), "ink", { w: 0.26, hold: true, span: 0.28, pen: "quill", spark: true });
-    add($(".me-roles"), "type", { w: 0.3, hold: true, span: 0.25, pen: "caret" });
-    add($(".me-cat"), "tumble", { w: 0.35, hold: true, span: 0.25 });
-    const cal = $(".cal");
-    add($(".cal-h"), "runes", { w: 0.35, anc: cal, span: 0.28 });
-    add($(".cal-key"), "type", { w: 0.3, anc: cal, span: 0.28, lag: 0.3, pen: "caret" });
-    add($(".idx-h"), "pixel", { w: 0.5, span: 0.28 });
-    const TITLES = ["runes", "breathe", "pixel", "rise"];
-    let e = 0;
-    $$(".yrs .yr").forEach((yr, k) => {
-      add($(".yr-n", yr), k % 2 ? "pixel" : "odo", { w: k % 2 ? 0.5 : 0.6, span: 0.26 });
-      $$(".yr-list > li", yr).forEach((li) => {
-        const t = $(".e-t", li), title = t?.textContent || "", mode = TITLES[e % TITLES.length];
-        const keys = Object.entries(KEYS).find(([s]) => title.startsWith(s))?.[1];
-        add(t, mode, { w: mode === "breathe" || mode === "rise" ? 0.45 : mode === "pixel" ? 0.4 : 0.3, word: mode === "breathe" || mode === "rise", span: 0.28, keys, spark: true });
-        add($(".e-w", li), "type", { w: 0.3, span: 0.18, pen: "caret" });
-        $$("ul li", li).forEach((b) => add(b, e % 2 ? "ink" : "type", { w: 0.3, span: 0.18, pen: e % 2 ? null : "caret" }));
-        e++;
-      });
-    });
-
-    /* where things are: each line's top in the page (or its anchor's, for the lines in the calendar's sticky corner,
-       whose own place changes as it sticks), the hold's, and each letter's place in its line for the pens. Read only
-       when the page has changed size, in the read pass, never in the scrub */
-    let gen = -1, gw = -1, dirty = true, holdTop = 0, holdH = 0, landAt = 0;
-    // About's own size when its lines were last read, and the hold's place below About's top
-    let readH = -1, readVH = -1, holdIn = 0;
-    const meEl = $(".me"), aboutEl = $("#about");
-    /* nothing is read while About is far from the window: on a phone it is skipped (content-visibility, lean-proto.css),
-       and reading a line inside it made the browser lay the whole of About out, every time the page grew as a picture
-       loaded, which took seconds of a phone's first moments. Placed is false until the lines have been read */
-    let placed = false;
-    const place = () => {
-      if (!dirty && gen === SM.placedGen && gw === SM.vw) return;
-      const w = aboutEl ? SM.where(aboutEl) : null;
-      if (w && (w.top > 3 * w.vh || w.bottom < -3 * w.vh)) { placed = false; return; }
-      const y = SM.y;
-      /* most changes of size are other stops growing or shrinking above this one. While About itself is the size it was
-         (and the window, and the fonts), each line is where it was below About's top, so the lines move with that top,
-         which the page already keeps (SM.where), and nothing is read: reading them all laid the page out on the spot */
-      if (w && !dirty && gw === SM.vw && readVH === SM.vh && readH === w.h) {
-        gen = SM.placedGen; placed = true;
-        const top = w.top + y;
-        holdTop = top + holdIn;
-        for (const it of items) { it.top = top + it.in; it.P = null; }
-        return;
-      }
-      dirty = false; gen = SM.placedGen; gw = SM.vw; readVH = SM.vh; readH = w ? w.h : -1; placed = true;
-      const hr = holdEl?.isConnected ? holdEl.getBoundingClientRect() : null;
-      if (hr) { holdTop = hr.top + y; holdH = hr.height; }
-      // how far below the stop's top the hold starts: where the statement is when a jump lands on About
-      const aboutTop = w ? w.top + y : 0;
-      if (aboutEl) landAt = holdIn = holdTop - aboutTop;
-      const meTop = meEl ? meEl.getBoundingClientRect().top : 0;
-      for (const it of items) {
-        const r = (it.anc || it.el).getBoundingClientRect();
-        it.top = r.top + y;
-        it.in = it.top - aboutTop;
-        // a line in the hold keeps its place in the held statement, which does not change as the statement sticks
-        if (it.hold) it.o = r.top - meTop;
-        it.P = null;
-        it.lx = false;
-      }
-    };
-    /* each letter's place in its line, for the lines with a pen: read for a line only once it is within a few screens of
-       the window (and again after the page has changed size), so the read pass never walks the letters of every line
-       on the page at once, which it did on every change of size while the page was being built. A line is read in the
-       same read pass that first finds it near, before any scrub that could draw its pen */
-    const pens = () => {
-      const y = SM.y, H = SM.vh;
-      for (const it of items) {
-        if (!it.pen || it.lx) continue;
-        const near = it.hold ? holdTop < y + 3 * H && holdTop + holdH > y - 2 * H : it.top < y + 3 * H && it.top > y - 3 * H;
-        if (!near) continue;
-        it.lx = true;
-        for (const c of it.el._ch) {
-          let x = c.offsetLeft, t = c.offsetTop;
-          for (let p = c.offsetParent; p && p !== it.el && it.el.contains(p); p = p.offsetParent) { x += p.offsetLeft; t += p.offsetTop; }
-          c._x = x; c._y = t; c._ww = c.offsetWidth; c._h = c.offsetHeight;
-        }
-      }
-    };
-    document.fonts?.addEventListener("loadingdone", () => { dirty = true; });
-
-    // stardust for the key words as they land and for the quill as it writes, thrown from the next read pass
-    let sparks = [];
-    // each letter's number moves in steps of 1/24: smooth enough to read as a glide, and few enough that only a
-    // handful of letters change (and are restyled) in any one frame
-    const Q = 24;
-    const run = () => {
-      if (!placed) return;
-      const y = SM.y, H = SM.vh, held = !!holdEl?.isConnected && !SM.COLUMN.matches;
-      // the hold: the statement comes up the window, sticks while the hold passes, then goes on up. Each of its lines
-      // is written as it comes up, from the window's foot to 72% of the way down, or only to where it sits when a jump
-      // lands on About when that is lower, so every line is whole by then
-      const d = holdTop - y, meTop = d > 0 ? d : Math.min(0, d + holdH - H), holdNear = held && holdTop < y + 2 * H && holdTop + holdH > y - H;
-      for (const it of items) {
-        let P;
-        if (it.hold && held) {
-          if (!holdNear) continue;
-          const end = Math.max(H * (1 - it.span), it.o + Math.max(0, landAt));
-          P = (H - (meTop + it.o)) / Math.max(1, H - end);
-        } else { if (it.top > y + 2 * H || it.top < y - 2 * H) continue; P = (H - (it.top - y)) / (H * it.span) - it.lag; }
-        if (it.P === P) continue;
-        // a line wholly written (or not yet begun) that stays so needs nothing but its pen: its letters are as they were
-        const still2 = it.P !== null && ((P >= 1 && it.P >= 1) || (P <= 0 && it.P <= 0));
-        const fwd = it.P !== null && P > it.P;
-        it.P = P;
-        const ch = it.el._ch;
-        let front = still2 ? (P >= 1 ? ch.length - 1 : -1) : -1;
-        if (!still2) for (let i = 0; i < ch.length; i++) {
-          const c = ch[i], F = Math.round(Math.min(1, Math.max(0, (P - c._a) / c._w)) * Q) / Q;
-          if (F > 0) front = i;
-          if (c._f === F) continue;
-          if (fwd && it.spark && F >= 0.86 && c._f < 0.86 && (c.parentNode.classList.contains("em") || (it.pen && i % 4 === 0))) sparks.push(c);
-          c._f = F; c.style.setProperty("--f", F);
-          // whole letters, and letters not yet begun, are marked, so they keep none of their writing's transform, clip,
-          // opacity or overlays (about-proto.css): only the few letters being written are anything but plain text
-          if ((F === 1) !== c._d) { c._d = F === 1; c.classList.toggle("d", c._d); }
-          if ((F === 0) !== c._z) { c._z = F === 0; c.classList.toggle("z", c._z); }
-          if (it.runes) { const g = F > 0 && F < 0.45 ? RUNES[(c._r + ((F * 16) | 0)) % RUNES.length] : c._g; if (g && c._g !== g) { c._g = g; c.dataset.g = g; } }
-          if (it.px) { const s = F < 0.5 ? "70" : "35"; if (c._s !== s) { c._s = s; c.dataset.s = s; } }
-        }
-        if (!it.pen) continue;
-        // the caret sits after the last letter typed; the quill's nib on the letter being inked, as far across it as
-        // the ink has come
-        const c = ch[Math.max(0, front)];
-        if (c._x === undefined) continue;
-        let x, py, o;
-        if (it.mode === "type") { x = front >= 0 ? c._x + c._ww : c._x; py = c._y + c._h / 2; o = P <= 0 ? 0 : P < 1 ? 1 : Math.max(0, 1 - (P - 1) / 0.3); }
-        else { x = c._x + c._ww * Math.min(1, (c._f || 0) / 0.35); py = c._y + c._h * 0.8; o = Math.min(1, Math.max(0, P / 0.04)) * Math.min(1, Math.max(0, (1.1 - P) / 0.16)); }
-        const T = `translate3d(${x.toFixed(1)}px, ${py.toFixed(1)}px, 0)`, O = o.toFixed(2);
-        if (it.pen._t !== T) { it.pen._t = T; it.pen.style.transform = T; }
-        if (it.pen._o !== O) { it.pen._o = O; it.pen.style.opacity = O; }
-      }
-    };
-    // the first places are read in the next frame's read pass and the letters set by its scrub, not here while the page
-    // is still being built, where reading them would lay the whole page out an extra time (the letters are whole until
-    // then, and the page is still under the veil)
-    SM.measure(() => {
-      place(); pens();
-      if (sparks.length) { for (const c of sparks.slice(0, 6)) { const r = c.getBoundingClientRect(); SM.sparkle?.(r.left + r.width / 2, r.top + r.height * 0.4, c.parentNode.classList.contains("em") ? 4 : 2); } sparks = []; }
-    });
-    SM.scrub(run);
-  }));
 
   /* ---------------------------------------------------------------- "What I work with", in words
      The constellations already name the skills, so the whole list under the board is folded away behind one quiet
@@ -309,7 +47,6 @@
       fold.classList.add("moving");
       anim = fold.animate([{ height: `${from}px`, opacity: open ? 0 : 1 }, { height: `${to}px`, opacity: open ? 1 : 0 }], { duration: 260, easing: "cubic-bezier(0.3, 0.7, 0.3, 1)" });
       anim.onfinish = () => { anim = null; fold.classList.remove("moving"); fold.hidden = !open; };
-      if (open) { const r = moon.getBoundingClientRect(); SM.sparkle?.(r.left + r.width / 2, r.top + r.height / 2, 4); }
     };
     btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
   });
@@ -334,8 +71,8 @@
   const GROUPS = [["Design", 1.2, 31, 16, 8, 28], ["Video", 2, 87, 41, 8, 104], ["Code", 0.6, 16, 34, 8, 150]];
   const LINES = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [6, 7]];
   const toolHtml = (t, k) => `<div class="tool" role="button" tabindex="0" aria-label="${t[0]}" style="--x:${t[5]};--y:${t[6]};--s:${t[7]};--px:${t[8]};--py:${t[9]};--ps:${t[10]};--c:${t[4]}">` +
-    `<i class="glow"></i><span class="pic" data-kind="paint"${t[0] === "Canva" ? ' data-lift="0.2"' : ""}><img class="full" src="${t[1]}" width="${t[2]}" height="${t[3]}" alt="" loading="lazy"></span>` +
-    `<i class="tw"></i><span class="tool-n" aria-hidden="true">${t[0]}</span></div>`;
+    `<span class="pic" data-kind="paint"${t[0] === "Canva" ? ' data-lift="0.2"' : ""}><img class="full" src="${t[1]}" width="${t[2]}" height="${t[3]}" alt="" loading="lazy"></span>` +
+    `<span class="tool-n" aria-hidden="true">${t[0]}</span></div>`;
   when(() => $(".idx .idx-h"), () => {
     const idx = $(".idx"), head = $(".idx-h");
     const tb = document.createElement("div");
@@ -348,7 +85,7 @@
       `<svg class="tb-hits" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">` +
       `<polygon data-g="0" points="${[0, 1, 2, 3].map((k) => `${TOOLS[k][5]},${TOOLS[k][6]}`).join(" ")}"/>` +
       LINES.map(([a, b]) => `<line data-g="${TOOLS[a][11]}" x1="${TOOLS[a][5]}" y1="${TOOLS[a][6]}" x2="${TOOLS[b][5]}" y2="${TOOLS[b][6]}"/>`).join("") + `</svg>` +
-      `<p class="tb-hint">${SM.HOVER ? "Point at a star or a constellation" : "Tap a star"} to read its skills.</p>` +
+      `<p class="tb-hint">${SM.HOVER ? "Point at a tool" : "Tap a tool"} to read what I use it for.</p>` +
       GROUPS.map(([g, depth, x, y, px, py], gi) => `<div class="grp" data-depth="${depth}"><p class="cn" aria-hidden="true" style="--x:${x};--y:${y};--px:${px};--py:${py}">${g}</p>` +
         TOOLS.map((t, k) => (t[11] === gi ? toolHtml(t, k) : "")).join("") + "</div>").join("");
     idx.before(tb);
@@ -358,7 +95,7 @@
     SM.whenNear(tb, () => bms.forEach((b) => b.load().catch(() => {})));
     const order = tiles.map((el) => TOOLS.findIndex((t) => t[0] === $(".tool-n", el).textContent));
     const at = (k) => { const t = TOOLS[k]; return SM.COLUMN.matches ? [t[8], t[9]] : [t[5], t[6]]; };
-    const svg = $(".tb-lines", tb), ls = $$("line", svg), sparks = $$(".tw", tb), grps = $$(".grp", tb);
+    const svg = $(".tb-lines", tb), ls = $$("line", svg), grps = $$(".grp", tb);
 
     /* the skills, read off the board: waking a tool (hover, focus or tap) hangs a small label from it on a dotted
        thread, with its constellation's name and the skills that go with it. Each tool points at its group's lines in
@@ -520,7 +257,7 @@
       const under = e.target.closest(".tb-say") && document.elementsFromPoint(e.clientX, e.clientY).find((el) => !el.closest(".tb-say") && el.closest(".tool, .cn"));
       if (under) under.closest(".tool, .cn").click(); else untell();
     });
-    /* the constellation the pointer is on glows: its lines brighten and its stars catch a little of their own light,
+    /* the constellation the pointer is on lights up: its lines brighten,
        for as long as the pointer stays (a short transition, about-proto.css) */
     const hint = $(".tb-hint", tb), cns = $$(".cn", tb), lineG = LINES.map(([a]) => TOOLS[a][11]);
     const glowGroup = (g) => {
@@ -583,8 +320,6 @@
       // the three constellations sit at different depths, so they slide past each other a little
       const drift = q || SM.COLUMN.matches ? 0 : (0.5 - clamp((-w.top + w.vh * 0.5) / (w.vh * 1.5))) * SM.u();
       grps.forEach((g) => { const tf = `translate3d(0, ${(drift * 3 * +g.dataset.depth).toFixed(1)}px, 0)`; if (g._tf !== tf) { g._tf = tf; g.style.transform = tf; } });
-      // the sparkles turn with the scroll, never on a timer
-      sparks.forEach((s, k) => { const o = q ? "1" : (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(SM.y / 85 + k * 2.3))).toFixed(2); if (s._o !== o) { s._o = o; s.style.opacity = o; } });
       fadeTag();
     };
     // (first drawn by the next frame, after its read pass, so the page is not laid out here while it is being built)

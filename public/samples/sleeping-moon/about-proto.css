@@ -5,92 +5,6 @@
   .cal-pin { background: linear-gradient(#000 88%, transparent); padding-bottom: 22px; }
 }
 
-/* the statement's key words are already awake and gold */
-.me-say .display .em .ch { color: var(--mark); font-family: var(--display-awake); }
-
-/* About's words, written by the scroll (about-proto.js). Each letter carries --f, 0 before the scroll reaches it and 1
-   once written; each kind of line turns it into its own look. Only transforms, opacity, the letter's fill and its
-   overlays change, so the words never move the page. A letter whole (--f: 1) looks exactly as it did before. */
-.fx { position: relative; }
-.fx .ch { --f: 1; }
-.fx .ch::before, .fx .ch::after { position: absolute; left: 0; top: 0; pointer-events: none; -webkit-text-fill-color: currentColor; }
-/* the line's own text stands in for a letter that is still a rune or a pixel: its fill fades in last */
-.fx-runes .ch, .fx-pixel .ch { -webkit-text-fill-color: color-mix(in srgb, currentColor calc(clamp(0, (var(--f) - 0.62) * 3, 1) * 100%), transparent); }
-/* runes, then the pixel cut, then the smooth face: a rune flickers up in gold (about-proto.js turns it over with the
-   scroll), the letter sets in the coarse 70 cut and then the 35, and resolves; it rises a little as it comes */
-.fx-runes .ch { transform: translate(0, calc((1 - var(--f)) * (1 - var(--f)) * 0.32em)); }
-.fx-runes .ch:not(.rn)::after { content: attr(data-g); left: 50%; translate: -50% 0; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", var(--body);
-  font-style: normal; color: var(--wg); text-shadow: 0 0 0.3em rgb(255 241 201 / 0.7); opacity: clamp(0, min(var(--f) * 9, (0.44 - var(--f)) * 6), 1); }
-.fx-runes .ch::before, .fx-pixel .ch::before { content: attr(data-c); font-family: "Redaction 70", "Redaction", Georgia, serif; font-style: normal;
-  color: color-mix(in srgb, var(--wg) 70%, currentColor); opacity: clamp(0, min((var(--f) - 0.2) * 6, (0.9 - var(--f)) * 4.5), 1); }
-.fx-runes .ch[data-s="35"]::before, .fx-pixel .ch[data-s="35"]::before { font-family: "Redaction 35", "Redaction", Georgia, serif; color: color-mix(in srgb, var(--wg) 35%, currentColor); }
-/* a word's hover decode (words-proto.js) still works on a written title */
-.fx .ch.rn { -webkit-text-fill-color: transparent; }
-/* the pixel cut, condensing: the letters start spread wide and a size up, in the coarse cut */
-.fx-pixel .ch { transform: translate(calc(var(--i) * (1 - var(--f)) * (1 - var(--f)) * 0.4em), 0) scale(calc(1 + (1 - var(--f)) * 0.3)); }
-.fx-pixel .ch::before { opacity: clamp(0, min(var(--f) * 5, (0.92 - var(--f)) * 4), 1); }
-/* a breath drawn in: each word comes in with its letters set wide apart, warm, and its spacing closes up */
-.fx-breathe .ch { opacity: clamp(0, var(--f) * 1.8, 1); transform: translate(calc(var(--i) * (1 - var(--f)) * (1 - var(--f)) * 0.45em), 0);
-  -webkit-text-fill-color: color-mix(in srgb, var(--wg) calc(clamp(0, 1 - var(--f), 1) * 90%), currentColor); }
-/* words rising one by one */
-.fx-rise .ch { opacity: clamp(0, var(--f) * 2, 1); transform: translate(0, calc((1 - var(--f)) * (1 - var(--f)) * 0.7em)); }
-/* the quill: each letter is inked from its left edge as the nib crosses it; the ink is wet and bright behind the nib
-   and dries to the line's gold */
-.fx-ink .ch { --w: clamp(0, var(--f) / 0.35, 1); --wet: clamp(0, (1 - var(--f)) / 0.65, 1);
-  clip-path: inset(-0.4em calc((1 - var(--w)) * (100% + 0.5em) - 0.25em) -0.4em -0.25em);
-  -webkit-text-fill-color: color-mix(in srgb, #fff calc(var(--wet) * 75%), currentColor); text-shadow: 0 0 calc(var(--wet) * 0.4em) rgb(255 241 201 / calc(var(--wet) * 0.9)); }
-/* typed: a letter appears at once, gold while fresh, cooling to the line's colour behind the caret */
-.fx-type .ch { opacity: clamp(0, var(--f) * 50, 1); -webkit-text-fill-color: color-mix(in srgb, var(--wg) calc(clamp(0, 1 - var(--f), 1) * 100%), currentColor); }
-/* Peanut's line: each letter drops in from above, turning, as if batted into place */
-.fx-tumble .ch { opacity: clamp(0, var(--f) * 2.5, 1); transform-origin: 50% 90%;
-  transform: translate(0, calc((1 - var(--f)) * (1 - var(--f)) * -1em)) rotate(calc((1 - var(--f)) * var(--s) * 50deg)); }
-/* the odometer: the digit in the line keeps its place and the strip of digits over it rolls up to it */
-.fx-odo .ch { -webkit-text-fill-color: transparent; clip-path: inset(0 -0.3em); opacity: clamp(0, var(--f) * 5, 1); }
-.fx-odo .od-s { position: absolute; left: 0; top: 0; display: grid; transform: translate(0, calc(var(--f) * var(--k) * -1lh)); -webkit-text-fill-color: currentColor; }
-.fx-odo .od-s b { font-weight: inherit; }
-/* key words (and the strong lines) ignite as they land: a flare of pale gold that settles to a soft glow */
-.fx .em .ch, .fx .ach .ch { --gl: calc(clamp(0, var(--f) * 2 - 1, 1) * max(0.3, 1 - (var(--f) - 0.88) * (var(--f) - 0.88) * 45));
-  color: var(--mark); text-shadow: 0 0 calc(var(--gl) * 0.45em) rgb(255 241 201 / calc(var(--gl) * 0.8)); }
-.fx-runes .em .ch { transform: translate(0, calc((1 - var(--f)) * (1 - var(--f)) * 0.32em)) scale(calc(1 + clamp(0, 1 - (var(--f) - 0.86) * (var(--f) - 0.86) * 60, 1) * 0.12)); }
-/* the pens: a caret for typing, a little pixel quill for the ink, moved by the scroll (about-proto.js) */
-.fx-pen { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; will-change: transform, opacity; }
-.fx-caret { width: 0.5em; height: 1.2em; margin-top: -0.6em; background: var(--wg); }
-.fx-quill { width: 30px; height: 30px; margin: -30px 0 0 -1px; image-rendering: pixelated;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff1c9' d='M13 0h2v1H13zM11 1h2v1H11zM14 1h1v1H14zM10 2h2v1H10zM13 2h2v1H13zM9 3h2v1H9zM12 3h2v1H12zM8 4h2v1H8zM11 4h3v1H11zM7 5h2v1H7zM10 5h3v1H10zM6 6h2v1H6zM9 6h3v1H9zM5 7h2v1H5zM8 7h3v1H8zM5 8h1v1H5zM7 8h3v1H7zM4 9h5v1H4zM4 10h4v1H4zM3 11h3v1H3zM2 12h3v1H2zM1 13h2v1H1zM0 14h2v1H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
-/* moonlight at the nib */
-.fx-quill::after { content: ""; position: absolute; left: -3px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px rgb(255 241 201 / 0.7); }
-/* the statement's lines and the years come in by their letters alone, so the whole-line rise (stops.js) is set aside */
-.me-say > p.fx, .tb .idx-h.fx, .idx-h.fx { opacity: 1; transform: none; }
-.cal .yr { opacity: 1; transform: none; }
-/* a letter once whole (about-proto.js marks it .d) keeps no transform, clip or overlay, so the thousands of letters
-   in About are plain text to the browser: no layer each, nothing for the pointer's hit test to work through. The
-   letters never take the pointer themselves (their line does, which is what the hover effects ask for), and only
-   2D transforms are used while they are written, since a 3D one would give every letter a layer of its own */
-.fx .ch { pointer-events: none; }
-.fx .ch:not(.d):not(.z), .fx-odo .ch { position: relative; }
-.fx .ch.d:not(.od) { transform: none !important; clip-path: none !important; }
-.fx .ch.d::before, .fx .ch.d:not(.rn)::after { content: none; }
-/* a letter not yet begun (.z) shows nothing in any of the hands, so it is simply hidden, with nothing of its writing
-   on it, rather than kept as an invisible layer of its own */
-.fx .ch.z { visibility: hidden; opacity: 1 !important; transform: none !important; clip-path: none !important; }
-.fx .ch.z::before, .fx .ch.z::after { content: none; }
-
-/* prizes and honours: gold, in the smooth cut, with a pixel star before them */
-.yr-list li.prize .e-t { color: var(--mark); font-family: var(--display-awake); }
-.yr-list li.prize .e-t::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.32em; vertical-align: 0.04em; image-rendering: pixelated;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff1c9' d='M4 0h1v2h1v1h1v1h2v1H7v1H6v1H5v2H4V7H3V6H2V5H0V4h2V3h1V2h1z'/%3E%3C/svg%3E") center / contain no-repeat; }
-.yr-list li.prize.seen .e-t::before { animation: prize 900ms steps(6) both; }
-@keyframes prize { 0% { opacity: 0; scale: 0.3; rotate: -90deg; } 60% { opacity: 1; scale: 1.5; rotate: 10deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
-/* roles where Lana led: brighter, in the smooth cut */
-.yr-list li.lead .e-t { color: #efe8ff; font-family: var(--display-awake); }
-/* the parts of a line worth catching at a glance */
-strong.ach { font-weight: 600; color: var(--mark); }
-
-/* the statement holds on screen for half a screen of scroll once it is written (wide screens; about-proto.js adds the
-   wrapper and writes it as it comes up) */
-.me-hold { height: 150svh; }
-.me-hold > .me { position: sticky; top: 0; height: 100svh; min-height: 0; }
-
 /* year by year: each year is as tall as its own entries, with one even gap between years, so a year with two
    short lines never leaves most of a screen of empty sky under it (the last year is followed by the board, so it keeps
    its own length) */
@@ -100,9 +14,6 @@ strong.ach { font-weight: 600; color: var(--mark); }
    height it was last seen at). Only its height is held: a held width of its own would widen the column of years past
    a phone's screen, and cut every entry off at the right edge */
 .yrs > .yr { content-visibility: auto; contain-intrinsic-block-size: auto 600px; }
-/* under the system's reduced-motion setting only the prize star's own little spin is stilled; the lines still come in
-   with the scroll, which the visitor drives */
-@media (prefers-reduced-motion: reduce) { .yr-list li.prize.seen .e-t::before { animation: none; } }
 
 /* "What I work with": the constellation board (about-proto.js), then the list under it */
 .tb { position: relative; width: calc(100 * var(--u)); height: calc(62.5 * var(--u)); margin: calc(9 * var(--u)) auto 0; }
@@ -114,17 +25,8 @@ strong.ach { font-weight: 600; color: var(--mark); }
 .tool .pic { --ground: #000; width: 100%; transition: translate 180ms var(--pop); }
 .tool .pic .full { width: 100%; height: auto; }
 .tool:hover .pic { translate: 0 -4px; }
-/* a soft light of the tool's own colour, only while it is awake */
-.tool .glow { position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; z-index: -1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 42%, transparent), transparent); opacity: 0; transition: opacity 900ms linear; }
-.tool:hover .glow, .tool:has(.woken) .glow { transition-duration: 200ms; }
-.tool:hover .glow, .tool.lit .glow, .tool:has(.woken) .glow { opacity: 1; }
-.tool-n { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; white-space: nowrap; font: 400 16px/1.2 var(--lab); color: var(--ink); }
+.tool-n { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; white-space: nowrap; font: 400 16px/1.2 var(--lab); color: var(--text); }
 .tool:hover .tool-n, .tool.lit .tool-n, .tool:has(.woken) .tool-n { color: var(--mark); font-family: var(--display-awake); }
-/* a pixel sparkle on each star: turns with the scroll, flares when the star is pointed at */
-.tool .tw { position: absolute; right: -10px; top: -10px; width: 3px; height: 3px; background: var(--mark); animation: none;
-  box-shadow: -3px 0 var(--mark), 3px 0 var(--mark), 0 -3px var(--mark), 0 3px var(--mark); transition: scale 180ms var(--pop); }
-.tool:hover .tw, .tool.lit .tw, .tool:has(.woken) .tw { scale: 2; }
 /* constellation names, set the way a star chart names them */
 .cn { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); margin: 0; font: italic 400 clamp(19px, calc(1.6 * var(--u)), 26px) / 1 "Redaction", Georgia, serif; color: var(--mark); }
 /* the list under the board no longer has its own heading: one column, the full width */
@@ -161,7 +63,7 @@ strong.ach { font-weight: 600; color: var(--mark); }
   .cn { left: 16px; margin-top: calc(-3 * var(--u)); }
   .tool { width: calc(var(--ps) * var(--u)); }
 }
-@media (prefers-reduced-motion: reduce) { .tool .pic, .tool .glow, .tool .tw { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tool .pic { transition: none; } }
 .tool:focus-visible { outline: 2px solid var(--mark); outline-offset: 6px; border-radius: 4px; }
 
 /* the woken tool's skills, on a small label hanging from it by a dotted thread (about-proto.js places it and fades it
@@ -188,8 +90,6 @@ strong.ach { font-weight: 600; color: var(--mark); }
 .tb-hits polygon { fill: transparent; pointer-events: fill; }
 .tb-lines line { transition: stroke 200ms linear; }
 .tb-lines line.hot { stroke: var(--mark); }
-.tb .grp.hot .cn { text-shadow: 0 0 12px rgb(255 241 201 / 0.6); }
-.tb .grp.hot .tool .glow { opacity: 0.55; transition-duration: 200ms; }
 /* the hint under the board's heading, so the labels are found */
 .tb-hint { position: absolute; z-index: 2; left: calc(11 * var(--u)); top: calc(8.4 * var(--u) + clamp(30px, calc(3.4 * var(--u)), 52px) + 14px); margin: 0;
   max-width: calc(30 * var(--u)); font: 400 16px/1.4 var(--body); color: var(--text); }

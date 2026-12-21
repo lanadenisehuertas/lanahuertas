@@ -6,8 +6,7 @@ const DATA = {
    "name": "ACM Revival X",
    "org": "FEU Tech ACM",
    "date": "Jan 2025",
-   "tag": "Chrome hands, reaching back in.",
-   "brief": "Three-day learning series: Data Dominance, Digital Frontiers, Git Grimoire.",
+   "brief": "A three-day learning series: Data Dominance, Digital Frontiers and Git Grimoire.",
    "roles": [
     "Key visual",
     "Event branding",
@@ -56,8 +55,7 @@ const DATA = {
    "name": "Into the Code F++ 5.0",
    "org": "FEU Tech ACM",
    "date": "Mar 2024",
-   "tag": "A quantum odyssey in neon wireframe.",
-   "brief": "Outreach event. Wireframe face, light portal, neon violet.",
+   "brief": "An outreach event. The key visual is a wireframe face in front of a portal of light.",
    "roles": [
     "Key visual",
     "Event branding",
@@ -123,8 +121,7 @@ const DATA = {
    "name": "NEOSTALGIA",
    "org": "CS Expo",
    "date": "2026",
-   "tag": "Retro-futurism for a computer science expo.",
-   "brief": "Full identity for a computer science expo: logo, stickers, 50+ team DPs.",
+   "brief": "The full identity for a computer science expo, from the logo and stickers to more than 50 team display pictures.",
    "roles": [
     "Logo",
     "Key visual",
@@ -204,8 +201,7 @@ const DATA = {
    "name": "Tabitayo",
    "org": "Client",
    "date": "2026",
-   "tag": "“Anong table ko?” Answered in seconds.",
-   "brief": "Seat-finder launch. Scan, find your name, walk to your seat.",
+   "brief": "The launch of a seat finder. Guests scan, find their name and walk to their seat.",
    "roles": [
     "Brand identity",
     "Launch campaign",
@@ -264,8 +260,7 @@ const DATA = {
    "name": "Rock of Aces 6.0",
    "org": "FEU Tech SCC",
    "date": "2025",
-   "tag": "Hot pink, as loud as the bands.",
-   "brief": "Sixth annual band competition, Technoweek 2025.",
+   "brief": "The sixth year of a band competition, held during Techno Week 2025.",
    "roles": [
     "Event branding",
     "Key visual",
@@ -343,8 +338,7 @@ const DATA = {
    "name": "Battle of the Bands",
    "org": "FEU Tech SCC",
    "date": "Jun 2024",
-   "tag": "Print, tape and torn paper.",
-   "brief": "Campus band competition. Print-and-tape collage, 20 posts.",
+   "brief": "A campus band competition, told in 20 posts of print-and-tape collage.",
    "roles": [
     "Event branding",
     "Social media",
@@ -434,8 +428,7 @@ const DATA = {
    "name": "TechnoRun 2025",
    "org": "FEU Tech SCC",
    "date": "Sep 2025",
-   "tag": "A run for a healthier FEUture.",
-   "brief": "Charity fun run, Quirino Grandstand. Race kit in four colourways.",
+   "brief": "A charity fun run at Quirino Grandstand, with a race kit in four colourways.",
    "roles": [
     "Event branding",
     "Apparel",
@@ -495,8 +488,7 @@ const DATA = {
    "name": "Kulay PACSA 2025",
    "org": "PACSA",
    "date": "2025",
-   "tag": "Woven colour for a national convention.",
-   "brief": "National student adviser convention, Baguio. A woven-textile border.",
+   "brief": "A national convention for student advisers in Baguio, framed in a woven-textile border.",
    "roles": [
     "Event branding",
     "Templates",
@@ -556,8 +548,7 @@ const DATA = {
    "name": "ACM Elysium",
    "org": "FEU Tech ACM",
    "date": "SY 2025–26",
-   "tag": "One violet glow for a whole year.",
-   "brief": "ACM FEU Tech's theme for school year 2025 to 2026.",
+   "brief": "ACM FEU Tech's theme for the school year 2025 to 2026.",
    "roles": [
     "Org identity",
     "Social media",
@@ -671,8 +662,7 @@ const DATA = {
    "name": "Techno Week 2025",
    "org": "FEU Tech SCC",
    "date": "Feb 2025",
-   "tag": "Pastel Memphis, all week long.",
-   "brief": "Festival week poster, schedule and frame.",
+   "brief": "A festival week: the poster, the schedule and the photo frame.",
    "roles": [
     "Key visual",
     "Social media"
@@ -719,8 +709,7 @@ const DATA = {
    "name": "PACFMC 2026",
    "org": "Council for the Welfare of Children",
    "date": "Dec 2026",
-   "tag": "Capiz waves for a presidential award.",
-   "brief": "Awarding-ceremony identity for the Presidential Award for Child-Friendly Municipalities and Cities: key visual, IDs and lanyards, signage, program and leis.",
+   "brief": "The awarding ceremony of the Presidential Award for Child-Friendly Municipalities and Cities: key visual, IDs and lanyards, signage, program and leis.",
    "roles": [
     "Key visual",
     "Event branding",

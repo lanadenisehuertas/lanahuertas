@@ -45,19 +45,15 @@
   const IMG = { "frame-line": [2560, 1440], "frame-tall-line": [1296, 2400], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
   const SIX = ["brands", "posters", "films", "products", "about", "contact"];
-  const SRC = (k) => (SIX.includes(k) ? `art/c_${k}.webp` : `art/room/${k}.webp`);
-  /* a phone draws the doors no wider than 100px, so it is given copies 320 wide (scripts/moon/variants.py) of the ones
-     that are wider than that. The same list is on the doors (magic-proto.html) and the dawn's six (stops.js), so each
-     picture is still one file wherever it hangs */
-  const SMALL = (k) => (["brands", "films", "about", "contact"].includes(k) ? ` srcset="art/w/samples/sleeping-moon/art/c_${k}-320.webp 320w, art/c_${k}.webp ${IMG[k][0]}w" sizes="(pointer: coarse) and (max-width: 600px) 100px, ${IMG[k][0]}px"` : "");
-  const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the star's point j, as in spell-proto.js
+  const SRC = (k) => (SIX.includes(k) ? `art/px/c_${k}.webp` : `art/room/${k}.webp`);
+  const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the dial's place j, as in spell-proto.js
   /* what Lana does, in the room's two lines. It sleeps like everything else, in a 1-bit cut of the type (the finer of
      the two, so every word reads from the first frame), and wakes letter by letter into the smooth italic as the scroll
      carries the light along it (WAKE, in beats): a hard front with a row of loose letters just ahead of it, which have
      caught the light but not yet woken. The light has already reached its first words when the page opens, so a visitor
      who never scrolls still sees what the scroll will do */
-  const ROLE = ["UI/UX and graphic design, film and code,", "made in Manila by moonlight."];
-  const WAKE = [-0.2, 0.6], LOOSE = 3;
+  const ROLE = ["Lana Huertas designs brands, posters,", "films and apps in Manila."];
+  const WAKE = [-2, -1], LOOSE = 3;
 
   /* two rooms: a wide one for screens and a tall one for phones. The view is a box of view.w x view.h scaled to fit the
      screen; the room is box.w wide and box.h tall with the floor at +box.h/2, its back wall at z = box.back, and its floor
@@ -241,7 +237,7 @@
       return { w, h, lw, lh, tf: `translate3d(${(c0.x - w / 2).toFixed(1)}px,${(c0.y - h / 2).toFixed(1)}px,${z}px)${q < 1 ? ` scale(${(1 / q).toFixed(4)})` : ""}` };
     };
     const wall = place2(back), furn = place2(set.near);
-    const src = (n) => `art/room/${n}${set.layers}-line.webp`;
+    const src = (n) => `art/room/${n}${set.layers}${n === "far" ? "-rug" : ""}-line.webp`;
     const mask = `-webkit-mask:url(${src("far")}) 0 0/100% 100% no-repeat;mask:url(${src("far")}) 0 0/100% 100% no-repeat`;
     return pane +
       `<img class="rm-pl rm-bb" src="${src("far")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${wall.lw.toFixed(1)}px;height:${wall.lh.toFixed(1)}px;transform-origin:0 0;transform:${wall.tf}">` +
@@ -382,7 +378,7 @@
       const bottom = Array.isArray(by) ? pos[by[0]].top + pos[by[0]].h * by[1] : by;
       pos[id] = { x, top: bottom - h, w, h, z, cy: bottom - h / 2, on: Array.isArray(by) ? by[0] : null };
     }
-    const img = (art) => `<img class="full" src="${SRC(art)}"${SMALL(art)} width="${IMG[art][0]}" height="${IMG[art][1]}" alt="">`;
+    const img = (art) => `<img class="full" src="${SRC(art)}" width="${IMG[art][0]}" height="${IMG[art][1]}" alt="">`;
     const piece = ([id, art, w]) => {
       const six = SIX.includes(id), line = art.endsWith("-line");
       // the desk is drawn as it is seen standing to the right of the eye, its left end showing; on the left of a room it
@@ -406,7 +402,7 @@
             ${SIX.map((_, k) => { const a = (DOORMAP[k] * Math.PI) / 3 + 0.5, x = r.r * 1.5 + Math.cos(a) * r.r * 0.84, y = r.r * 1.5 + Math.sin(a) * r.r * 0.84; return `<i class="rm-bloom" style="left:${(x - bs / 2).toFixed(1)}px;top:${(y - bs / 2).toFixed(1)}px;width:${bs}px;height:${bs}px"></i>`; }).join("")}
           </div>
         </div>
-        <div class="rm-words" style="top:${set.name.top}px"><p class="rm-role" style="font-size:${set.name.role}px">${ROLE.map((l) => `<span class="rm-l">${l.split(" ").map((w) => `<span class="rm-w">${[...w].map((c) => `<span class="rm-c" data-c="${c}">${c}</span>`).join("")}</span>`).join(" ")}</span>`).join(" ")}</p><span class="rm-hint">Scroll to wake the room</span><span class="pl-cue rm-cue"><i></i></span></div>
+        <div class="rm-words" style="top:${set.name.top}px"><p class="rm-role" style="font-size:${set.name.role}px">${ROLE.map((l) => `<span class="rm-l">${l.split(" ").map((w) => `<span class="rm-w">${[...w].map((c) => `<span class="rm-c" data-c="${c}">${c}</span>`).join("")}</span>`).join(" ")}</span>`).join(" ")}</p><span class="rm-hint">Scroll</span><span class="pl-cue rm-cue"><i></i></span></div>
       </div>
       <canvas class="rm-echo" aria-hidden="true"></canvas>
       <i class="rm-vig" aria-hidden="true"></i><i class="rm-flash" aria-hidden="true"></i>
@@ -419,7 +415,7 @@
     /* on a phone the circle's canvas is held to four pixels a cell: at the screen's full resolution it came to 1575px
        square (9.9MB, and its blurred copy 2.5MB more). At four a cell it is 1200px square, one canvas pixel to each of
        the screen's where the circle is seen whole (about 400px wide at three to one); two a cell (600px) blurred the
-       runes' square cells and the thin rings */
+       phases' square cells and the thin rings */
     sharp = $(".rm-sharp", circle); soft = $(".rm-soft", circle); cctx = SM.spell.hires(sharp, N, N, 3.5, SM.COLUMN.matches ? 4 : Infinity); lastSpell = -1; softFor = -1;
     echo = $(".rm-echo", host); echoG = echo.getContext("2d"); echoOn = false;
     glassEl = $(".rm-glass", host);
@@ -720,9 +716,9 @@
   /* ------------------------------------------------------------------ one frame */
   let spoke = false, inRoom = null, lifted = null, intro = true;
   const showing = (on) => { if (intro !== on) { intro = on; document.body.classList.toggle("in-intro", on); } };
-  const HINT = SM.HOVER ? "Point at things to wake them, then scroll." : "Tap things to wake them, then scroll.";
+  const HINT = SM.HOVER ? "Point at a thing to colour it in. Click to open it." : "Tap a thing to open it, or scroll.";
   // once the six lift, the footer says what the board will go on to say, so it never calls them asleep while they fly
-  const RISE = "Keep scrolling: the moon wakes the rooms.";
+  const RISE = "Keep scrolling. The work is just below.";
   const draw = () => {
     const r = set.ring, speed = Math.min(1, Math.abs(v) * 1.6);   // how fast the scroll is carrying things, for motion blur
     const f = sm(B.land[0], B.land[1], p);
@@ -954,7 +950,7 @@
     if (it) { SM.travel(it.dataset.id === "contact" ? "talk" : it.dataset.id, { x: e.clientX, y: e.clientY }); return; }
     if (!e.target.closest(".rm-skip")) return;
     e.preventDefault();
-    const at = hero.offsetTop + (SM.COLUMN.matches ? 0 : (+hero.dataset.riseAt || 0.65) + 0.95) * SM.vh;
+    const at = hero.offsetTop + (SM.COLUMN.matches ? 0 : (+hero.dataset.riseAt || 0.4) + 0.95) * SM.vh;
     const keys = e.detail === 0;
     scrollTo({ top: at, behavior: "instant" });
     requestAnimationFrame(() => (keys ? $(".door", board)?.focus({ preventScroll: true }) : document.activeElement?.blur()));

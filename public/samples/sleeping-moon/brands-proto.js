@@ -18,10 +18,9 @@
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, c, t) => "#" + hex(a).map((v, i) => Math.round(v + (hex(c)[i] - v) * t).toString(16).padStart(2, "0")).join("");
   const B = DATA.brands, N = B.length;
-  const worldOf = (b) => ({ "--ground": b.ground, "--ink": b.ink, "--text": "#ece6ff", "--mark": "#fff1c9", "--rule": mix(b.ground, b.ink, 0.55) });
-  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"];
+  const worldOf = (b) => ({ "--ground": b.ground, "--ink": b.ink, "--text": "#f1ede3", "--mark": "#fff1c9", "--rule": mix(b.ground, b.ink, 0.55) });
   const WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
-  const roman = (k) => ROMAN[k] || String(k + 1);
+  const roman = (k) => String(k + 1);
   const many = WORDS[N - 1] || String(N);
   // each brand has its own phase of the moon, waxing from a thin crescent for the first to full for the last
   const phase = (k) => SM.moonSvg((k + 1) / N);
@@ -43,17 +42,15 @@
      column. */
   const brand = (b, k) => {
     const [kSrc, , kW, kH] = b.imgs[0], rest = b.imgs.slice(1), first = k === opening;
-    return `<article class="b-one" id="${b.slug}" data-k="${k}" data-label="${roman(k)} ${esc(b.name)}" data-ground="${b.ground}" data-ink="${b.ink}" aria-labelledby="bn-${b.slug}">
-    <section class="stop b-stop" data-label="I Brands" data-hint="${rest.length ? "Open any piece to see it large." : `${esc(b.name)}, ${k + 1} of ${N}.`}">
+    return `<article class="b-one" id="${b.slug}" data-k="${k}" data-label="${esc(b.name)}" data-ground="${b.ground}" data-ink="${b.ink}" aria-labelledby="bn-${b.slug}">
+    <section class="stop b-stop" data-label="Brands" data-hint="${rest.length ? "Open any piece to see it large." : `${esc(b.name)}, ${k + 1} of ${N}.`}">
       <div class="b-board b-spread${b.name.split(" ").some((w) => w.length > 9) ? " b-long" : ""}">
         <div class="b-text b-head">
-          <p class="b-num label"><span class="b-ph" aria-hidden="true">${phase(k)}</span><span aria-hidden="true"><i>${roman(k)}</i>of ${many}</span><span class="vh">Brand ${k + 1} of ${N}</span></p>
+          <p class="b-num label"><span class="b-ph" aria-hidden="true">${phase(k)}</span><span aria-hidden="true"><i>${roman(k)}</i>of ${N}</span><span class="vh">Brand ${k + 1} of ${N}</span></p>
           <h2 class="pk-name b-name" id="bn-${b.slug}" tabindex="-1">${esc(b.name)}</h2>
           <p class="pk-meta">${esc(b.org)}, ${esc(longDate(b.date))}</p>
-          <p class="pk-tag">${esc(b.tag)}</p>
         </div>
         <div class="b-work">
-          <div class="b-glow" aria-hidden="true" style="--glow:${b.ink}"></div>
           <button class="kv" type="button" data-k="${k}" data-i="0" style="--a:${(kW / kH).toFixed(4)}" aria-label="Open the ${esc(b.name)} key visual large">
             <span class="pic" data-kind="photo" data-main><img class="full" src="${kSrc}" srcset="${srcsetOf(kSrc, kW)}" sizes="${first ? "" : "auto, "}${kvSizes(kW / kH, 46)}" width="${kW}" height="${kH}" alt="${esc(b.name)}, the key visual" ${first ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}></span></button>
         </div>
@@ -75,11 +72,11 @@
 
   $("#page").innerHTML = `
   <nav class="b-index" aria-label="The ${many} brands">
-    <h1 class="b-index-h">${cap(many)} brands, in full</h1>
+    <h1 class="b-index-h">${cap(many)} brands</h1>
     <ul>${B.map((b, k) => `<li><a href="#${b.slug}" data-k="${k}">${esc(b.name)}</a></li>`).join("")}</ul>
   </nav>
   ${B.map(brand).join("")}
-  <section class="stop b-stop b-end" data-label="I Brands" data-hint="That's all ${many}." aria-label="The end of the brands">
+  <section class="stop b-stop b-end" data-label="Brands" data-hint="" aria-label="The end of the brands">
     <div class="b-board b-onward"><div class="b-text">
       <a class="go" href="/#brands">Back to the Brands room</a>
       <a class="go" href="/#posters">On to the posters</a>
@@ -251,7 +248,6 @@
   PHONE.addEventListener("change", rowUp);
 
   SM.pictures($("#page"));
-  $$(".b-spread").forEach((el) => SM.corners(el));
   const lists = B.map((b) => b.imgs.map(([, full, w, h], i) => ({ src: full, w, h, alt: `${b.name}, piece ${i + 1}`, cap: b.name })));
   $$(".kv, .piece").forEach((p) => p.addEventListener("click", () => SM.view(lists[+p.dataset.k], +p.dataset.i)));
   $$(".swatch").forEach((s) => s.addEventListener("click", async () => {

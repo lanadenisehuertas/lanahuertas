@@ -1005,7 +1005,7 @@ const SM = (() => {
     if ($(".sky")) return;
     let seed = 41; const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     // the stars that twinkle together share a layer (twinkle()), so the sky runs three animations, not one per star
-    const field = twinkle(Array.from({ length: 110 }, (_, k) => ({ x: rnd() * 100, y: rnd() * 100, o: 0.25 + rnd() * 0.5, big: !(k % 9) })),
+    const field = twinkle(Array.from({ length: 70 }, (_, k) => ({ x: rnd() * 100, y: rnd() * 100, o: 0.25 + rnd() * 0.5, big: !(k % 9) })),
       (i) => (i % 4 === 0 ? 0 : i % 4 === 2 ? 1 : i % 8 === 1 ? 2 : -1), (s, o) => `<b class="${s.big ? "big" : ""}" style="left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;opacity:${o}"></b>`);
     document.body.insertAdjacentHTML("afterbegin", `<div class="sky" aria-hidden="true"><i class="night"></i><i class="field">${field}</i><i class="dawn"></i></div>`);
   };
@@ -1051,7 +1051,7 @@ const SM = (() => {
   /* first light: the contact stop's sky comes up the window with the stop's top edge, its own edge cut in big pixels,
      covering the night and its stars as far as you have scrolled and going back down when you scroll back. Each band
      turns to the dawn's colours as the edge passes it (dawnT, 0 to 1, read by the bands below). */
-  const NIGHT = tone({ ground: "#000000", ink: "#b9a2ff", text: "#d9cfff", mark: "#fff1c9", rule: "rgb(185 162 255 / 0.5)" });
+  const NIGHT = tone({ ground: "#000000", ink: "#b9a2ff", text: "#e8e4da", mark: "#fff1c9", rule: "rgb(185 162 255 / 0.5)" });
   const DAWN_MAST = tone({ ground: "#cfb8ea", ink: "#5b3fc4", text: "#2b1470", mark: "#2b1470", rule: "rgb(43 20 112 / 0.4)" });
   const DAWN_FOOT = { ...DAWN_MAST, ground: rgba("#f2d2d2") };
   let bandBox = null;
@@ -1348,27 +1348,13 @@ const SM = (() => {
       (s, o) => `<i class="${s.big ? "b" : ""}" style="left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;opacity:${o}"></i>`);
   };
 
-  /** the first screen's corner ornaments (a moth and a lily in opposite corners), on a room's board */
-  const corners = (el) => {
-    if (!el || $(".corners", el)) return;
-    el.insertAdjacentHTML("afterbegin", `<div class="corners" aria-hidden="true">
-      <span class="pic orn o-tl" data-kind="line" data-still><img class="full" src="art/e_moth.webp" width="744" height="396" alt="" loading="lazy"></span>
-      <span class="pic orn o-tr" data-kind="line" data-still><img class="full" src="art/e_lily.webp" width="457" height="904" alt="" loading="lazy"></span>
-      <span class="pic orn o-bl" data-kind="line" data-still><img class="full" src="art/e_lily.webp" width="457" height="904" alt="" loading="lazy"></span>
-      <span class="pic orn o-br" data-kind="line" data-still><img class="full" src="art/e_moth.webp" width="744" height="396" alt="" loading="lazy"></span></div>`);
-    pictures($(".corners", el));
-  };
-  /** where you are in a room, as a row of small stars (one per piece: those passed lit, the one in front larger and
-      bright, those to come faint; "3 of 12" is read out), and the two thin arrows: the one control every room uses */
-  const steps = (label) => `<div class="steps" data-what="${label[0].toUpperCase() + label.slice(1)}"><p class="count label"><span class="vh"></span><span class="pips" aria-hidden="true"></span><span class="tally" aria-hidden="true"><span class="tn"></span><b> · swipe</b></span></p><span class="arws"><button class="arw prev" type="button" aria-label="Previous ${label}">${arrow(-1)}</button><button class="arw next" type="button" aria-label="Next ${label}">${arrow(1)}</button></span></div>`;
+  /** where you are in a room, written out ("Brand 3 of 11"), and the two thin arrows: the one control every room uses */
+  const steps = (label) => `<div class="steps" data-what="${label[0].toUpperCase() + label.slice(1)}"><p class="count label"><span class="vh"></span><span class="tally" aria-hidden="true"><span class="tn"></span><b>, swipe</b></span></p><span class="arws"><button class="arw prev" type="button" aria-label="Previous ${label}">${arrow(-1)}</button><button class="arw next" type="button" aria-label="Next ${label}">${arrow(1)}</button></span></div>`;
   const setSteps = (box, i, n) => {
-    const c = $(".count", box), pips = $(".pips", c);
-    if (pips.childElementCount !== n) { pips.innerHTML = "<i></i>".repeat(n); c._i = -1; }
+    const c = $(".count", box);
     if (c._i !== i) {
       c._i = i; $(".vh", c).textContent = `${i + 1} of ${n}`;
-      // on a phone the place is also written out beside the stars (.tally, lean-proto.css): "Brand 3 of 10"
       const tn = $(".tn", c); if (tn) tn.textContent = `${c.closest("[data-what]")?.dataset.what || ""} ${i + 1} of ${n}`.trim();
-      [...pips.children].forEach((p, k) => (p.className = k < i ? "was" : k === i ? "now" : ""));
     }
     $(".prev", box).disabled = i === 0; $(".next", box).disabled = i === n - 1;
   };
@@ -1444,5 +1430,5 @@ const SM = (() => {
     try { items[j].focus({ preventScroll: true }); } finally { arrowing = false; }
     go(j);
   });
-  return { $, $$, u, quiet, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, corners, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

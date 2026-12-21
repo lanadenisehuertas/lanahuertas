@@ -51,13 +51,12 @@
     const meta = (p) => (String(p.t).includes(String(p.y)) || String(p.m).includes(String(p.y)) ? p.m : `${p.m}, ${p.y}`);
     const list = P.map((p) => ({ src: p.img[1], w: p.img[2], h: p.img[3], alt: `${p.t} poster`, cap: `${p.t}, ${meta(p)}` }));
     pm.innerHTML = `<div class="po">
-      <div class="po-glow" aria-hidden="true"></div>
       <div class="po-win">
         <span class="po-focus" aria-hidden="true"></span>
         <div class="po-track">
           <svg class="po-line" aria-hidden="true"><path/></svg>
           ${P.map((p, i) => `<button class="po-hang" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" aria-label="${esc(p.t)}, ${i + 1} of ${n}">
-            <img class="po-pin" src="art/pin.webp" width="120" height="434" alt="" loading="lazy">
+            <img class="po-pin" src="art/px/pin.webp" width="120" height="434" alt="" loading="lazy">
             <span class="pic box po-sheet" data-kind="photo" data-enter="manual" data-flat data-cell="2.4" style="aspect-ratio:${p.img[2]} / ${p.img[3]};--ar:${(p.img[2] / p.img[3]).toFixed(4)}"><img class="full" loading="lazy" src="${p.img[0]}" srcset="${p.img[0]} 720w, ${p.img[1]} 1280w" sizes="(max-width: 760px) 60vw, 40vw" width="${p.img[2]}" height="${p.img[3]}" alt=""></span>
           </button>`).join("")}
         </div>
@@ -69,10 +68,9 @@
         ${SM.steps("poster")}
       </div>
     </div>`;
-    const room = $(".po", pm), glow = $(".po-glow", pm), win = $(".po-win", pm), track = $(".po-track", pm), hangs = $$(".po-hang", pm), focus = $(".po-focus", pm), words = $(".po-text", pm), line = $(".po-line", pm);
+    const room = $(".po", pm), win = $(".po-win", pm), track = $(".po-track", pm), hangs = $$(".po-hang", pm), focus = $(".po-focus", pm), words = $(".po-text", pm), line = $(".po-line", pm);
     const bms = SM.pictures(pm).filter((b) => b.pic.classList.contains("po-sheet"));
     SM.whenNear(pm, () => bms.forEach((b) => b.load().then(() => b.setShow(1)).catch(() => {})));
-    SM.corners(room);
     // half a screen more than the line needs, so the last poster rests in place before the room moves on
     const reheight = pin(posters, () => (n - 1) * STEP + 1.5);
     // on a phone the line is moved by swipe, arrows and pegs, not by the scroll (SM.pager)
@@ -127,8 +125,6 @@
         bms[k].setFloor(wake);
       });
       // the light's colour is set on the light alone: set on the room, every element in it would be restyled each frame
-      const gc = base < n - 1 ? mix(P[base].ink, P[base + 1].ink, e) : P[base].ink;
-      if (glow._c !== gc) { glow._c = gc; glow.style.setProperty("--glow", gc); }
       // the words go out as the line moves and come back with the next poster's, one line after another (SM.letters)
       const t = Math.abs(qe - Math.round(qe));
       SM.letters.drive(words, 1 - SM.smooth(clamp((t - 0.16) / 0.24)));
@@ -193,7 +189,6 @@
     </div>`;
     const room = $(".fr", fm), frames = $$(".fr-frame", fm), clips = $$(".clip", fm), lanes = $(".lanes", fm), head = $(".playhead", fm), tc = $(".fr-tc .tc", fm), words = $(".fr-text", fm);
     const bms = SM.pictures(fm);
-    SM.corners(room);
     const reheight = pin(films, () => n * STEP + 1);
     // on a phone the timeline is moved by swipe, its arrows and its clips, not by the scroll; a film rests a little way in (SM.pager)
     const pg = SM.pager(films, n, 0.3);
@@ -206,7 +201,7 @@
       SM.setSteps(fm, i, n);
       const w = $("#fr-watch"); w.href = f.url; w.setAttribute("aria-label", `Watch it: ${f.t}, on Google Drive (opens in a new tab)`);   // the name starts with the words the link shows, so speaking them finds it
       clips.forEach((c, k) => { c.tabIndex = k === i ? 0 : -1; c.setAttribute("aria-current", String(k === i)); });
-      films.dataset.hint = i < n - 1 ? `Next on the timeline: ${F[i + 1].t}` : `${f.t} is the last cut.`;
+      films.dataset.hint = i < n - 1 ? `Next: ${F[i + 1].t}` : `${f.t} is the last one.`;
       if (SM.stop === films) SM.say();
     };
     /* the ruler, the clip names and the waveform follow the clips as laid out (short clips are stretched to stay
@@ -261,10 +256,9 @@
       clips.forEach((c, k) => bms[k]?.setFloor(k === base ? 1 : k === base + 1 ? cover : 0));
       if (base !== cur) caption(base);
       // the words: this film's leave letter by letter as the next frame blooms, and the next film's come in after the
-      // cut, its title spelled out of runes (SM.letters, in reel.js). Quiet mode changes them at the cut
+      // cut, a line at a time (SM.letters, in reel.js). Quiet mode changes them at the cut
       const lv = base >= n - 1 ? 0 : clamp((frac - 0.7) / 0.26), en = base === 0 ? 1 : clamp(frac / 0.2);
       SM.letters.drive(words, 1, lv, en);
-      SM.letters.runes(words, en);
     };
     // each film's light blooms from its own point on the frame
     const AT = ["0.5 0.42", "0.32 0.38", "0.68 0.56", "0.44 0.64", "0.62 0.34"];
@@ -463,7 +457,7 @@
       const landP = land ? pane("land", `<video class="a-land-v" muted loop playsinline preload="none" poster="${land[1]}" data-src="${land[0]}" width="${land[2]}" height="${land[3]}" aria-label="The ${esc(p.t)} landing page, scrolled from top to bottom"></video>`, `${land[2]} / ${land[3]}`) : "";
       const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"></button>`, `${sw} / ${sh}`)).join("");
       return `<figure class="a-film a-view">
-            <div class="a-bar"><span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? "the film and its screens" : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
+            <div class="a-bar"><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? "the film and its screens" : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
             <div class="a-stage" style="--ar: ${ar0}">${film}${landP}${shots}</div>
             <figcaption><button class="a-pause" type="button" aria-pressed="false">${pauseIcon}<span>Pause the film</span></button></figcaption>
           </figure>`;
@@ -474,11 +468,9 @@
       return {
         name: p.t, ground: world.ground, ink: world.ink, backdrop: p.backdrop,
         board: () => `<div class="r-board app ${shape}" id="app-${p.id}" style="--a-ink:${world.ink}">
-          <div class="r-glow" aria-hidden="true"></div>
           <div class="pk-text">
             <h3 class="pk-name">${esc(p.t)}</h3>
             <p class="pk-meta">${esc(p.year)}</p>
-            <p class="pk-tag">${esc(p.tag)}</p>
             <p class="say" id="say-${p.id}">${esc(f.say)}</p>
             <p class="a-role">${esc(p.role)}. ${esc(list3(p.stack.filter((t) => !p.role.toLowerCase().includes(t.toLowerCase()))))}.</p>
             <div class="acts">
@@ -492,7 +484,6 @@
         setup: (el, it, i) => {
           SM.setSteps(el, i, N);
           el._k = i;
-          SM.corners($(".r-board", el));
           $(".steps .prev", el).addEventListener("click", () => room.jump(room.current - 1));
           $(".steps .next", el).addEventListener("click", () => room.jump(room.current + 1));
           $(".a-pause", el).addEventListener("click", () => { paused = !paused; play(); });

@@ -38,9 +38,9 @@
      of the scene with its words under it; in the phone's single column the words come first and the sky under them. */
   $(".env", board).insertAdjacentHTML("afterend", `
     <div class="ls">
-      <h2 class="end-h" id="vs-h">The last stars</h2>
-      <p class="end-line vs-line" aria-live="polite">Only Lana's and Peanut's so far.</p>
-      <button class="btn vs-open" type="button">Leave yours ${arrow}</button>
+      <h2 class="end-h" id="vs-h">Stars from visitors</h2>
+      <p class="end-line vs-line" aria-live="polite">Only mine and Peanut's so far.</p>
+      <button class="btn vs-open" type="button">Leave a star ${arrow}</button>
     </div>
     <div class="vs-skybox" role="group" aria-labelledby="vs-h">
       <div class="vs-sky l"></div><div class="vs-sky r"></div>
@@ -203,8 +203,8 @@
   // while no visitor has left one it says whose the two are (the button under it already asks for yours)
   const count = () => {
     const n = list.filter((v) => !v.seed).length, ln = $(".vs-line", end);
-    if (ln && !end.classList.contains("making")) ln.innerHTML = !n ? "Only Lana's and Peanut's so far."
-      : `<span class="vs-count">${n}</span> left by ${n === 1 ? "a visitor" : "visitors"}, with Lana's and Peanut's.`;
+    if (ln && !end.classList.contains("making")) ln.innerHTML = !n ? "Only mine and Peanut's so far."
+      : `<span class="vs-count">${n}</span> left by ${n === 1 ? "a visitor" : "visitors"}, with mine and Peanut's.`;
   };
   /* The guestbook is read before anything shows (moderated unless GARDEN_MODERATE=0), so a visitor's own star would be
      gone from the sky the next time they came. This browser keeps the ones its visitor left, where they put them, and
