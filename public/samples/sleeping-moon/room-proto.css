@@ -197,3 +197,5 @@ img.rm-pl, img.rm-beam, .rm-hang img { display: block; max-width: none; }
    is a black box cut to the wall's own shape by the wall's picture */
 .rm-bb { display: block; max-width: none; pointer-events: none; }
 .rm-shade.rm-bb { background: #04020d; }
+/* Less motion: the stars, the clouds, the haze and the falling light hold still */
+.quiet .rm-stage :is(.rm-tw, .rm-cloud, .rm-fall, .rm-haze), .quiet .pl-cue i { animation-play-state: paused; }

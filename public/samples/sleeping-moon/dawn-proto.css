@@ -83,9 +83,9 @@
 .vs-sky { position: absolute; pointer-events: auto; }
 .making .vs-sky { cursor: crosshair; }
 .vs-count { font-variant-numeric: tabular-nums; }
-/* the night's own stars, pale crosses of four cells round one, fading with the night (--night, dawn-proto.js) */
+/* the night's own stars, small pale squares, fading with the night (--night, dawn-proto.js) */
 .vs-dust { position: absolute; width: 3px; height: 3px; background: #fffaf1; opacity: var(--night, 1); pointer-events: none; }
-.vs-dust.big { box-shadow: -3px 0 #fffaf1, 3px 0 #fffaf1, 0 -3px #fffaf1, 0 3px #fffaf1; }
+.vs-dust.big { width: 5px; height: 5px; }
 .vs-star { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: 44px; height: 44px; translate: -50% -50%;
   display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--c); cursor: pointer; opacity: calc(var(--o, 0) * var(--dim, 1)); }
 .vs-star svg, .vs-new svg, .opt svg { display: block; }

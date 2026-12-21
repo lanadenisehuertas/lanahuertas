@@ -68,14 +68,14 @@
 
 /* the woken tool's skills, on a small label hanging from it by a dotted thread (about-proto.js places it and fades it
    with the scroll). The label is a patch of the room's own ground, whose edge melts into the night with a faint
-   lilac glow, so it needs no border and --text on it keeps its contrast whatever drifts behind it: the group's name in
+   dark edge, so it needs no border and --text on it keeps its contrast whatever drifts behind it: the group's name in
    the italic of the display face, then its skills in the body face. The label and its thread are one layer whose
    opacity alone changes. */
 .tb-tag { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; will-change: opacity; }
 .tb-tie { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .tb-tie line { stroke: rgb(185 162 255 / 0.75); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
 .tb-say { position: absolute; left: 0; top: 0; width: min(calc(21 * var(--u)), 400px); display: grid; gap: 12px; padding: 12px 16px 14px; border-radius: 12px;
-  background: var(--ground); box-shadow: 0 0 10px 6px var(--ground), 0 0 30px 12px rgb(185 162 255 / 0.12); text-align: left; }
+  background: var(--ground); box-shadow: 0 0 10px 6px var(--ground); text-align: left; }
 /* a label made wider than usual to find room (about-proto.js) sets the code group's two lines side by side */
 .tb-say { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); column-gap: 20px; align-items: start; }
 .tb-say p { display: grid; gap: 4px; margin: 0; }
