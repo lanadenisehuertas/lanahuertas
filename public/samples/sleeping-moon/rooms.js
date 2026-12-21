@@ -307,7 +307,7 @@
     const FILMS = {
       psyclick: { shape: "wide", say: "Typing rhythm, drawn as bars. Flags for the clinician, never a diagnosis." },
       "design-research-check": { shape: "wide", say: "Real references first, then proposals, then a check of the render." },
-      bloom: { shape: "phone", film: ["loops/bloom-2.mp4", "loops/bloom-2-poster.webp", 780, 1688], alt: "Bloom: a period is marked on the calendar, the phase and today's plan follow from it, and a guided workout starts and counts the rest between sets.",
+      bloom: { shape: "phone", film: ["loops/bloom-3.mp4", "loops/bloom-3-poster.webp", 780, 1688], alt: "Bloom: a period is marked on the calendar, the phase and today's plan follow from it, and a guided workout starts and counts the rest between sets. Posy, a 3D flower, waves on Today, acts out the exercise and drinks during the rest.",
         say: "Mark a period and the workouts follow it. Guided sets, meals and progress, all offline." },
       algebrawl: { shape: "desk", film: ["loops/algebrawl.mp4", "loops/algebrawl-poster.webp", 720, 450], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
         say: "Duel Gauss, Newton or Fibonacci. Each right answer lands a hit." },
@@ -447,7 +447,7 @@
     const shotList = (p) => p.shots.map(([src, w, h]) => ({ src, w, h, alt: `${p.t}, the ${shotName(src)} screen`, cap: `${p.t}, ${shotName(src)}` }));
     /* a recording of an app's landing page, scrolled from top to bottom */
     const LAND = {
-      psyclick: ["loops/psyclick-trailer.mp4", "loops/psyclick-trailer-poster.webp", 960, 600],
+      psyclick: ["loops/psyclick-trailer-20261216.mp4", "loops/psyclick-trailer-20261216-poster.webp", 960, 600],
       "design-research-check": ["loops/drc-landing-2.mp4", "loops/drc-landing-2-poster.webp", 960, 600],
     };
     const viewHtml = (p, f) => {

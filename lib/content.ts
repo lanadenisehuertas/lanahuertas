@@ -316,7 +316,7 @@ export const engineeringProjects: EngineeringProject[] = [
     title: "Bloom",
     tagline: "A private coach that follows your cycle",
     description:
-      "A mobile-first app that turns a strength and nutrition plan into a coach that adapts: workouts ease off during your period and push harder in your strongest week, targets come from your own stats, and progress is read on a seven-day average. It installs to the home screen, works offline and keeps every log on the phone. No login, no backend.",
+      "A mobile-first app that turns a strength and nutrition plan into a coach that adapts: workouts ease off during your period and push harder in your strongest week, targets come from your own stats, and progress is read on a seven-day average. Posy, a 3D flower, acts out each exercise in the guided workout and rests when you rest. It installs to the home screen, works offline and keeps every log on the phone. No login, no backend.",
     role: "Designer · Full-stack developer — personal project",
     year: "2026",
     stack: ["React", "TypeScript", "Vite", "Dexie", "Tailwind", "Chart.js", "Vitest", "PWA"],
