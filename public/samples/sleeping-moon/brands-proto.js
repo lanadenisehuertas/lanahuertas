@@ -28,14 +28,10 @@
   // (the page's head has already asked for it); every other picture waits until the scroll brings it near
   const opening = Math.max(0, B.findIndex((b) => b.slug === decodeURIComponent(location.hash.slice(1))));
 
-  /* the backdrops, one per brand, stacked behind the page. Each is made a picture, and fetched, only when its brand or
-     one beside it is being read (take), and then as its smaller copy: it is only ever seen as the coarse flat tones of
-     its canvas, which never need more than that. Each lies in a layer of its own the size of the window (.b-back), so
-     it can be made a picture alone and faded as a whole. They cross over with the scroll, as the next brand comes up
-     the window (the scrub). */
-  document.body.insertAdjacentHTML("afterbegin", `<div class="b-world" aria-hidden="true">${B.map((b, k) => b.backdrop
-    ? `<span class="b-back" data-k="${k}"><span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(b.ground, b.ink, 0.2)};--ground:${b.ground}"><img class="full" data-src="${b.backdrop}" width="1536" height="1024" alt="" decoding="async"></span></span>`
-    : "").join("")}</div>`);
+  /* the scenes, one per brand (SM.scene), stacked behind the page, a few kilobytes each. Each lies in a layer of its own
+     the size of the window (.b-back), so it can be faded as a whole. They cross over with the scroll, as the next brand
+     comes up the window (the scrub). */
+  document.body.insertAdjacentHTML("afterbegin", `<div class="b-world" aria-hidden="true">${B.map((b, k) => `<span class="b-back" data-k="${k}">${SM.scene(b.slug)}</span>`).join("")}</div>`);
 
   /* one brand, one spread. The article carries its numeral, name and colours for SM.travel, which draws them in the
      iris on a jump from the index. A name with a long word (NEOSTALGIA) is set a size smaller, so it keeps to its
@@ -114,13 +110,6 @@
     Object.entries(w).forEach(([p, v]) => document.body.style.setProperty(p, v));
     $$(".b-stop", arts[k]).forEach((s) => Object.entries(w).forEach(([p, v]) => s.style.setProperty(p, v)));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", B[k].ground);
-    // this backdrop and its neighbours are fetched (their smaller copy) and drawn, ready for the scroll to cross to
-    [k - 1, k, k + 1].forEach((j) => {
-      const layer = backOf[j], im = layer && $("img", layer);
-      if (!im || im.hasAttribute("src")) return;
-      im.srcset = `${variant(im.dataset.src, 480)} 1x`; im.src = im.dataset.src;
-      SM.pictures(layer).forEach((bm) => bm.load().then(() => { bm.show = 1; bm.draw(); }).catch(() => {}));
-    });
     name();
     // the index says which brand this is, lights its moon, and names the brands the arrows lead to
     phases.forEach((a, j) => a.setAttribute("aria-current", String(j === k)));

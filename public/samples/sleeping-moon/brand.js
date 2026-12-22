@@ -26,7 +26,7 @@
   const world = { "--ground": b.ground, "--ink": b.ink, "--text": "#f1ede3", "--mark": "#fff1c9", "--rule": mix(b.ground, b.ink, 0.55) };
   Object.entries(world).forEach(([k, v]) => document.body.style.setProperty(k, v));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", b.ground);
-  document.body.insertAdjacentHTML("afterbegin", `<div class="b-world" aria-hidden="true">${b.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(b.ground, b.ink, 0.2)};--ground:${b.ground}"><img class="full" src="${b.backdrop}" srcset="${variant(b.backdrop, 480)} 1x" width="1536" height="1024" alt="" decoding="async"></span>` : ""}</div>`);
+  document.body.insertAdjacentHTML("afterbegin", `<div class="b-world" aria-hidden="true">${SM.scene(b.slug)}</div>`);
 
   const near = (x, word) => {
     const [src, , w, h] = x.imgs[0];

@@ -34,7 +34,10 @@ const SM = (() => {
   /* the window's size, kept between resizes: reading innerWidth or innerHeight after a style has been written makes the
      browser restyle and lay out the page on the spot, and the scroll asks for them many times a frame */
   let VW = innerWidth, VH = innerHeight;
-  addEventListener("resize", () => { VW = innerWidth; VH = innerHeight; }, { capture: true });
+  /* A phone's browser sends a resize each time its address bar slides away or back: the width is the same, so nothing in
+     the page has changed size but what is as tall as the window. barOnly says the last resize was only that */
+  let barOnly = false;
+  addEventListener("resize", () => { barOnly = COLUMN.matches && innerWidth === VW; VW = innerWidth; VH = innerHeight; }, { capture: true });
   /** the layout unit in px */
   const u = () => (COLUMN.matches ? VW / 100 : Math.min(VW / 100, (VH * 1.6) / 100));
 
@@ -89,7 +92,7 @@ const SM = (() => {
   })) : null;
   const watch = (b) => { if (sizes && b.full) { sizes.observe(b.full); sizes.observe(b.pic); } };
   const unwatch = (b) => { if (sizes && b.full) { sizes.unobserve(b.full); sizes.unobserve(b.pic); } };
-  addEventListener("resize", () => all.forEach((b) => { b.box = null; unwatch(b); watch(b); }));
+  addEventListener("resize", () => { if (!barOnly) all.forEach((b) => { b.box = null; unwatch(b); watch(b); }); });
   /* Pictures that have loaded are built one after another, each in a task of its own between frames, never several in
      one go: a build reads the picture's size and its pixels, and when a scroll brings many pictures near at once,
      building them all together held up the frames of that scroll for a long moment. A task builds what it can in a few
@@ -105,7 +108,8 @@ const SM = (() => {
   const veiled = () => document.documentElement.classList.contains("loading");
   const later = (fn) => (veiled() ? setTimeout(fn, 0) : idle(fn));
   const buildSoon = (bm) => new Promise((done, fail) => {
-    const job = [bm, done, fail], first = veiled() && !!bm.pic.closest(".room-intro");
+    // the work on the plate being read goes before the drawings round it, so a jump to a room never shows it empty
+    const job = [bm, done, fail], first = veiled() ? !!bm.pic.closest(".room-intro") : !!bm.pic.closest(".reel-plate.now [data-wake]");
     job.first = first;
     const at = first ? queued.findIndex((q) => !q.first) : -1;
     if (at < 0) queued.push(job); else queued.splice(at, 0, job);
@@ -287,18 +291,24 @@ const SM = (() => {
         thr[i] = (B8[(by & 7) * 8 + (bx & 7)] + 0.5) / 64;
         seam[i] = cellHash(bx, by, 7);
       }
+      yield;
+      if (this.gen !== gen || !this.imgs) return;
       const a = this.cells(this.imgs[0], cols, rows);
       yield;
+      if (this.gen !== gen || !this.imgs) return;
       const b = this.imgs[1] ? this.cells(this.imgs[1], cols, rows) : null;
       if (b) yield;
+      // the order the cells turn in: outward from the picture's middle, and from where the pointer came in, if it did
+      const made = { cols, rows, blk, a };
+      const ord = this.orderFrom(0.5, 0.5, made);
+      yield;
       if (this.gen !== gen) return;
       Object.assign(this.canvas.style, { left: left + "px", top: top + "px", width: w + "px", height: h + "px" });
       this.canvas.width = cols; this.canvas.height = rows;
       this.cols = cols; this.rows = rows;
       this.blk = blk; this.thr = thr; this.seam = seam;
       this.a = a; this.b = b;
-      // the order the cells turn in: outward from the picture's middle, and from where the pointer came in, if it did
-      this.ord = this.orderFrom(0.5, 0.5);
+      this.ord = ord;
       this.pord = this.origin ? this.orderFrom(this.origin[0], this.origin[1]) : null;
       this.image = this.ctx.createImageData(cols, rows);
       this.draw();
@@ -310,8 +320,8 @@ const SM = (() => {
         (ox, oy), as fractions of the picture, measured against the farthest cell of the picture's own shape, so the
         front reaches the shape's edge just as the wake completes, on a disc as on a wide picture. A little noise of
         each cell's own breaks the circle, and a few cells sit a step early: the loose cells that run ahead of it */
-    orderFrom(ox, oy) {
-      const { cols, rows, blk, a } = this, n = cols * rows, o = new Float32Array(n);
+    orderFrom(ox, oy, of = this) {
+      const { cols, rows, blk, a } = of, n = cols * rows, o = new Float32Array(n);
       const X = ox * cols, Y = oy * rows, half = blk / 2, isIn = this.bits ? (i) => a.inside[i] : (i) => a.wake[i * 4 + 3] > 0;
       let far = 1;
       for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) {
@@ -573,7 +583,14 @@ const SM = (() => {
     document.addEventListener("pointerleave", () => { pointerIn = false; tick(); });
   }
   let rz = 0;
-  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { all.forEach((b) => b.build()); tick(); }, 140); });
+  /* a new width builds every picture again, through the queue, a few milliseconds at a time; an address bar sliding
+     builds none (built all in one go, both held the page up, and on a phone took a lot of memory at once) */
+  let stale = false;
+  addEventListener("resize", () => {
+    stale = stale || !barOnly;
+    clearTimeout(rz);
+    rz = setTimeout(() => { if (stale) all.forEach((b) => b.imgs && buildSoon(b).catch(() => {})); stale = false; tick(); }, 140);
+  });
 
   /* ====================================================================== type */
   const typed = [];
@@ -1373,10 +1390,10 @@ const SM = (() => {
     stop._pg = pg;
     const mark = () => { stop.classList.toggle("paged", PAGED.matches); gen++; kick(); };
     mark(); PAGED.addEventListener("change", mark);
-    // the glide from one work to another: eased in and out, a little longer the further it goes
+    // the glide from one work to another: it answers the finger at once and settles slowly, a little longer the further it goes
     const step = (now) => {
       if (!t0) t0 = now;
-      const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2;
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 2.4);
       pg.q = from + (pg.t - from) * e;
       kick();
       raf = k < 1 ? requestAnimationFrame(step) : 0;
@@ -1387,8 +1404,8 @@ const SM = (() => {
       from = pg.q; pg.t = t; t0 = 0;
       // moved by the visitor (a swipe, an arrow, a star, a key): the rooms stop saying they can be swiped
       document.documentElement.classList.add("swiped");
-      if (instant) { pg.q = t; kick(); return; }
-      dur = Math.min(1500, 700 + 220 * Math.max(0, Math.abs(t - from) - 1));
+      if (instant) { pg.q = t; kick(); requestAnimationFrame(() => requestAnimationFrame(kick)); return; }   // a second look, so the bands take the new world's colours
+      dur = Math.min(1200, 620 + 160 * Math.max(0, Math.abs(t - from) - 1));
       raf = requestAnimationFrame(step);
     };
     pg.at = () => Math.round(pg.t - rest);
@@ -1431,5 +1448,18 @@ const SM = (() => {
     try { items[j].focus({ preventScroll: true }); } finally { arrowing = false; }
     go(j);
   });
-  return { $, $$, u, quiet, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  /* work that can wait until the page has opened (a room's first plates): one piece in each idle moment, after the load.
+     SM.built is kept once it is all done; a room the reader reaches first does its own at once */
+  const waiting = [];
+  const whenIdle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1500 }) : (fn) => setTimeout(fn, 60);
+  const afterOpen = (fn) => waiting.push(fn);
+  const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
+    .then(() => new Promise((done) => {
+      const next = () => { const fn = waiting.shift(); if (!fn) return done(); fn(); whenIdle(next); };
+      whenIdle(next);
+    }));
+  /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
+      large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
+  const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
+  return { $, $$, u, quiet, scene, afterOpen, built, whenIdle, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

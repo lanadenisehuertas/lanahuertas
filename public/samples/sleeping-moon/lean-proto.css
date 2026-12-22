@@ -1,6 +1,11 @@
-/* Phones: each stop below the moon's is drawn only while it is near the screen, and skipped altogether further away,
-   at the height it last had (lean-proto.js) */
-.lean main > section.stop:not(.hero) { content-visibility: auto; }
+/* Each stop below the moon's is skipped by the browser while it is far from the screen, from the very first frame, so
+   opening the page lays out only what can be seen. Until its real height is read (lean-proto.js) it keeps this one. */
+.js main > section.stop:not(.hero) { content-visibility: auto; contain-intrinsic-block-size: auto 100svh; }
+.js main > section#about { contain-intrinsic-block-size: auto 803svh; }
+@media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
+  .js main > section#about { contain-intrinsic-block-size: auto 747svh; }
+  .js main > section#talk { contain-intrinsic-block-size: auto 206svh; }
+}
 
 /* ---------- phones: say where you are and what to do ----------
    The foot, which carries the hints on a wide screen, and the route, which names the room, are not shown on a phone,

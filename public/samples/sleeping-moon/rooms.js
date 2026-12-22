@@ -45,7 +45,7 @@
      clicking another draws the line to it. */
   const pm = $("#m-posters"), posters = $("#posters");
   if (pm && typeof DATA !== "undefined") {
-    const P = DATA.posters, n = P.length, STEP = 0.85;
+    const P = DATA.posters, n = P.length, STEP = 0.9;
     // who it was for and the year, without the year again when the title already ends with it ("CS Night 2026")
     // the year is added only when neither the title nor the maker already says it ("CS Expo 2026, 2026")
     const meta = (p) => (String(p.t).includes(String(p.y)) || String(p.m).includes(String(p.y)) ? p.m : `${p.m}, ${p.y}`);
@@ -160,7 +160,7 @@
      Clicking a clip moves the playhead to it. */
   const fm = $("#m-films"), films = $("#films");
   if (fm && typeof DATA !== "undefined") {
-    const F = DATA.films, n = F.length, STEP = 0.85;
+    const F = DATA.films, n = F.length, STEP = 0.9;
     const secs = F.map((f) => { const [m, s] = f.d.split(":").map(Number); return m * 60 + s; });
     const starts = secs.map((_, i) => secs.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[n - 1] + secs[n - 1];
     const tcs = (t) => { const s = Math.floor(t), f = Math.min(23, Math.floor((t - s) * 24)); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f)}`; };
@@ -245,7 +245,7 @@
       // the monitor: this film's frame, pushing in as it runs; near the end of its step the next one blooms in over it in
       // moonlight cells (SM.bloom), over about a fifth of a screen. Only that one steps through its stages: the rest are
       // under it or not there
-      const cover = base < n - 1 ? clamp((frac - 0.72) / 0.24) : 0;
+      const cover = base < n - 1 ? clamp((frac - 0.6) / 0.36) : 0;
       frames.forEach((f, k) => {
         const c = k === base ? 1 : k === base + 1 ? cover : 0;
         SM.bloom(f, c, k !== base + 1);
@@ -257,7 +257,7 @@
       if (base !== cur) caption(base);
       // the words: this film's leave letter by letter as the next frame blooms, and the next film's come in after the
       // cut, a line at a time (SM.letters, in reel.js). Quiet mode changes them at the cut
-      const lv = base >= n - 1 ? 0 : clamp((frac - 0.7) / 0.26), en = base === 0 ? 1 : clamp(frac / 0.2);
+      const lv = base >= n - 1 ? 0 : clamp((frac - 0.58) / 0.34), en = base === 0 ? 1 : clamp(frac / 0.2);
       SM.letters.drive(words, 1, lv, en);
     };
     // each film's light blooms from its own point on the frame
@@ -515,7 +515,7 @@
           play();
         },
       };
-    }), { step: 0.85, stack: narrow, paged: "all", onChange: (i) => { play(); stage.style.setProperty("--ink", SM.world(A[i].ground, A[i].ink).ink); stage.style.setProperty("--ground", SM.world(A[i].ground, A[i].ink).ground); } });
+    }), { step: 0.9, stack: narrow, paged: "all", onChange: (i) => { play(); stage.style.setProperty("--ink", SM.world(A[i].ground, A[i].ink).ink); stage.style.setProperty("--ground", SM.world(A[i].ground, A[i].ink).ground); } });
     $("#quiet")?.addEventListener("click", play);
 
   }

@@ -8,6 +8,8 @@
 .b-world { --a: 1; --f: 0; position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--ground); pointer-events: none; }
 .b-world::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(90deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 80%, transparent) 30%, color-mix(in srgb, var(--ground) 20%, transparent) 62%, transparent 85%); }
+/* on a phone these pages' words run lower than the home page's, so the scene (and its moon) stands lower, under them */
+@media (max-aspect-ratio: 1/1) { .b-world .scene { inset: 27% 0 -27%; } }
 .b-board { position: relative; width: calc(100 * var(--u)); min-height: calc(62.5 * var(--u)); display: grid;
   grid-template-columns: calc(24 * var(--u)) minmax(0, 1fr); column-gap: calc(4 * var(--u)); align-items: start;
   padding: calc(7.4 * var(--u)) calc(10 * var(--u)); }

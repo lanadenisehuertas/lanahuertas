@@ -65,11 +65,11 @@
   SM.letters = { prep: lines, drive };
 
   /* the moment of a step at which the next plate takes over, and how long it takes, as fractions of the step: the
-     handover runs over about a fifth of a screen, and the rest of the step is the thing alone and whole, so wherever
-     the scroll rests the work is resolved */
-  const COVER = [0.64, 0.26];
+     handover runs over about a third of a screen (three notches of a wheel), and the rest of the step is the thing
+     alone and whole, so wherever the scroll rests the work is resolved */
+  const COVER = [0.58, 0.36];
   SM.reel = (stop, items, opts = {}) => {
-    const n = items.length, STEP = opts.step || 0.85;
+    const n = items.length, STEP = opts.step || 0.9;
     const stage = $(".stage", stop);
     /* on a phone the reel is paged (SM.pager): one screen tall, moved by swipe, arrows and tabs rather than the scroll;
        opts.paged "all" builds every plate at once, for a room whose plates stand in one place at their own height */
@@ -92,10 +92,12 @@
       el.className = "reel-plate"; el.dataset.i = i; el.inert = true;
       el.style.cssText = `--ground:${it.ground};--ink:${it.ink};--text:${TEXT};--mark:#fff1c9;--rule:${mix(it.ground, it.ink, 0.55)};z-index:${i + 1};visibility:hidden`;
       el.setAttribute("aria-label", `${it.name}, ${i + 1} of ${n}`);
-      el.innerHTML = `${it.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(it.ground, it.ink, 0.2)};--pos:50% 50%" aria-hidden="true"><img class="full" loading="lazy" src="${it.backdrop}" width="1536" height="1024" alt=""></span>` : ""}<i class="r-fall" aria-hidden="true"></i>${it.board(i, n)}`;
+      el.innerHTML = `${it.scene ? SM.scene(it.scene) : it.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(it.ground, it.ink, 0.2)};--pos:50% 50%" aria-hidden="true"><img class="full" loading="lazy" src="${it.backdrop}" width="1536" height="1024" alt=""></span>` : ""}${it.scene ? "" : `<i class="r-fall" aria-hidden="true"></i>`}${it.board(i, n)}`;
       stage.append(el);
       plates[i] = el;
       el._ground = it.ground;
+      // a brand's scene takes over from the last one's with the same hard front of cells as the pictures, from under the work
+      if (it.scene) { el._scene = $(".scene", el); el._scene._bc = [0.58, 0.72]; }
       el._st = { a: 1, f: 0, w: 1, g: 1, ga: 1, gn: 1, sky: null, lv: 0, en: 1 };
       SM.pictures(el).forEach((bm) => bm.load().then(() => { bm.show = 1; bm.draw(); }).catch(() => {}));
       it.setup?.(el, it, i);
@@ -137,13 +139,13 @@
         it comes in over the last, or null for its own), and its words' handover (lv, en) */
     const paint = (el) => {
       const s = el._st, U = SM.u(), q = el._q || (el._q = {
-        bd: $(".backdrop", el), fall: $(".r-fall", el), glow: $(".r-glow", el), text: $(".pk-text", el), pin: $(".pk-in", el),
+        bd: $(".backdrop", el), fall: el._scene ? null : $(".r-fall", el), glow: $(".r-glow", el), text: $(".pk-text", el), pin: $(".pk-in", el),
         pieces: $$(".s-piece", el).map((p, d) => [p, d]), cap: $(".a-film figcaption", el) });
       const sky = s.sky === "clear" ? null : s.sky || el._ground;
       set(el, "backgroundColor", s.sky === "clear" ? "transparent" : s.sky || "");
       if (q.fall) { set(q.fall, "background", fall(sky || el._ground)); set(q.fall, "opacity", s.ga >= 1 ? "" : s.ga.toFixed(3)); }
       if (q.bd) {
-        set(q.bd, "opacity", s.g >= 1 ? "" : s.g.toFixed(3));
+        if (!el._scene) set(q.bd, "opacity", s.g >= 1 ? "" : s.g.toFixed(3));
         set(q.bd, "transform", `translate3d(0, ${(s.f * -2.6 * U).toFixed(1)}px, 0) scale(${(1.04 + (1 - s.a) * 0.05).toFixed(4)})`);
       }
       if (q.glow) { const o = s.a * s.g; set(q.glow, "opacity", o >= 1 ? "" : o.toFixed(3)); }
@@ -178,15 +180,20 @@
         const v = s <= 1 ? clamp((s - d * 0.15) / 0.85) : 1 + clamp((s - 1 - d * 0.12) / 0.88);
         SM.bloom(p, v, snap);
       });
+      if (el._scene) SM.bloom(el._scene, sky === "clear" ? g : 1, snap);
       const st = el._st, LV = +lv.toFixed(3), EN = +en.toFixed(3), G = +g.toFixed(3), GA = +ga.toFixed(3), GN = sky === "clear" ? G : 1;
       if (st.lv !== LV || st.en !== EN || st.g !== G || st.ga !== GA || st.gn !== GN || st.sky !== sky) {
         st.lv = LV; st.en = EN; st.g = G; st.ga = GA; st.gn = GN; st.sky = sky; el._dirty = true;   // the corners: the old stay, the new come in over them
       }
     };
 
+    /* the first plates: made in an idle moment once the page has opened, or when the stop comes near, whichever is first */
+    let opened = false;
+    const open = () => { if (opened) return; opened = true; make(0); make(1); buildAll(); setCurrent(0); };
     const update = () => {
       const w = SM.where(stop);
       if (!w.near) return;
+      open();
       /* opts.stack (a media query): while it matches, every plate is built and shown one under another, each
          arriving as it comes into the window */
       if (stacked()) {
@@ -210,10 +217,10 @@
       for (let k = base - 1; k <= base + 2; k++) make(k);
       const first = easeOut(clamp(w.arrive / 0.8));   // the first plate's work rises as the stop comes in
       /* the handover, over the cover: the new pictures bloom in over the old over its first part, and only then do the
-         old ones break up, under them, so the work is never gone from the screen; the old words leave over the first
-         half and the new ones come from a little before the middle; the world blends all the way through */
+         old ones break up, under them, so the work is never gone from the screen; the old words have left before the
+         new ones come, so two texts never stand in one place; the world blends all the way through */
       const inn = clamp(cover / 0.62), out = clamp((cover - 0.38) / 0.62);
-      const lv = clamp(cover / 0.5), en = clamp((cover - 0.4) / 0.6);
+      const lv = clamp(cover / 0.42), en = clamp((cover - 0.44) / 0.56);
       plates.forEach((el, k) => {
         if (!el) return;
         const role = k === base ? "base" : k === base + 1 && cover > 0 ? "next" : "off";
@@ -252,7 +259,7 @@
 
     /** travel to item i */
     const jump = (i, instant) => {
-      i = Math.min(n - 1, Math.max(0, i));
+      i = Math.min(n - 1, Math.max(0, i)); open();
       if (pg?.on) { pg.go(i, instant); return; }
       if (stacked()) { make(i); plates[i].scrollIntoView({ block: "start", behavior: instant || SM.quiet() ? "auto" : "smooth" }); return; }
       SM.glide(stop.getBoundingClientRect().top + scrollY + i * STEP * SM.vh + (i ? 2 : 0), instant);
@@ -263,8 +270,7 @@
       if (e.key === "ArrowRight") { e.preventDefault(); jump(cur + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); jump(cur - 1); }
     });
-    make(0); make(1); buildAll();
-    setCurrent(0);
+    SM.afterOpen(open);
     (SM.rooms ||= {})[stop.id] = { jump };   // so anything on the page can go straight to one work
     return { jump, get current() { return cur; }, plates, repaint: (el) => paint(el) };
   };
@@ -301,7 +307,7 @@
       });
       const row = units.map((u) => (typeof u === "string" ? u : `<span class="s-col">${u.items.join("")}</span>`)).join("") + rest.join("");
       return {
-        name: b.name, ground: b.ground, ink: b.ink, backdrop: b.backdrop,
+        name: b.name, ground: b.ground, ink: b.ink, scene: b.slug,
         board: (i, n) => `<div class="r-board room">
           <div class="pk-text">
             <h3 class="pk-name display">${esc(b.name)}</h3>
@@ -377,7 +383,7 @@
           next.addEventListener("click", () => goTo(1));
         },
       };
-    }), { step: 0.85, paged: true, onMake: () => aimSoon(), onScrub: (q) => lift(q), onChange: (i) => tint(i) });
+    }), { paged: true, onMake: () => aimSoon(), onScrub: (q) => lift(q), onChange: (i) => tint(i) });
 
     /* the holder: one packet per brand standing behind a carved rail, on the ground under the work; it stays while
        the worlds change */
@@ -403,6 +409,8 @@
     // plates are made several at a time: measure once for all of them, at the next frame
     function aimSoon() { if (!aimSoon.req) aimSoon.req = requestAnimationFrame(() => { aimSoon.req = 0; aim(); }); }
     function aim() {
+      // not while the room is skipped, far from the window (lean-proto.js): to measure it would lay the whole room out
+      if (stage.checkVisibility && !stage.checkVisibility({ contentVisibilityAuto: true })) return;
       // every plate is measured first and written after, so the page is laid out once rather than once a plate
       const got = $$(".reel-plate", brands).map((pl) => {
         const card = $(".pk-in", pl), pk = pks[+pl.dataset.i];
@@ -419,7 +427,8 @@
         room.repaint(card.closest(".reel-plate"));
       });
     }
-    new ResizeObserver(aim).observe(stage);
+    new ResizeObserver(aimSoon).observe(stage);
+    brands.addEventListener("contentvisibilityautostatechange", (e) => { if (!e.skipped) aimSoon(); });
     /* the packets follow the scroll: the one for the brand you are on stands up out of the holder and is awake, its
        neighbours part way, the rest asleep in the rail */
     function lift(q) {
