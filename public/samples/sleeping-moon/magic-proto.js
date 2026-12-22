@@ -69,6 +69,49 @@
     sway();
   });
 
+  /* ================================================================ words that ripple
+     The last run of text in a link or button is split into letters the first time it is pointed at, and its letters
+     lift and catch the light in turn (magic-proto.css). Screen readers keep the whole word. Buttons whose words change
+     while they work are left alone. */
+  function spell(el) {
+    if (el._sp || !el.matches("a, button") || el.matches("[type=submit], .vs-open, .vs-star, .vs-new, .door, .home, .switch, .h-pk, .s-piece, #t-copy")) return;
+    el._sp = true;
+    const node = [...el.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!node) return;
+    const text = node.textContent, w = document.createElement("span"), sr = document.createElement("span");
+    w.className = "sw"; w.setAttribute("aria-hidden", "true"); sr.className = "vh"; sr.textContent = text;
+    w.innerHTML = [...text].map((c, i) => (c === " " ? " " : `<span class="sl" style="--i:${i}">${esc(c)}</span>`)).join("");
+    node.replaceWith(w, sr);
+  }
+  let hot = null;
+  addEventListener("pointerover", (e) => {
+    const t = e.target.closest?.("a, button");
+    if (t === hot) return;
+    hot = t;
+    if (t && e.pointerType !== "touch") spell(t);
+  }, { passive: true });
+
+  /* headings the scroll writes: Contact's big words come up letter by letter as the page arrives */
+  const written = $$("#talk .end-h, #talk .t-big").map((h) => { SM.type(h); h.classList.add("wtype"); return h; });
+  // read in the page's read pass, written in a scrub, so the headings cost no layout of their own while the page moves
+  // and read only while Contact is near: from further off every heading is out of reach of the window anyway
+  const talkEl = $("#talk");
+  const writtenAt = () => {
+    const w = talkEl && SM.where(talkEl);
+    if (w && (w.top > w.vh * 2 || w.bottom < -w.vh)) return [];
+    return written.map((h) => {
+      const r = h.getBoundingClientRect(), H = SM.vh;
+      if (r.top > H * 1.2 || r.bottom < -H * 0.2) return -1;
+      return Math.round(clamp((H * 0.96 - r.top) / (H * 0.42)) * h._ch.length);
+    });
+  };
+  let writtenRead = null;
+  SM.measure(() => { writtenRead = writtenAt(); });
+  SM.scrub(() => {
+    const ns = writtenRead || writtenAt(); writtenRead = null;
+    written.forEach((h, i) => { const n = ns[i] ?? -1; if (n >= 0 && h._n !== n) { h._n = n; h._ch.forEach((c, j) => c.classList.toggle("w", j < n)); } });
+  });
+
   /* ================================================================ the star chart: every work, one click away */
   const D = typeof DATA !== "undefined" ? DATA : { brands: [], posters: [], films: [], products: [] };
   const first = (im) => (Array.isArray(im) ? (Array.isArray(im[0]) ? im[0] : im) : null);
@@ -134,7 +177,8 @@
     const set = () => {
       const k = stops.indexOf(SM.stop), n = k > 0 ? stops[k + 1] : null;
       btn.hidden = !n; btn._sp = false;
-      if (n) { btn.dataset.to = n.id; btn.innerHTML = `<span class="long">Skip to</span>${(n.dataset.label || "").replace(/^[IVX]+\s+/, "").trim()}${arrow}`; }
+      // the words are spaced by the button's gap, so the name it is read by is given whole
+      if (n) { const nm = (n.dataset.label || "").replace(/^[IVX]+\s+/, "").trim(); btn.dataset.to = n.id; btn.setAttribute("aria-label", `Skip to ${nm}`); btn.innerHTML = `<span class="long">Skip to</span>${nm}${arrow}`; }
     };
     SM.onStop?.(set); set();
     btn.addEventListener("click", (e) => SM.travel(btn.dataset.to, { x: e.clientX, y: e.clientY }));

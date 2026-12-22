@@ -38,25 +38,37 @@
   .yr-list { gap: 36px; }
 }
 
-/* ---------- type and the foot, 2026-12-22 ----------
-   Redaction is kept for names and headings, where its coarse and smooth cuts carry the sleep and the waking. Everything
-   that is a control or a hint (the links under each work, the next stop, the menu, the scroll cue) is set upright in
-   the body face, so each screen has one serif voice and one plain one, not three. Products and About keep their first
-   look, as Lana asked. */
+/* ---------- type, 2026-12-22 ----------
+   Two faces, each with one job:
+   - Redaction: the names of works and the headings, where its coarse and smooth cuts carry the sleep and the waking
+     (the letters still lift and wake under the pointer, words-proto.js), and the window's own small labels: the
+     masthead, the menu and the foot.
+   - The body face: everything a visitor reads or presses inside a work: its details, its description and the links
+     under it, upright.
+   Inside each work the words step down in four clear levels: the name, then the details (smaller and dimmer), then the
+   description, then the links in the world's gold. Products and About keep their first look, as Lana asked. */
 main > .stop:is(#products, #about) .go { font: italic 400 clamp(19px, calc(1.5 * var(--u)), 23px) / 1 "Redaction", Georgia, serif; letter-spacing: 0; }
 .rm-hint { font-family: var(--body); font-style: normal; letter-spacing: 0.02em; }
+/* the details under a name: who it was for and when, a step below the description */
+main > .stop:not(.products) .pk-meta { font-size: 15px; letter-spacing: 0.01em; color: color-mix(in srgb, var(--text) 72%, transparent); }
+main > .stop:not(.products) .steps .tally { font-size: 15px; color: color-mix(in srgb, var(--text) 72%, transparent); }
 /* the brands say what they are in one line; the list of what Lana made for each is on the brand's own page */
 #brands .pk-text > .a-role { display: none; }
-/* the foot: one quiet line in the body face. The hint about colouring the drawings is said where there are drawings to
-   point at (the room and the moon); in the rooms of work the foot keeps only the way on to the next stop. The hint is
-   still read out to screen readers everywhere. */
-.foot { font: 400 15px/1.2 var(--body); }
-.nextstop { font: 500 15px/1 var(--body); letter-spacing: 0.01em; }
+/* Contact's links are the same size as every other link */
+.talk .t-links .go { font-size: clamp(16px, calc(1.2 * var(--u)), 18px); }
+/* the foot speaks like the masthead: small upright Redaction. The hint about colouring the drawings is shown where there
+   are drawings to point at (the room and the moon); in the rooms of work the foot keeps only the way on to the next stop.
+   The hint is still read out to screen readers everywhere. */
+.nextstop { font: 400 16px/1 var(--lab); }
+.menu-btn { font: 400 18px/1 var(--lab); }
 /* the way on keeps to the right edge even when the hint beside it is only read out, not shown */
 .foot .nextstop { grid-column: -2; justify-self: end; }
 .past:not(.at-moon) .foot .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .foot .nextstop { font: 500 16px/1 var(--body); }
+  .foot .nextstop { font: 400 18px/1 var(--lab); color: var(--mark); }
+  /* one size for every work's name and description on a phone (posters and films were already 28px and 16px) */
+  #brands .pk-name { font-size: 28px; }
+  #brands .r-board .say { font-size: 16px; }
   /* the six pictures carry their own names, so the line under them goes */
   .door-hint { display: none; }
 }
