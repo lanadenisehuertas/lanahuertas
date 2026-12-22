@@ -1156,6 +1156,9 @@ const SM = (() => {
     const how = performance.getEntriesByType?.("navigation")[0]?.type;
     let place = null;
     if (how === "back_forward" || how === "reload") try { place = JSON.parse(sessionStorage.getItem(PLACE) || "null"); } catch (e) {}
+    // a link straight to a stop is held to that stop's top the same way, as the last stops are only built after the page opens
+    const to = !place && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (to && stops.includes(to) && to.dataset.land !== "end") place = { y: 0, id: to.id, off: 0 };
     if (!place) return;
     const put = () => {
       if (!place) return;
@@ -1166,9 +1169,9 @@ const SM = (() => {
     const MOVES = ["wheel", "touchstart", "keydown", "pointerdown"];
     MOVES.forEach((t) => addEventListener(t, leave, { capture: true, passive: true }));
     put(); requestAnimationFrame(put);
-    const built = [new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }))), document.fonts?.ready, SM.roomReady].filter(Boolean);
-    built.forEach((p) => p.then(put, put));
-    Promise.all(built.map((p) => p.catch(() => {}))).then(() => requestAnimationFrame(() => { put(); leave(); }));
+    const steps = [new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }))), document.fonts?.ready, SM.roomReady, SM.lateReady, built].filter(Boolean);
+    steps.forEach((p) => p.then(put, put));
+    Promise.all(steps.map((p) => p.catch(() => {}))).then(() => requestAnimationFrame(() => { put(); leave(); }));
   };
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", comeBack) : setTimeout(comeBack);
   /** travel to a stop */
@@ -1455,11 +1458,29 @@ const SM = (() => {
   const afterOpen = (fn) => waiting.push(fn);
   const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
     .then(() => new Promise((done) => {
-      const next = () => { const fn = waiting.shift(); if (!fn) return done(); fn(); whenIdle(next); };
+      const next = () => { const fn = waiting.shift(); if (!fn) return done(); Promise.resolve(fn()).then(() => whenIdle(next)); };
       whenIdle(next);
     }));
+  /* scripts that can wait too: those marked data-late in the page (About and Contact, the last two stops) are fetched
+     with the rest but run one by one after the page has opened, or as soon as the reader is within a screen of Products,
+     About or Contact. lateReady is kept once their stops are standing */
+  const lates = $$("script[data-late]");
+  let lateRun = null;
+  const runLate = () => (lateRun ||= lates.reduce((p, s) => p.then(() => new Promise((r) => {
+    const n = document.createElement("script"); n.src = s.dataset.src; n.onload = n.onerror = () => { $$(".type").forEach(type); r(); };
+    document.body.append(n);
+  })), Promise.resolve()).then(lateDone));
+  let lateDone = () => {};
+  const lateReady = new Promise((r) => { lateDone = r; });
+  const lateSoon = () => {
+    lates.push(...$$("script[data-late]").filter((s) => !lates.includes(s)));
+    if (!lates.length) return lateDone();
+    ["products", "about", "talk"].forEach((id) => { const s = document.getElementById(id); if (s) whenNear(s, runLate); });
+    waiting.push(runLate);
+  };
+  document.readyState === "loading" ? addEventListener("DOMContentLoaded", lateSoon) : lateSoon();
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, scene, afterOpen, built, whenIdle, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, scene, afterOpen, built, lateReady, whenIdle, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

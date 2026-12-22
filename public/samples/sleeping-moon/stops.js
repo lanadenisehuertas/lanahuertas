@@ -105,7 +105,11 @@
     /* the statement and the index's heading come up as they reach the window, as far as the scroll has brought them
        (the skills list is folded away, and comes in as it is opened, about-proto.js) */
     const rise = [...$$(".me-say > p", mount), $(".idx-h", mount)];
+    // nothing in here is measured while the whole stop is far from the window: the browser skips it then, and asking
+    // where a line is would make it lay the stop out
+    const about = mount.closest("main > section"), far = () => !!about && !SM.where(about).near;
     SM.scrub(() => {
+      if (far()) return;
       const vh = SM.vh;
       // each line's place in the page is measured once and again only when the page changes size (SM.placedGen),
       // so this does not lay the page out every frame
@@ -139,6 +143,7 @@
       return el._top - SM.y;
     };
     SM.scrub(() => {
+      if (far()) return;
       const top = at0(yrs[0]);
       if (top > SM.vh * 2 || at0(yrs[n - 1]) + yrs[n - 1]._h < -SM.vh) return;
       // the reading line, a third of the way down the window

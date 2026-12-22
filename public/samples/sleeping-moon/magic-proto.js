@@ -92,7 +92,9 @@
   }, { passive: true });
 
   /* headings the scroll writes: Contact's big words come up letter by letter as the page arrives */
-  const written = $$("#talk .end-h, #talk .t-big").map((h) => { SM.type(h); h.classList.add("wtype"); return h; });
+  const written = [];
+  // Contact is built after the page has opened (SM.lateReady, moon.js)
+  SM.lateReady.then(() => $$("#talk .end-h, #talk .t-big").forEach((h) => { SM.type(h); h.classList.add("wtype"); written.push(h); }));
   // read in the page's read pass, written in a scrub, so the headings cost no layout of their own while the page moves
   // and read only while Contact is near: from further off every heading is out of reach of the window anyway
   const talkEl = $("#talk");

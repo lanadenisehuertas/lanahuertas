@@ -552,7 +552,11 @@
     });
     // where the board is and, with no pointer, where each icon is: only reads the page. While the page moves this runs
     // in the page's read pass, before any scrub writes, so the board costs no layout of its own
+    // (while About itself is far from the window the board is not asked: the browser skips the whole stop then, and the
+    // question alone would make it lay it out)
+    const room = tb.closest("main > section");
     const boardAt = () => {
+      if (room && !SM.where(room).near) return { w: { near: false }, pics: null };
       const w = SM.where(tb);
       return { w, pics: w.near && !SM.HOVER ? bms.map((b) => b.pic.getBoundingClientRect()) : null };
     };

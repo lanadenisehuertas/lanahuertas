@@ -45,12 +45,18 @@ function rebase(css) {
     /^(data:|https?:|\/|#)/i.test(u) ? m : `url(${q}../${u}${q})`);
 }
 
+const done = new Map();
 // MOON_PLAIN=1 joins the files without minifying them, so a profile names the lines of the source files
 function minify(code, loader) {
   if (process.env.MOON_PLAIN) return code;
-  const r = spawnSync("npx", ["-y", ESBUILD, `--loader=${loader}`, "--minify", "--legal-comments=none", "--charset=utf8"],
-    { input: code, encoding: "utf8", shell: process.platform === "win32", maxBuffer: 64 << 20 });
+  const key = loader + code;
+  if (done.has(key)) return done.get(key);   // two pages that load the same files
+  const flags = [`--loader=${loader}`, "--minify", "--legal-comments=none", "--charset=utf8"];
+  // ESBUILD_BIN names an esbuild of the same version already on disk, which saves npx's start for every bundle
+  const bin = process.env.ESBUILD_BIN, opts = { input: code, encoding: "utf8", maxBuffer: 64 << 20 };
+  const r = bin ? spawnSync(bin, flags, opts) : spawnSync("npx", ["-y", ESBUILD, ...flags], { ...opts, shell: process.platform === "win32" });
   if (r.status !== 0) throw new Error(`esbuild failed on a ${loader} bundle:\n${r.stderr}`);
+  done.set(key, r.stdout);
   return r.stdout;
 }
 
@@ -68,7 +74,7 @@ function bundle(kind, files) {
   return { name, bytes: Buffer.byteLength(out), from: parts.reduce((n, p) => n + Buffer.byteLength(p), 0) };
 }
 
-const BLOCK = /(<!-- build:(css|js) ([^>]*?) -->\r?\n)([^\r\n]*)(\r?\n<!-- \/build -->)/g;
+const BLOCK = /(<!-- build:(css|js|late) ([^>]*?) -->\r?\n)([^\r\n]*)(\r?\n<!-- \/build -->)/g;
 const used = new Set();
 for (const page of PAGES) {
   const file = join(SITE, page);
@@ -76,10 +82,13 @@ for (const page of PAGES) {
   const next = html.replace(BLOCK, (m, open, kind, list, tag, close) => {
     // a list may be cut into parts with "|": each part becomes a bundle of its own, loaded by its own tag, in order
     const tags = list.trim().split(/\s*\|\s*/).map((part) => {
-      const files = part.split(/\s+/), b = bundle(kind, files);
+      const files = part.split(/\s+/), b = bundle(kind === "late" ? "js" : kind, files);
       used.add(b.name);
       console.log(`${page}: ${kind} ${files.length} files, ${(b.from / 1024).toFixed(1)} KB -> dist/${b.name} ${(b.bytes / 1024).toFixed(1)} KB`);
-      const href = URL_BASE + b.name, one = tag.match(kind === "css" ? /<link[^>]*>/ : /<script[^>]*><\/script>/)[0];
+      const href = URL_BASE + b.name;
+      // run by the page itself after it has opened (runLate, moon.js), but fetched with the rest
+      if (kind === "late") return `<link rel="preload" as="script" fetchpriority="low" href="${href}"><script type="text/late" data-late data-src="${href}"></script>`;
+      const one = tag.match(kind === "css" ? /<link[^>]*>/ : /<script[^>]*><\/script>/)[0];
       return kind === "css" ? one.replace(/href="[^"]*"/, `href="${href}"`) : one.replace(/src="[^"]*"/, `src="${href}"`);
     });
     return open + tags.join("") + close;
