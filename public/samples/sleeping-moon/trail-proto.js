@@ -5,19 +5,19 @@
    bitmap glyph of square pixels, a trace of the board's 1-bit hand. The loop sleeps when nothing is alive. */
 (() => {
   const still = () => SM.quiet();   // quiet mode stills the page: the visitor's switch, on from the start under reduced motion (moon.js)
-  const cv = document.createElement("canvas");
-  cv.className = "trail"; cv.setAttribute("aria-hidden", "true");
-  document.body.append(cv);
-  const ctx = cv.getContext("2d");
+  // the canvas and its sprites are made at the first mote, not as the page loads: making them then held the page still
+  // for over a second while the browser set its graphics up (open, below)
+  let cv = null, ctx = null;
   let W = 0, H = 0, dpr = 1;
   // (a touch screen only sees the motes of a tap or a landing word: soft dots, drawn at one pixel each to spare its memory)
   const size = () => { dpr = Math.min(SM.HOVER ? 2 : 1, devicePixelRatio || 1); W = SM.vw; H = SM.vh; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  size(); addEventListener("resize", size);
+  addEventListener("resize", () => { if (cv) size(); });
   SM.trail = true;
 
   /* colours: the world's gold and lilac, or deep ink and amber on the pink dawn, where pale motes would vanish */
   let pal = ["#fff1c9", "#b9a2ff", "#ffffff"];
   const recolour = () => {
+    if (!cv) return;
     const st = typeof SM.stop === "function" ? SM.stop() : SM.stop;
     const el = st instanceof Element ? st : document.body, cs = getComputedStyle(el);
     const dawn = el.id === "talk" || el.dataset?.sky === "dawn";
@@ -43,10 +43,16 @@
   /* the glyphs: tiny bitmaps, one string per row (a crescent, a plus, a saltire and a star), drawn in whole CSS pixels */
   const GLYPHS = [["01110", "11000", "10000", "11000", "01110"], ["00100", "00100", "11111", "00100", "00100"], ["10001", "01010", "00100", "01010", "10001"], ["01110", "10101", "11111", "10101", "01110"]]
     .map((g) => g.flatMap((row, y) => [...row].map((c, x) => (c === "1" ? [x - 2, y - 2] : null)).filter(Boolean)));
-  // the page opens on the night's own colours, which are the ones above, so the first sprites are made from them
-  // without asking the page for its style (that would lay the whole page out while it is still being built); each
-  // stop that is reached after that gives its own
-  sprites = pal.map((c) => [sprite(c, 0), sprite(c, 1)]); SM.onStop?.(recolour);
+  const open = () => {
+    if (cv) return;
+    cv = document.createElement("canvas");
+    cv.className = "trail"; cv.setAttribute("aria-hidden", "true");
+    document.body.append(cv);
+    ctx = cv.getContext("2d");
+    size(); recolour();
+  };
+  // each stop that is reached gives the motes its own colours
+  SM.onStop?.(recolour);
 
   /* the pool: kind 0 soft dot, 1 four-point glint, 2 bitmap glyph, 3 the big flash of a click */
   const N = 700, P = Array.from({ length: N }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 0, s: 1, k: 0, g: 0, c: 0, ph: 0 }));
@@ -67,7 +73,7 @@
   /* the pointer and its spring-led head */
   let px = -100, py = -100, lx = -100, ly = -100, hx = -100, hy = -100, hvx = 0, hvy = 0, lastMove = -1e9, down = false, touch = false, rest = null;
   let raf = 0, last = 0;
-  const kick = () => { if (!raf && !still()) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const kick = () => { if (!raf && !still()) { open(); last = performance.now(); raf = requestAnimationFrame(frame); } };
   const emit = (x0, y0, x1, y1, light) => {
     const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy);
     if (d < 0.5) return;
