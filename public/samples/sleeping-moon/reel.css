@@ -27,6 +27,10 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
 .r-fall { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .r-board { position: relative; width: calc(100 * var(--u)); height: calc(62.5 * var(--u)); }
 .r-board > * { position: absolute; }
+/* Products keep their first look (Lana, 2026-12-22): a soft light of the current app's own colour behind it, never a box */
+.r-glow { position: absolute; left: 50%; top: 50%; width: calc(64 * var(--u)); height: calc(52 * var(--u)); translate: calc(-50% + 11.5 * var(--u)) calc(-50% - 7 * var(--u)); pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 24%, transparent), transparent); }
+.products .pk-name { color: var(--ink); }
 
 /* ---------- the words: one column on the left, the same in every room ---------- */
 .pk-text { left: calc(10 * var(--u)); top: calc(9.5 * var(--u)); width: calc(21 * var(--u)); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; z-index: 2; }
@@ -93,6 +97,7 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
 
 /* ---------- phones and upright tablets: the plate as one column, the holder at the foot ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
+  .r-glow { display: none; }
   .r-board { width: 100%; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; padding: calc(var(--edge) + var(--band) + 14px) 16px calc(26vw + 34px); }
   .r-board > * { position: relative; left: auto; right: auto; top: auto; width: auto; }
   /* closer together here, as a brand, a poster or a film has to fit one screen with its picture */

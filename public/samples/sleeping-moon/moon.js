@@ -984,6 +984,7 @@ const SM = (() => {
     // re-checks as classes change anywhere in the page, as they do all through a scroll (:not(#_) keeps the weight the
     // rules had with the id inside :has)
     document.body.classList.toggle("at-talk", s.id === "talk");
+    document.body.classList.toggle("at-moon", s.id === "moon");
     if (issue) { issue.textContent = s.dataset.label || ""; issue.parentElement.classList.toggle("named", !!s.dataset.label); }
     if (route) {
       $$("a[data-stop]", route).forEach((a) => a.setAttribute("aria-current", String(a.dataset.stop === s.id)));

@@ -2,7 +2,8 @@
    Spacing steps: 0.6, 1.2, 2.4, 4.2, 6.6 u. No boxes, no outlines: things are separated by space, type and colour. */
 
 /* each stop keeps its own two colours, whatever the body is showing */
-#films, #about { --ground: #000; --ink: #b9a2ff; --text: #e8e4da; --mark: #fff1c9; --rule: rgb(185 162 255 / 0.5); color: var(--text); }
+#films, #about { --ground: #000; --ink: #b9a2ff; --text: #d9cfff; --mark: #fff1c9; --rule: rgb(185 162 255 / 0.5); color: var(--text); }
+#films { --text: #e8e4da; }
 .stop.dawn { --ground: #f3d9d6; --ink: #5b3fc4; --text: #2b1470; --mark: #2b1470; --rule: rgb(43 20 112 / 0.4); color: var(--text); }
 
 /* ---------- V About ---------- */
@@ -18,17 +19,17 @@ main > .stop.about { display: block; padding: 0 0 32svh; }
 .m-frame { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
 .m-frame .full { width: 100%; height: 100%; }
 .me-say { position: relative; z-index: 1; display: grid; gap: calc(1.8 * var(--u)); max-width: 22ch; font-size: clamp(30px, calc(4 * var(--u)), 62px); }
-.me-say .display { font-size: 1em; line-height: 1.08; color: var(--text); letter-spacing: -0.01em; }
+.me-say .display { font-size: 1em; line-height: 1.08; color: var(--ink); letter-spacing: -0.01em; }
 .current .me-say .display { font-family: var(--display-awake); }
 .me-say .kick { font-family: "Redaction", Georgia, serif; font-style: italic; color: var(--mark); }
-.me-roles { max-width: 38ch; font: 400 clamp(18px, calc(1.5 * var(--u)), 22px)/1.5 var(--body); color: var(--text); }
+.me-roles { max-width: 40ch; font: 400 18px/1.5 var(--body); color: var(--text); }
 
 /* 2. year by year: the years down the right; on the left a moon that stays in the window and waxes with them */
 .cal { position: relative; width: calc(100 * var(--u)); margin: 0 auto; padding: calc(6.6 * var(--u)) calc(6 * var(--u)) 0;
   display: grid; grid-template-columns: calc(34 * var(--u)) minmax(0, 1fr); column-gap: calc(5 * var(--u)); align-items: start; }
 .cal-sky { position: sticky; top: calc(var(--band) + 3 * var(--u)); display: grid; justify-items: start; gap: calc(1.2 * var(--u)); }
 .cal-intro, .cal-pin { display: grid; justify-items: start; gap: calc(1.2 * var(--u)); }
-.cal-h { font: 400 clamp(30px, calc(3.4 * var(--u)), 52px) / 1 var(--display-awake); color: var(--text); }
+.cal-h { font: 400 clamp(30px, calc(3.4 * var(--u)), 52px) / 1 var(--display-awake); color: var(--ink); }
 .cal-key { max-width: 34ch; font-size: 17px; line-height: 1.5; color: var(--text); }
 .cal-moon { width: min(calc(22 * var(--u)), 27svh); min-width: 150px; margin-top: calc(1.2 * var(--u)); }
 /* the year under the moon rolls from one to the next with the scroll */
@@ -46,17 +47,17 @@ main > .stop.about { display: block; padding: 0 0 32svh; }
    reader needs to take it in, instead of rolling straight on to the next */
 .yr { min-height: 40svh; align-content: start; }
 .yr { --in: 1; display: grid; gap: calc(2.4 * var(--u)); opacity: var(--in); transform: translate3d(0, calc((1 - var(--in)) * 3 * var(--u)), 0); }
-.yr-n { font: 400 calc(6 * var(--u)) / 0.9 var(--display-awake); letter-spacing: -0.02em; color: var(--text); }
+.yr-n { font: 400 calc(6 * var(--u)) / 0.9 var(--display-awake); letter-spacing: -0.02em; color: var(--ink); }
 .yr-list { list-style: none; display: grid; gap: calc(3 * var(--u)); max-width: 62ch; }
-.e-t { font: 400 clamp(22px, calc(2.3 * var(--u)), 34px) / 1.18 var(--display-awake); color: var(--text); }
-.e-w { margin-top: 8px; font: 400 16px/1.3 var(--body); color: var(--ink); }
+.e-t { font: 400 clamp(22px, calc(2.3 * var(--u)), 34px) / 1.18 var(--display-awake); color: var(--ink); }
+.e-w { margin-top: 8px; font: 400 16px/1.3 var(--lab); color: var(--mark); }
 .yr-list ul { list-style: none; display: grid; gap: 8px; margin-top: 12px; }
 .yr-list ul li { font-size: 17px; line-height: 1.5; color: var(--text); }
 
 /* 3. what I work with: a plain index */
 .idx { width: calc(100 * var(--u)); margin: 0 auto; padding: calc(9 * var(--u)) calc(6 * var(--u)) 0; }
 .idx { display: grid; grid-template-columns: calc(30 * var(--u)) minmax(0, 1fr); column-gap: calc(5 * var(--u)); align-items: start; }
-.idx-h { font: 400 clamp(30px, calc(3.4 * var(--u)), 52px) / 1 var(--display-awake); color: var(--text); }
+.idx-h { font: 400 clamp(30px, calc(3.4 * var(--u)), 52px) / 1 var(--display-awake); color: var(--ink); }
 /* the index as running text, the way an almanac sets it: each group a sentence, its name set in italic */
 .idx-text { columns: 2; column-gap: calc(4 * var(--u)); }
 .idx-text p { break-inside: avoid; margin-bottom: calc(1.4 * var(--u)); font-size: 17px; line-height: 1.55; color: var(--text); }

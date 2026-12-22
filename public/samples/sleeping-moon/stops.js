@@ -16,8 +16,8 @@
      Text from lib/content.ts (the live About). */
   if ($("#m-about")) {
     const mount = $("#m-about");
-    // who, where and what, in plain words
-    const headline = "I'm Lana, a UI/UX and graphic designer in Manila.", kicker = "I make posters, event identities, films and apps. I also study software engineering, so I build some of what I design.";
+    // the statement in the almanac's voice (Lana chose it 2026-11-17)
+    const headline = "I make the pictures people remember a brand by: posters, key visuals, films and apps.", kicker = "Tell me what yours should wake up as.";
     /* each entry in keywords: what and where, when, and a few points; the facts from the live About */
     const YEARS = [
       ["2026", [
@@ -63,11 +63,12 @@
     <div class="me" id="me">
       <div class="mirror">
         <span class="pic box me-pic" data-kind="photo" data-main><img class="full" src="/work/lana-portrait.webp" width="1136" height="1200" alt="Lana Huertas leaning on a railing at night" loading="lazy"></span>
-        <span class="pic m-frame" data-kind="paint"><img class="full" src="art/px/mirror.webp" width="1000" height="1323" alt="" loading="lazy"></span>
+        <span class="pic m-frame" data-kind="paint"><img class="full" src="art/mirror.webp" width="1000" height="1323" alt="" loading="lazy"></span>
       </div>
       <div class="me-say">
         <p class="display">${headline}</p>
-        <p class="me-roles">${kicker}</p>
+        <p class="display kick">${kicker}</p>
+        <p class="me-roles">UI/UX, graphics, video and code. Manila.</p>
       </div>
     </div>
 
@@ -75,6 +76,7 @@
       <div class="cal-sky">
         <div class="cal-intro">
           <h3 class="cal-h" id="cal-h">Year by year</h3>
+          <p class="cal-key">One moon a year, full by now.</p>
         </div>
         <div class="cal-pin">
           <span class="pic cal-moon" data-kind="moon" data-enter="manual" data-phase="${phase(0).toFixed(3)}"><img class="full" src="art/moon-plain.webp" srcset="art/w/samples/sleeping-moon/art/moon-plain-320.webp 320w, art/moon-plain.webp 640w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 640px" width="640" height="640" alt="" loading="lazy"></span>
@@ -94,8 +96,8 @@
     </section>
 
     <section class="idx" aria-labelledby="idx-h">
-      <h3 class="idx-h" id="idx-h">Tools and skills</h3>
-      <button class="go idx-more" type="button" aria-expanded="false" aria-controls="idx-fold"><span>Read the full list</span><i class="idx-moon" aria-hidden="true"></i></button>
+      <h3 class="idx-h" id="idx-h">What I work with</h3>
+      <button class="go idx-more" type="button" aria-expanded="false" aria-controls="idx-fold"><span>All the skills, in words</span><i class="idx-moon" aria-hidden="true"></i></button>
       <div class="idx-fold" id="idx-fold" hidden><div class="idx-text">${SKILLS.map(([g, line]) => `<p><i>${g}<span class="idx-stop">:</span></i> ${esc(line)}</p>`).join("")}</div></div>
     </section>`;
     SM.pictures(mount);

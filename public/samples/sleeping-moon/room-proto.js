@@ -52,7 +52,9 @@
      carries the light along it (WAKE, in beats): a hard front with a row of loose letters just ahead of it, which have
      caught the light but not yet woken. The light has already reached its first words when the page opens, so a visitor
      who never scrolls still sees what the scroll will do */
-  const ROLE = ["Lana Huertas designs brands, posters,", "films and apps in Manila."];
+  // no sentence about Lana here (she asked for less text, 2026-12-22): the masthead already gives her name, and the room
+  // itself is the introduction. Only the cue to scroll is left under it
+  const ROLE = [];
   const WAKE = [-2, -1], LOOSE = 3;
 
   /* two rooms: a wide one for screens and a tall one for phones. The view is a box of view.w x view.h scaled to fit the

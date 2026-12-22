@@ -37,3 +37,26 @@
   .yr { gap: 16px; }
   .yr-list { gap: 36px; }
 }
+
+/* ---------- type and the foot, 2026-12-22 ----------
+   Redaction is kept for names and headings, where its coarse and smooth cuts carry the sleep and the waking. Everything
+   that is a control or a hint (the links under each work, the next stop, the menu, the scroll cue) is set upright in
+   the body face, so each screen has one serif voice and one plain one, not three. Products and About keep their first
+   look, as Lana asked. */
+main > .stop:is(#products, #about) .go { font: italic 400 clamp(19px, calc(1.5 * var(--u)), 23px) / 1 "Redaction", Georgia, serif; letter-spacing: 0; }
+.rm-hint { font-family: var(--body); font-style: normal; letter-spacing: 0.02em; }
+/* the brands say what they are in one line; the list of what Lana made for each is on the brand's own page */
+#brands .pk-text > .a-role { display: none; }
+/* the foot: one quiet line in the body face. The hint about colouring the drawings is said where there are drawings to
+   point at (the room and the moon); in the rooms of work the foot keeps only the way on to the next stop. The hint is
+   still read out to screen readers everywhere. */
+.foot { font: 400 15px/1.2 var(--body); }
+.nextstop { font: 500 15px/1 var(--body); letter-spacing: 0.01em; }
+/* the way on keeps to the right edge even when the hint beside it is only read out, not shown */
+.foot .nextstop { grid-column: -2; justify-self: end; }
+.past:not(.at-moon) .foot .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
+  .foot .nextstop { font: 500 16px/1 var(--body); }
+  /* the six pictures carry their own names, so the line under them goes */
+  .door-hint { display: none; }
+}

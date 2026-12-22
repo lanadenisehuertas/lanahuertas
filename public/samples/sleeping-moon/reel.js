@@ -74,6 +74,8 @@
     /* on a phone the reel is paged (SM.pager): one screen tall, moved by swipe, arrows and tabs rather than the scroll;
        opts.paged "all" builds every plate at once, for a room whose plates stand in one place at their own height */
     const pg = opts.paged ? SM.pager(stop, n) : null;
+    // the products keep their first, lilac words (Lana, 2026-12-22); the brands' words are warm white
+    const TEXT = stop.classList.contains("products") ? "#ece6ff" : "#f1ede3";
     const stacked = () => !!opts.stack?.matches && !pg?.on;
     stop.dataset.ground = items[0].ground; stop.dataset.ink = items[0].ink;   // the travel iris arrives in the first world's colours
     // half a screen more than the plates need, so the last one rests whole before the stop moves on
@@ -88,7 +90,7 @@
       const it = items[i];
       const el = document.createElement("article");
       el.className = "reel-plate"; el.dataset.i = i; el.inert = true;
-      el.style.cssText = `--ground:${it.ground};--ink:${it.ink};--text:#f1ede3;--mark:#fff1c9;--rule:${mix(it.ground, it.ink, 0.55)};z-index:${i + 1};visibility:hidden`;
+      el.style.cssText = `--ground:${it.ground};--ink:${it.ink};--text:${TEXT};--mark:#fff1c9;--rule:${mix(it.ground, it.ink, 0.55)};z-index:${i + 1};visibility:hidden`;
       el.setAttribute("aria-label", `${it.name}, ${i + 1} of ${n}`);
       el.innerHTML = `${it.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(it.ground, it.ink, 0.2)};--pos:50% 50%" aria-hidden="true"><img class="full" loading="lazy" src="${it.backdrop}" width="1536" height="1024" alt=""></span>` : ""}<i class="r-fall" aria-hidden="true"></i>${it.board(i, n)}`;
       stage.append(el);
@@ -104,7 +106,7 @@
     /* the window's masthead and foot take the colours of the world behind them (SM.band, in moon.js, asks the stop
        under each band for its tone): blended from one world to the next as the scroll hands one over to the other,
        or, stacked, the world of the plate under the band */
-    const tones = items.map((it) => SM.tone({ ground: it.ground, ink: it.ink, text: "#f1ede3", mark: "#fff1c9", rule: mix(it.ground, it.ink, 0.55) }));
+    const tones = items.map((it) => SM.tone({ ground: it.ground, ink: it.ink, text: TEXT, mark: "#fff1c9", rule: mix(it.ground, it.ink, 0.55) }));
     let tone = null;
     stop._tone = (y) => {
       if (!stacked()) return tone || tones[Math.max(0, cur)];
@@ -135,7 +137,7 @@
         it comes in over the last, or null for its own), and its words' handover (lv, en) */
     const paint = (el) => {
       const s = el._st, U = SM.u(), q = el._q || (el._q = {
-        bd: $(".backdrop", el), fall: $(".r-fall", el), text: $(".pk-text", el), pin: $(".pk-in", el),
+        bd: $(".backdrop", el), fall: $(".r-fall", el), glow: $(".r-glow", el), text: $(".pk-text", el), pin: $(".pk-in", el),
         pieces: $$(".s-piece", el).map((p, d) => [p, d]), cap: $(".a-film figcaption", el) });
       const sky = s.sky === "clear" ? null : s.sky || el._ground;
       set(el, "backgroundColor", s.sky === "clear" ? "transparent" : s.sky || "");
@@ -144,6 +146,7 @@
         set(q.bd, "opacity", s.g >= 1 ? "" : s.g.toFixed(3));
         set(q.bd, "transform", `translate3d(0, ${(s.f * -2.6 * U).toFixed(1)}px, 0) scale(${(1.04 + (1 - s.a) * 0.05).toFixed(4)})`);
       }
+      if (q.glow) { const o = s.a * s.g; set(q.glow, "opacity", o >= 1 ? "" : o.toFixed(3)); }
       if (q.cap) set(q.cap, "opacity", s.g >= 1 ? "" : s.g.toFixed(3));
       if (q.text) set(q.text, "transform", `translate3d(0, ${((1 - s.a) * 3 * U + s.f * -0.8 * U).toFixed(1)}px, 0)`);
       if (q.pin) {

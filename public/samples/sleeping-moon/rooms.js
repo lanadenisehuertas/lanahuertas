@@ -457,7 +457,7 @@
       const landP = land ? pane("land", `<video class="a-land-v" muted loop playsinline preload="none" poster="${land[1]}" data-src="${land[0]}" width="${land[2]}" height="${land[3]}" aria-label="The ${esc(p.t)} landing page, scrolled from top to bottom"></video>`, `${land[2]} / ${land[3]}`) : "";
       const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"></button>`, `${sw} / ${sh}`)).join("");
       return `<figure class="a-film a-view">
-            <div class="a-bar"><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? "the film and its screens" : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
+            <div class="a-bar"><span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? "the film and its screens" : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
             <div class="a-stage" style="--ar: ${ar0}">${film}${landP}${shots}</div>
             <figcaption><button class="a-pause" type="button" aria-pressed="false">${pauseIcon}<span>Pause the film</span></button></figcaption>
           </figure>`;
@@ -468,9 +468,11 @@
       return {
         name: p.t, ground: world.ground, ink: world.ink, backdrop: p.backdrop,
         board: () => `<div class="r-board app ${shape}" id="app-${p.id}" style="--a-ink:${world.ink}">
+          <div class="r-glow" aria-hidden="true"></div>
           <div class="pk-text">
             <h3 class="pk-name">${esc(p.t)}</h3>
             <p class="pk-meta">${esc(p.year)}</p>
+            <p class="pk-tag">${esc(p.tag)}</p>
             <p class="say" id="say-${p.id}">${esc(f.say)}</p>
             <p class="a-role">${esc(p.role)}. ${esc(list3(p.stack.filter((t) => !p.role.toLowerCase().includes(t.toLowerCase()))))}.</p>
             <div class="acts">
