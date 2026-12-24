@@ -45,7 +45,12 @@
   const IMG = { "frame-line": [2560, 1440], "frame-tall-line": [1296, 2400], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
   const SIX = ["brands", "posters", "films", "products", "about", "contact"];
-  const SRC = (k) => (SIX.includes(k) ? `art/px/c_${k}.webp` : `art/room/${k}.webp`);
+  /* A phone is given the tall room's three pictures at 972 of their 1296 columns (scripts/moon/pictures.py): 118 KB in place
+     of 307, and 7MB each once decoded in place of 12. The room keeps the render's measures (set.res); only the files are
+     smaller. magic-proto.html asks for the same files ahead */
+  const PHONE = matchMedia("(pointer: coarse) and (max-width: 600px)");
+  const FILE = (k) => `art/room/${k}${PHONE.matches && /-tall(-rug)?-line$/.test(k) ? "-972" : ""}.webp`;
+  const SRC = (k) => (SIX.includes(k) ? `art/px/c_${k}.webp` : FILE(k));
   const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the dial's place j, as in spell-proto.js
   /* what Lana does, in the room's two lines. It sleeps like everything else, in a 1-bit cut of the type (the finer of
      the two, so every word reads from the first frame), and wakes letter by letter into the smooth italic as the scroll
@@ -242,7 +247,7 @@
       return { w, h, lw, lh, tf: `translate3d(${(c0.x - w / 2).toFixed(1)}px,${(c0.y - h / 2).toFixed(1)}px,${z}px)${q < 1 ? ` scale(${(1 / q).toFixed(4)})` : ""}` };
     };
     const wall = place2(back), furn = place2(set.near);
-    const src = (n) => `art/room/${n}${set.layers}${n === "far" ? "-rug" : ""}-line.webp`;
+    const src = (n) => FILE(`${n}${set.layers}${n === "far" ? "-rug" : ""}-line`);
     const mask = `-webkit-mask:url(${src("far")}) 0 0/100% 100% no-repeat;mask:url(${src("far")}) 0 0/100% 100% no-repeat`;
     return pane +
       `<img class="rm-pl rm-bb" src="${src("far")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${wall.lw.toFixed(1)}px;height:${wall.lh.toFixed(1)}px;transform-origin:0 0;transform:${wall.tf}">` +
@@ -878,12 +883,25 @@
   let covering = false;
   const cover = (on) => { if (covering !== on) { covering = on; root.classList.toggle("room-covers", on); } };
   let ready = false, loads = [];
+  /* A phone opened by a link further down (/#talk) builds no room until it is known where it landed. The jump there, or
+     the scroll event that tells of it, can come after the room's first run, which then read the top of the page and built
+     the room, pictures and all, for a place the reader never saw. It has landed once the page has loaded, or as soon as
+     the reader touches it. /#moon is not one of these: the room's last frame is what is on the screen there */
+  let arriving = SM.COLUMN.matches && location.hash.length > 1 && location.hash !== "#moon";
+  if (arriving) {
+    const INPUTS = ["wheel", "touchstart", "keydown", "pointerdown"];
+    const arrived = () => { if (!arriving) return; arriving = false; INPUTS.forEach((t) => removeEventListener(t, arrived, true)); run(); };
+    const soon = () => requestAnimationFrame(() => requestAnimationFrame(arrived));
+    if (document.readyState === "complete") soon(); else addEventListener("load", soon, { once: true });
+    INPUTS.forEach((t) => addEventListener(t, arrived, { capture: true, passive: true }));
+  }
   const run = () => {
     if (!SM.where(sec).h) {   // the section's height as the scroll keeps it, so no layout each frame
       if (spoke) { spoke = false; hero.dataset.hint = REST; SM.say(); document.body.classList.remove("in-room"); inRoom = false; }
       showing(false); inView = false; cover(false); return;
     }
     if (!ready) return;
+    if (arriving && !built) { showing(false); inView = false; cover(false); return; }
     // on a phone the room is not built while the page is more than a screen past it (takeDown, below)
     if (!built && SM.COLUMN.matches) { if (!UNIT) stageSize(); if (scrollT() > SPAN + 1) { showing(false); inView = false; cover(false); return; } }
     build();
