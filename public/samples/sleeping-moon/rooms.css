@@ -22,6 +22,9 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 .po-hang { position: relative; flex: none; padding-top: calc(3.4 * var(--u)); transform-origin: 50% calc(1.2 * var(--u)); cursor: pointer; }
 /* the poster in the middle opens large; another one is drawn to the middle */
 .po-hang[aria-current="true"] { cursor: zoom-in; }
+/* a poster past the edge of a phone's screen is not drawn (rooms.js): what is in it is skipped, at the size it has
+   (--iw, --ih). Its button still takes the focus */
+.po-hang.off { content-visibility: hidden; contain-intrinsic-size: var(--iw) var(--ih); }
 .po-pin { position: absolute; z-index: 3; left: 50%; top: 0; width: calc(1.5 * var(--u)); min-width: 10px; height: auto; translate: -50% 0; pointer-events: none; }
 /* asleep, a poster is drawn in a dimmer lilac than the doors: at this size full lilac would shout over the one awake */
 .po-sheet { --ink: #7f6bcf; display: block; height: var(--ph); width: auto; box-shadow: 0 calc(1.4 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.55); transition: translate 180ms var(--pop); }
@@ -169,7 +172,8 @@ main > .stop.products { --a-ink: #b9a2ff; --text: #d9cfff; }
   .po-win { left: 0; right: 0; top: calc(var(--band) + 4px); bottom: auto; height: calc(var(--ph) + 13vw + 24px); }
   .po-win::before { display: none; }
   .po-focus { left: 50%; }
-  .po-track { top: 4px; gap: 8vw; }
+  /* as wide as the screen, with the posters running on past it: a line as wide as all of them was a layer that wide */
+  .po-track { top: 4px; gap: 8vw; width: 100%; }
   .po-hang { padding-top: 11vw; transform-origin: 50% 4vw; }
   .po-pin { width: 4.6vw; }
   .po-text { left: 16px; right: 16px; width: auto; top: calc(var(--band) + var(--ph) + 13vw + 36px); }
