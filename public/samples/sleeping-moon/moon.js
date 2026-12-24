@@ -21,6 +21,9 @@ const SM = (() => {
   const root = document.documentElement;
   const HOVER = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const COLUMN = matchMedia("(max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px)");
+  /* phones and tablets, whichever way up they are held: they close a page that holds too much, without a word, so there
+     whatever is far from the window is let go at once. A tablet on its side has the wide page, so COLUMN alone misses it */
+  const TOUCH = matchMedia("(pointer: coarse)"), lean = () => COLUMN.matches || TOUCH.matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   /* quiet mode is the visitor's own switch, kept for this visit alone (sessionStorage, read in the page's head). A visit
@@ -78,6 +81,26 @@ const SM = (() => {
       return createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" })
         .then((small) => { bmp.close(); return small; }, () => bmp);
     }).catch(() => viaElement(src));
+  };
+
+  /** an image lets go of its picture: its address is kept (_kept), and an empty drawing of the same size stands in for it,
+      so its box keeps its shape */
+  const emptyOut = (f) => {
+    if (f._kept || !f.complete || !f.naturalWidth || /^data:/.test(f.getAttribute("src") || "data:")) return;
+    f._kept = { src: f.getAttribute("src"), srcset: f.getAttribute("srcset"), sizes: f.getAttribute("sizes"), cur: f.currentSrc };
+    const w = f.naturalWidth, h = f.naturalHeight;
+    f.removeAttribute("srcset"); f.removeAttribute("sizes");
+    f.setAttribute("src", `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`);
+  };
+  /** and takes it back; returns the file it had shown, or null */
+  const giveBack = (f) => {
+    const k = f._kept;
+    if (!k) return null;
+    f._kept = null;
+    if (k.sizes !== null) f.setAttribute("sizes", k.sizes);
+    if (k.srcset !== null) f.setAttribute("srcset", k.srcset);
+    f.setAttribute("src", k.src);
+    return k.cur || null;
   };
 
   /* ====================================================================== bitmap */
@@ -171,23 +194,18 @@ const SM = (() => {
       this.loading = null;
       this.gen = (this.gen || 0) + 1;   // a build still under way for it comes to nothing
       this.canvas.width = this.canvas.height = 0;
-      const f = this.full;
-      if (!f || f._kept || !f.complete || !f.naturalWidth || /^data:/.test(f.getAttribute("src") || "data:")) return;
-      f._kept = { src: f.getAttribute("src"), srcset: f.getAttribute("srcset"), sizes: f.getAttribute("sizes"), cur: f.currentSrc };
-      const w = f.naturalWidth, h = f.naturalHeight;
-      f.removeAttribute("srcset"); f.removeAttribute("sizes");
-      f.setAttribute("src", `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`);
+      if (this.full) emptyOut(this.full);
+    }
+    /** for a room that shows one work at a time: it says which of its pictures are out of reach of the next move (they
+        let go of all they can have again, as the ones far down the page do) and which are close (they take it back) */
+    putAway(v) {
+      if (!!this.away === v) return;
+      this.away = v;
+      if (v) { if (this.image) this.letGo(); }
+      else if (!this.loading && !this.distant) this.load().catch(() => this.pic.classList.add("plain"));
     }
     /** gives the page's image back its own file, if letGo took it; returns the file it had shown, or null */
-    hold() {
-      const f = this.full, k = f && f._kept;
-      if (!k) return null;
-      f._kept = null;
-      if (k.sizes !== null) f.setAttribute("sizes", k.sizes);
-      if (k.srcset !== null) f.setAttribute("srcset", k.srcset);
-      f.setAttribute("src", k.src);
-      return k.cur || null;
-    }
+    hold() { return this.full ? giveBack(this.full) : null; }
     /** read one image at canvas size into two layers: { sleep, wake }, each RGBA. Asleep is the duotone (or, for a
         picture with no ground of its own, the ink alone, as strong as the picture is light); awake is the picture. */
     cells(img, cols, rows) {
@@ -314,7 +332,7 @@ const SM = (() => {
       this.draw();
       // a build that ends after the picture has gone far from the window (a slow phone, a fast scroll) lets go at once,
       // as it would have on its way out had it been built then (far, below)
-      if (this.distant && COLUMN.matches) this.letGo();
+      if (this.distant || this.away) this.letGo();
     }
     /** each cell's place in the order the light reaches it, 0 first to 1 last: how far its cell is from the point
         (ox, oy), as fractions of the picture, measured against the farthest cell of the picture's own shape, so the
@@ -473,15 +491,31 @@ const SM = (() => {
      stop the page had been through, they came to some 75MB that an iPhone could never take back; the hidden copies and
      the canvases of the pictures far from the window were some 100MB more. As the picture comes near again it takes them
      back from the browser's cache and is built again, before it is on the screen. */
-  const far = new IntersectionObserver((es) => es.forEach((e) => {
-    const bm = e.target._bm;
-    if (!bm) return;
-    bm.distant = !e.isIntersecting;   // kept for a build that ends while the picture is far (steps)
-    if (!bm.image) return;
-    if (!e.isIntersecting) {
-      if (COLUMN.matches) bm.letGo();
-    } else if (!bm.loading) bm.load().catch(() => {});
-  }), { rootMargin: "150% 0px" });
+  /* Tablets do the same (lean). A desktop has more room and longer scrolls, so there a picture lets go only once it is four
+     screens away: enough that a visit to every room no longer leaves all their pictures decoded behind it. */
+  const farFrom = (margin, mine) => new IntersectionObserver((es) => es.forEach((e) => {
+    if (!mine()) return;
+    for (const bm of e.target._bms || [e.target._bm]) {
+      if (!bm) continue;
+      bm.distant = !e.isIntersecting;   // kept for a build that ends while the picture is far (steps)
+      if (!bm.image) continue;
+      if (!e.isIntersecting) bm.letGo();
+      else if (!bm.loading && !bm.away) bm.load().catch(() => {});
+    }
+  }), { rootMargin: margin });
+  const farOnes = [farFrom("150% 0px", lean), farFrom("400% 0px", () => !lean())];
+  const far = { observe: (el) => farOnes.forEach((o) => o.observe(el)), unobserve: (el) => farOnes.forEach((o) => o.unobserve(el)) };
+  // a tablet turned over changes which of the two it goes by, so every picture is asked again
+  COLUMN.addEventListener("change", () => new Set([...all].map((b) => b._farBy || b.pic)).forEach((el) => { far.unobserve(el); far.observe(el); }));
+  /** the pictures bms count as near or far as el does, not each by its own place: for pictures that slide past inside a
+      window of their own, whose places say only which of them is showing */
+  const nearAs = (el, bms) => { el._bms = bms; bms.forEach((b) => { far.unobserve(b.pic); b._farBy = el; b.distant = false; }); far.observe(el); };
+  /** a plate's pictures put away or taken back together: its bitmaps, and the plain images beside them, which are kept
+      the same way (letGo): the address is remembered and an empty drawing of the same size stands in for the picture */
+  const putAway = (scope, v) => {
+    $$(".pic", scope).forEach((p) => p._bm?.putAway(v));
+    $$("img:not(.full)", scope).forEach((im) => (v ? emptyOut(im) : giveBack(im)));
+  };
   /** run fn once, as soon as el (or the stop it sits in) is within a screen of the window: rooms far down the page
       fetch and build their pictures then, not while the first screen is still arriving */
   const whenNear = (el, fn) => {
@@ -1357,6 +1391,10 @@ const SM = (() => {
     return el;
   };
 
+  /* A phone gives every twinkling star an animation of its own (magic-proto.css), so a field of stars that is off the
+     screen is marked .away and stands still until it comes back. The whole field is marked, not each star, so the stars
+     of one group always start again together and keep blinking as one. */
+  const starsSeen = window.IntersectionObserver && new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("away", !e.isIntersecting)), { rootMargin: "10% 0px" });
   /* stars: a fixed scatter per plate, the same on every load; keep them off the boxes given as [x0, y0, x1, y1] in percent */
   const stars = (el, count = 40, avoid = [], seed = 7) => {
     const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -1367,6 +1405,7 @@ const SM = (() => {
     }
     el.innerHTML = twinkle(list, (i) => (i % 3 === 0 ? 0 : i % 3 === 1 ? 1 : i % 6 === 2 ? 2 : -1),
       (s, o) => `<i class="${s.big ? "b" : ""}" style="left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;opacity:${o}"></i>`);
+    starsSeen?.observe(el);
   };
 
   /** where you are in a room, written out ("Brand 3 of 11"), and the two thin arrows: the one control every room uses */
@@ -1482,5 +1521,5 @@ const SM = (() => {
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, scene, afterOpen, built, lateReady, whenIdle, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, scene, afterOpen, built, lateReady, whenIdle, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

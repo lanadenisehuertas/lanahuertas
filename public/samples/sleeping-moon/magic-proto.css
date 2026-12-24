@@ -47,6 +47,8 @@
   .tg-0 > * { animation: tw-star 2600ms steps(2, jump-none) infinite; }
   .tg-1 > * { animation: tw-star 3700ms steps(2, jump-none) 900ms infinite; }
   .tg-2 > * { animation: tw-star 1900ms steps(2, jump-none) 400ms infinite; }
+  /* and only while its field can be seen: under the room's night, or off the screen (.away, SM.stars), the stars stand still */
+  .room-covers .tg > *, .stars.away .tg > * { animation: none; }
 }
 
 

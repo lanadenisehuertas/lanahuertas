@@ -117,6 +117,7 @@
       return tones[k];
     };
 
+    let kept = -1;
     const setCurrent = (i) => {
       if (i === cur) return;
       const before = plates[cur];
@@ -198,6 +199,7 @@
          arriving as it comes into the window */
       if (stacked()) {
         for (let k = 0; k < n; k++) make(k);
+        if (kept !== -2) { kept = -2; plates.forEach((el) => SM.putAway(el, false)); }
         plates.forEach((el, k) => {
           if (!el._stacked) {
             el._stacked = true; el._shown = undefined;
@@ -215,6 +217,8 @@
       const cover = base >= n - 1 ? 0 : clamp((frac - COVER[0]) / COVER[1]);
       if (pg?.on && opts.paged === "all") for (let k = 0; k < n; k++) make(k);
       for (let k = base - 1; k <= base + 2; k++) make(k);
+      // the plates further off than that let go of their pictures until the scroll is back within reach of them
+      if (kept !== base) { kept = base; plates.forEach((el, k) => el && SM.putAway(el, k < base - 1 || k > base + 2)); }
       const first = easeOut(clamp(w.arrive / 0.8));   // the first plate's work rises as the stop comes in
       /* the handover, over the cover: the new pictures bloom in over the old over its first part, and only then do the
          old ones break up, under them, so the work is never gone from the screen; the old words have left before the

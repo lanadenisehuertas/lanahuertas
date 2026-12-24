@@ -6,6 +6,19 @@
   .js main > section#about { contain-intrinsic-block-size: auto 747svh; }
   .js main > section#talk { contain-intrinsic-block-size: auto 206svh; }
 }
+/* On a touch screen each of them is a layer of its own as well. The sky behind the page is made of moving layers, so the
+   browser lifts whatever is painted over it onto layers of its own, and it packed the stops together into a few very tall
+   ones: at Films, the Brands stop two screens up was still held in layers some 8,500px tall. With a layer to each stop, a
+   layer ends where its stop ends. (Only where there is no mouse: a narrow window on a desktop keeps its type as it was.) */
+@media (pointer: coarse) {
+  .js main > section.stop:not(.hero) { transform: translateZ(0); }
+  /* About is seven screens tall, so its parts are layers of their own too, one after another */
+  #about .me, #about .cal, #about .tb, #about .idx { transform: translateZ(0); }
+  #about .tb { z-index: 1; }
+}
+/* the moon's stop is skipped in the same way, but only while the page is far past it (lean-proto.js), so that nothing of it
+   is ever cut off at its edges where it can be seen */
+.js main > .hero.far { content-visibility: auto; contain-intrinsic-block-size: auto var(--hh, 100svh); }
 
 /* ---------- phones: say where you are and what to do ----------
    The foot, which carries the hints on a wide screen, and the route, which names the room, are not shown on a phone,
