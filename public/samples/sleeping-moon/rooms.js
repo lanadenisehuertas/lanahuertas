@@ -82,13 +82,13 @@
     let cur = -1, cx = [], focusX = 0, reach = 2.6, held = -1, geo = null, drawn = "";
     /* The sheets within a place or two of the ones on show keep their pictures ready, so the next one is there before
        the line moves; the rest let theirs go (Bitmap.putAway) and take them back as the line comes toward them */
-    const holdNear = (i) => { if (i === held) return; held = i; const far = Math.ceil(reach) + 1; bms.forEach((b, k) => b.putAway(Math.abs(k - i) > far)); };
+    const holdNear = (i) => { if (i === held) return; held = i; const far = Math.ceil(reach - 0.35) + 1; bms.forEach((b, k) => b.putAway(Math.abs(k - i) > far)); };
     /* On a phone only the stretch of the line around the poster in the middle is drawn: the whole of it, nine screens
        wide, made the layer it is drawn on that wide too. Its dots start afresh at every pin there, so a stretch drawn
        anew has them in the same places */
     const drawLine = (i) => {
       if (!geo) return;
-      const { xs, y, sag, pad, H } = geo, N = xs.length - 1, small = SM.COLUMN.matches, m = Math.ceil(reach + 0.5);
+      const { xs, y, sag, pad, H } = geo, N = xs.length - 1, small = SM.COLUMN.matches, m = Math.ceil(reach + 0.15);
       const from = small ? Math.max(0, i - m + 1) : 0, to = small ? Math.min(N, i + m + 1) : N;
       if (drawn === `${from} ${to}`) return;
       drawn = `${from} ${to}`;
@@ -113,7 +113,7 @@
     /* asleep, a poster is a few flat lilac shapes (data-flat), never a fine dither over its whole size */
     /* the line: from before the first pin to after the last, sagging a little between pins */
     const layout = () => {
-      // the ones not drawn on a phone are measured with the rest (update puts them away again)
+      // the ones not drawn on a phone are measured with the rest (then put away again, below)
       hangs.forEach((h) => h.classList.remove("off"));
       const size = hangs.map((h) => [$(".po-sheet", h).offsetWidth, $(".po-sheet", h).offsetHeight]);
       cx = hangs.map((h) => h.offsetLeft + h.offsetWidth / 2);
@@ -121,14 +121,17 @@
       if (!cx.length || !hangs[0].offsetWidth) return;
       const U = SM.u(), y = $(".po-pin", hangs[0]).offsetTop + $(".po-pin", hangs[0]).offsetHeight * 0.3, pad = 60 * U, sag = 1.6 * U;
       geo = { xs: [-pad, ...cx, cx[n - 1] + pad].map((x) => x + pad), y, sag, pad, H: y + sag * 2 + 4 };
-      // how many places from the middle a poster can hang and still show: on a phone, as many as its screen holds
+      // how many places from the middle a poster can hang and still show: on a phone, as many as its screen holds, and
+      // over half a place more, so that one coming in is drawn before its edge shows, however far apart the frames are
       reach = 2.6;
       if (SM.COLUMN.matches) {
         const wide = Math.max(...hangs.map((h) => h.offsetWidth)), step = Math.min(...cx.slice(1).map((x, k) => x - cx[k]));
-        reach = Math.max(1, (win.offsetWidth / 2 + wide / 2) / step) + 0.25;
+        reach = Math.max(1, (win.offsetWidth / 2 + wide / 2) / step) + 0.6;
       }
       drawn = ""; held = -1;
       hangs.forEach((h, k) => { h._far = null; h.style.setProperty("--iw", `${size[k][0]}px`); h.style.setProperty("--ih", `${size[k][1]}px`); });
+      // measured while the room is far away, update does not come until the reader does: they are put away here already
+      if (SM.COLUMN.matches) hangs.forEach((h, k) => h.classList.toggle("off", Math.abs(k - Math.max(0, cur)) > reach));
       drawLine(Math.max(0, cur)); holdNear(Math.max(0, cur));
     };
     const update = () => {
