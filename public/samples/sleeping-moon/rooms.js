@@ -332,7 +332,7 @@
     const FILMS = {
       psyclick: { shape: "wide", say: "Typing rhythm, drawn as bars. Flags for the clinician, never a diagnosis." },
       "design-research-check": { shape: "wide", say: "Real references first, then proposals, then a check of the render." },
-      bloom: { shape: "phone", film: ["loops/bloom-3.mp4", "loops/bloom-3-poster.webp", 780, 1688], alt: "Bloom: a period is marked on the calendar, the phase and today's plan follow from it, and a guided workout starts and counts the rest between sets. Posy, a 3D flower, waves on Today, acts out the exercise and drinks during the rest.",
+      bloom: { shape: "phone", film: ["loops/bloom-4.mp4", "loops/bloom-4-poster.webp", 780, 1688], alt: "Bloom: a period is marked on the calendar, the phase and today's plan follow from it, and a guided workout starts and counts the rest between sets. Posy, a 3D flower, waves on Today, acts out the exercise and drinks during the rest.",
         say: "Mark a period and the workouts follow it. Guided sets, meals and progress, all offline." },
       algebrawl: { shape: "desk", film: ["loops/algebrawl.mp4", "loops/algebrawl-poster.webp", 720, 450], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
         say: "Duel Gauss, Newton or Fibonacci. Each right answer lands a hit." },
@@ -373,7 +373,9 @@
       if (film && near && !film.poster) film.poster = film.dataset.poster;
       run(film, on && close && tab === "film" && !paused && !SM.quiet());
       // the landing page's recording plays while its tab is open, and only then (it is fetched the first time it is wanted)
-      run($(".a-land-v", pl), on && close && tab === "land" && !paused && !SM.quiet());
+      const land = $(".a-land-v", pl);
+      if (land && tab === "land" && !land.poster) land.poster = land.dataset.poster;   // behind a film, its still waits for its tab
+      run(land, on && close && tab === "land" && !paused && !SM.quiet());
       const b = $(".a-pause", pl), what = tab === "land" ? "recording" : "film";
       if (!b) return;
       b.setAttribute("aria-pressed", String(paused));
@@ -476,7 +478,8 @@
     /* a recording of an app's landing page, scrolled from top to bottom */
     const LAND = {
       psyclick: ["loops/psyclick-trailer-20261216.mp4", "loops/psyclick-trailer-20261216-poster.webp", 960, 600],
-      "design-research-check": ["loops/drc-landing-2.mp4", "loops/drc-landing-2-poster.webp", 960, 600],
+      "design-research-check": ["loops/drc-landing-20261223.mp4", "loops/drc-landing-20261223-poster.webp", 960, 600],
+      bloom: ["loops/bloom-landing-20261223.mp4", "loops/bloom-landing-20261223-poster.webp", 780, 1688],
     };
     const viewHtml = (p, f) => {
       const land = LAND[p.id], id = `a-${p.id}`;
@@ -488,10 +491,10 @@
       // each pane carries its own shape (ar), which a browser frame takes on while that pane is open (a phone keeps its own)
       const pane = (t, inner, ar) => `<div class="a-pan" role="tabpanel" id="${id}-p-${t}" aria-labelledby="${id}-t-${t}" data-tab="${t}" data-ar="${ar}"${t === open ? "" : " hidden"}>${inner}</div>`;
       const film = f.film ? pane("film", `<div class="a-pic" data-bloom="0.5 0.5"><video class="a-loop" muted loop playsinline preload="none" data-src="${f.film[0]}" data-poster="${f.film[1]}" width="${f.film[2]}" height="${f.film[3]}" aria-label="${esc(f.alt)}"></video></div>`, `${f.film[2]} / ${f.film[3]}`) : "";
-      const landP = land ? pane("land", `<video class="a-land-v" muted loop playsinline preload="none" poster="${land[1]}" data-src="${land[0]}" width="${land[2]}" height="${land[3]}" aria-label="The ${esc(p.t)} landing page, scrolled from top to bottom"></video>`, `${land[2]} / ${land[3]}`) : "";
+      const landP = land ? pane("land", `<video class="a-land-v" muted loop playsinline preload="none" ${f.film ? "data-poster" : "poster"}="${land[1]}" data-src="${land[0]}" width="${land[2]}" height="${land[3]}" aria-label="The ${esc(p.t)} landing page, scrolled from top to bottom"></video>`, `${land[2]} / ${land[3]}`) : "";
       const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"></button>`, `${sw} / ${sh}`)).join("");
       return `<figure class="a-film a-view">
-            <div class="a-bar"><span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? "the film and its screens" : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
+            <div class="a-bar"><span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? `the film${land ? ", the landing page" : ""} and its screens` : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
             <div class="a-stage" style="--ar: ${ar0}">${film}${landP}${shots}</div>
             <figcaption><button class="a-pause" type="button" aria-pressed="false">${pauseIcon}<span>Pause the film</span></button></figcaption>
           </figure>`;

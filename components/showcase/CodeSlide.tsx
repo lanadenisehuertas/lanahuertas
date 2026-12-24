@@ -40,7 +40,7 @@ const DEVICES: Record<EngineeringProject["visual"], { kind: "browser" | "phone";
     kind: "phone",
     screens: (["Today", "Food", "Cycle", "Progress"] as const).map((label) => ({
       label,
-      src: `/work/bloom/v3/${label.toLowerCase()}.webp`,
+      src: `/work/bloom/v4/${label.toLowerCase()}.webp`,
       w: 500,
       h: 1082,
     })),
