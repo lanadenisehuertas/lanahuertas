@@ -31,22 +31,17 @@
 
 /* ---------- the sky moves: stars twinkle, the field sways with the scroll and the pointer, a comet crosses as you scroll ---------- */
 .sky .field { will-change: transform; }
-/* the stars that twinkle in step share a layer, and the layer blinks: three animations for the whole sky */
-.tg { position: absolute; inset: 0; pointer-events: none; }
-.tg-0 { animation: tw 2600ms steps(2, jump-none) infinite; }
-.tg-1 { animation: tw 3700ms steps(2, jump-none) 900ms infinite; }
-.tg-2 { animation: tw 1900ms steps(2, jump-none) 400ms infinite; }
-@keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: 0.222; } }
+/* the stars that twinkle in step share a layer, and a timer dims it and lights it again (blink, moon.js) */
+.tg { position: absolute; inset: 0; pointer-events: none; will-change: opacity; }
+.tg.dim { opacity: 0.222; }
 /* On a phone each group was a layer as big as its board, nearly all of it empty: with the sky, a stop's board and the
    atlas, nine such layers at three times density came to some 95MB, which an iPhone tab keeps for as long as they
-   twinkle. There each twinkling star dims itself instead (from 0.9, its group's peak, to 0.2, as the group took it), so
-   the layers are each a star's size. Wide screens keep the three groups. */
-@keyframes tw-star { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.2; } }
+   twinkle. There the stars of a group dim themselves instead (from 0.9, its peak, to 0.2, as the group took it) and
+   need no layer at all. Wide screens keep the three groups. */
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .tg-0, .tg-1, .tg-2 { animation: none; }
-  .tg-0 > * { animation: tw-star 2600ms steps(2, jump-none) infinite; }
-  .tg-1 > * { animation: tw-star 3700ms steps(2, jump-none) 900ms infinite; }
-  .tg-2 > * { animation: tw-star 1900ms steps(2, jump-none) 400ms infinite; }
+  .tg { will-change: auto; }
+  .tg.dim { opacity: 1; }
+  .tg.dim > * { opacity: 0.2 !important; }
 }
 
 
@@ -124,7 +119,7 @@ dialog.atlas[open] { animation: at-in 200ms linear both; }
   .foot .nextstop { grid-column: 2; pointer-events: auto; font: italic 400 19px/1 "Redaction", Georgia, serif; color: var(--mark); }
   .foot:has(.nextstop[hidden]) { display: none; }
 }
-.quiet .tg, .quiet .tg > *, .quiet .pl-cue i { animation: none; }
+.quiet .pl-cue i { animation: none; }
 /* ---------- fit: the chrome never wraps, and nothing important sits under the bands ---------- */
 .issue, .tools, .tools > * { white-space: nowrap; }
 /* the nav already marks the room, so the masthead's own room label goes; "Manila, 2026" is said in the first frame and

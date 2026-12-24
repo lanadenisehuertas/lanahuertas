@@ -30,9 +30,12 @@
     // the room is built a moment after the first frame (room-proto.js), and says when it and its pictures are there; any
     // face it asked for on the way is waited for too
     if (SM.roomReady) jobs.push(SM.roomReady.then(() => document.fonts?.ready));
-    // the pictures on the first screen: the room's, when it opens the page, and the moon's stop's own (not those that
-    // wait to be scrolled near, which would hold the veil until its five seconds are up)
-    $$(".room-intro img, #moon img").filter((im) => im.loading !== "lazy").forEach((im) => jobs.push(im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); })));
+    // the pictures on the first screen. A visit that starts at the top starts in the room, which covers the moon's stop
+    // whole, so only the room's own are waited for (SM.roomReady, above) and the moon comes in behind it. Any other visit
+    // (a link further down, a reload, the back button) may open on the moon's stop, so its pictures are waited for too
+    // (not those that wait to be scrolled near, which would hold the veil until its five seconds are up)
+    const top = SM.roomReady && location.hash.length < 2 && performance.getEntriesByType?.("navigation")[0]?.type === "navigate";
+    $$(top ? ".room-intro img" : ".room-intro img, #moon img").filter((im) => im.loading !== "lazy").forEach((im) => jobs.push(im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); })));
     let got = 0, shown = 0, t0 = performance.now(), gone = false, lastF = -1, last = 0;
     jobs.forEach((j) => j.then(() => got++, () => got++));
     const step = (now) => {

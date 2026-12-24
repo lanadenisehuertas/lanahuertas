@@ -7,6 +7,12 @@
   .js main > section#talk { contain-intrinsic-block-size: auto 206svh; }
 }
 
+/* Each of them is a layer of its own as well. The sky behind the page is made of moving layers, so the browser lifts
+   whatever is painted over it onto layers of its own, and it packed the stops together into a few very tall ones: at
+   Films, the Brands stop two screens up was still held in layers some 8,500px tall. With a layer to each stop, a layer
+   ends where its stop ends. Only where there is no mouse: a narrow window on a desktop keeps its type as it was */
+@media (pointer: coarse) { .js main > section.stop:not(.hero) { transform: translateZ(0); } }
+
 /* ---------- phones: say where you are and what to do ----------
    The foot, which carries the hints on a wide screen, and the route, which names the room, are not shown on a phone,
    so a phone said nothing of either: the room you were in, that the paged rooms move by a swipe, that the intro

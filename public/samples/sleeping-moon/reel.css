@@ -46,8 +46,10 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
 .pk-text > :is(.pk-tag, .say) { margin-top: 16px; }
 .pk-text > .pk-tag + .say { margin-top: 10px; }
 .pk-text > .a-role { margin-top: 12px; }
-.pk-text > :is(.go, .acts) { margin-top: 24px; }
-.pk-text > .steps { margin-top: 14px; }
+/* (a link's box is taller than its words, so that it is easy to press: the space it adds is counted in these margins) */
+.pk-text > :is(.go, .acts) { margin-top: 10px; }
+@media (hover: hover) and (pointer: fine) { .pk-text .go { min-height: 34px; background-position: 0 calc(100% - 3px); } .pk-text > :is(.go, .acts) { margin-top: 14px; } }
+.pk-text > .steps { margin-top: 4px; } .pk-text > .acts + .steps { margin-top: 12px; }
 .pk-name { font: 400 clamp(32px, calc(3.6 * var(--u)), 58px) / 0.95 var(--display); letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
 .current .pk-name { font-family: var(--display-awake); }
 .pk-meta { font-size: 16px; line-height: 1.4; color: var(--text); }
@@ -122,8 +124,8 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
   .pk-text > .pk-meta { margin-top: 6px; }
   .pk-text > :is(.pk-tag, .say) { margin-top: 12px; }
   .pk-text > .pk-tag + .say { margin-top: 8px; }
-  .pk-text > :is(.go, .acts) { margin-top: 16px; }
-  .pk-text > .steps { margin-top: 8px; }
+  .pk-text > :is(.go, .acts) { margin-top: 6px; }
+  .pk-text > .steps { margin-top: 0; } .pk-text > .acts + .steps { margin-top: 6px; }
   .pk-name { font-size: 30px; }
   .pk-text > .a-role { display: none; }
   /* the row scrolls sideways only: a few pixels of height overflow made it take vertical swipes, so the page stuck */

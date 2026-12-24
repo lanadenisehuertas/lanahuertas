@@ -437,7 +437,8 @@
     rasterize();
     for (const [id] of set.items) if (!SIX.includes(id)) place(els[id], pos[id], 0);
     pics = SM.pictures(host);
-    loads = pics.map((b) => b.load().then(() => b.setShow(1)).catch(() => {}));
+    loads = [];
+    pics.forEach((b) => { const l = b.load().then(() => b.setShow(1)).catch(() => {}); if (!b.pic.closest(".rm-moon")) loads.push(l); });
     awake.forEach((id) => SM.bitmap(els[id])?.wakeUp(0));
     SIX.forEach((id) => {
       els[id].addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") wake(id); });
@@ -717,7 +718,12 @@
 
   /* ------------------------------------------------------------------ one frame */
   let spoke = false, inRoom = null, lifted = null, intro = true;
-  const showing = (on) => { if (intro !== on) { intro = on; document.body.classList.toggle("in-intro", on); } };
+  const showing = (on) => {
+    if (intro === on) return;
+    intro = on; document.body.classList.toggle("in-intro", on);
+    // the room is not a stop, so a jump to it from Contact would leave the bands in the dawn's dark ink, on the night
+    if (on && SM.stop) SM.setStop(document.getElementById("moon"));
+  };
   const HINT = SM.HOVER ? "Point at a thing to colour it in. Click to open it." : "Tap a thing to open it, or scroll.";
   // once the six lift, the footer says what the board will go on to say, so it never calls them asleep while they fly
   const RISE = "Keep scrolling. The work is just below.";
@@ -875,12 +881,25 @@
   let covering = false;
   const cover = (on) => { if (covering !== on) { covering = on; root.classList.toggle("room-covers", on); } };
   let ready = false, loads = [];
+  /* A phone opened by a link further down (/#talk) builds no room until it is known where it landed: the jump there can
+     come after the room's first run, which then built the room, pictures and all, for a place the reader never saw. It
+     has landed once the page has loaded, or as soon as the reader touches it. /#moon is not one of these: the room's
+     last frame is what is on the screen there */
+  let arriving = SM.COLUMN.matches && location.hash.length > 1 && location.hash !== "#moon";
+  if (arriving) {
+    const INPUTS = ["wheel", "touchstart", "keydown", "pointerdown"];
+    const arrived = () => { if (!arriving) return; arriving = false; INPUTS.forEach((t) => removeEventListener(t, arrived, true)); run(); };
+    const soon = () => requestAnimationFrame(() => requestAnimationFrame(arrived));
+    if (document.readyState === "complete") soon(); else addEventListener("load", soon, { once: true });
+    INPUTS.forEach((t) => addEventListener(t, arrived, { capture: true, passive: true }));
+  }
   const run = () => {
     if (!SM.where(sec).h) {   // the section's height as the scroll keeps it, so no layout each frame
       if (spoke) { spoke = false; hero.dataset.hint = REST; SM.say(); document.body.classList.remove("in-room"); inRoom = false; }
       showing(false); inView = false; cover(false); return;
     }
     if (!ready) return;
+    if (arriving && !built) { showing(false); inView = false; cover(false); return; }
     // on a phone the room is not built while the page is more than a screen past it (takeDown, below)
     if (!built && SM.COLUMN.matches) { if (!UNIT) stageSize(); if (scrollT() > SPAN + 1) { showing(false); inView = false; cover(false); return; } }
     build();
@@ -933,7 +952,8 @@
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 400 }) : (fn) => setTimeout(fn, 200);
   SM.roomReady = new Promise((done) => requestAnimationFrame(() => idle(() => {
     ready = true; run();
-    const imgs = $$("img", host).filter((im) => !im.complete).map((im) => new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); }));
+    // the moon is not on the first screen: it rises in the window well into the scroll, so nobody waits for it
+    const imgs = $$("img", host).filter((im) => !im.complete && !im.closest(".rm-moon")).map((im) => new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); }));
     Promise.all([...loads, ...imgs]).then(done, done);
   })));
   let rz = 0;
