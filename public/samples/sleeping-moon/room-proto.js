@@ -132,6 +132,9 @@
   /** the share of its size a layer showing a picture w CSS pixels wide is laid out at, so it holds no more than the
       picture's own px pixels at the screen's density (never more than its full size) */
   const lean = (w, px) => Math.min(1, px / (w * (devicePixelRatio || 1)));
+  /** the far sky (.rm-sky, room-proto.css) laid out lean too: one of the screen's own pixels to each of its picture's, and
+      scaled up by that much more, so a screen at three times density keeps a sheet of 6MB for it rather than one of 58MB */
+  const leanSky = () => { const w = Math.round(1600 * lean(1600, 1600)), k = 1600 / w; return k > 1 ? `width:${w}px;height:${(1000 / k).toFixed(2)}px;transform:translate3d(-800px,-500px,-3400px) scale(${(5 * k).toFixed(4)})` : ""; };
   /* Every plane is a bitmap picture, not live drawing. A 3D layer that holds drawing is redrawn by iPhone Safari at the
      size it takes on the screen, and as the camera pushes through the window the walls and the floor fill several
      screens: drawn at that size at three times density they came to well over a gigabyte, and the tab crashed just
@@ -395,7 +398,7 @@
     const bs = r.r * 0.8;
     host.innerHTML = `<div class="rm-view" aria-hidden="true" style="width:${vw}px;height:${vh}px;perspective:${P}px">
         <div class="rm-world">
-          <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high">
+          <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high" style="${leanSky()}">
           <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt=""></span></div>
           ${set.blender ? blenderPlanes(set) : planes(set)}
           ${set.items.map(piece).join("")}
