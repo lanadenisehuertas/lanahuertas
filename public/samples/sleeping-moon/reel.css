@@ -107,6 +107,7 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
   .s-row { top: calc(7.4 * var(--u)); height: calc(42 * var(--u)); display: block; }
   .s-row > .pk-card, .s-row > .s-piece { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
   .s-row > .spare { display: none; }
+  #brands .pk-name { font-size: clamp(28px, calc(3.1 * var(--u)), 50px); }
   .holder { left: calc(50% - 40 * var(--u)); top: calc(50% + 13.8 * var(--u)); translate: none; width: calc(21 * var(--u)); height: calc(5.45 * var(--u)); }
   .h-pk { width: calc(2.6 * var(--u)); min-width: 24px; margin-left: calc((17.8 * var(--u) - 2.6 * var(--u)) / (var(--n, 10) - 1) - 2.6 * var(--u));
     transform: translate3d(0, calc(var(--up) * -1.6 * var(--u)), 0) rotate(calc((var(--i) - (var(--n, 10) - 1) / 2) * 1.3deg * var(--up))); }
