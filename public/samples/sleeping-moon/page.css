@@ -50,6 +50,10 @@
 /* the stars keep to the sides, so none is ever drawn through the words */
 .cv .sky .field { -webkit-mask: linear-gradient(90deg, #000, #000 calc(50% - 520px), transparent calc(50% - 500px), transparent calc(50% + 500px), #000 calc(50% + 520px)); mask: linear-gradient(90deg, #000, #000 calc(50% - 520px), transparent calc(50% - 500px), transparent calc(50% + 500px), #000 calc(50% + 520px)); }
 .cv main { gap: 56px; width: min(100% - 32px, 980px); }
+/* Full portfolio: the PDF's pages, one under another, as large as the window allows */
+.works main { width: min(100% - 32px, 1600px); gap: clamp(32px, 6vh, 64px); }
+.works .pages { list-style: none; display: grid; gap: clamp(12px, 2vw, 24px); }
+.works .pages img { display: block; width: 100%; height: auto; background: #111; }
 .reach { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .reach a, .jobs h3 a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .reach a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }

@@ -1188,6 +1188,53 @@ const DATA = {
    "ink": "#fef7ee"
   },
   {
+   "id": "us-here",
+   "t": "Us, Here",
+   "tag": "A private app for two",
+   "year": "2026",
+   "kind": "phone",
+   "p": "A phone app for one couple: a photo each every day, a song, one question a day, a shared gallery of kept days, promises, and a map of where it all happened.",
+   "more": "A private, phone-first web app for one couple. Each person takes a photo a day and sees the other's only after sending theirs. They can send a song, answer one question a day, leave notes and small asks, keep promises, and dress each other's character. Kept days go into a shared gallery and onto a map that plays your story back. It has a home-screen widget on Android. The preview runs on made-up people and photos.",
+   "role": "Design and full-stack",
+   "stack": [
+    "JavaScript",
+    "Supabase",
+    "Leaflet",
+    "Android widget"
+   ],
+   "href": "https://us-here-blond.vercel.app/#peek",
+   "cta": "Open the preview",
+   "shots": [
+    [
+     "/work/us-here/today.webp",
+     500,
+     1082
+    ],
+    [
+     "/work/us-here/days.webp",
+     500,
+     1082
+    ],
+    [
+     "/work/us-here/map.webp",
+     500,
+     1082
+    ],
+    [
+     "/work/us-here/promises.webp",
+     500,
+     1082
+    ],
+    [
+     "/work/us-here/us.webp",
+     500,
+     1082
+    ]
+   ],
+   "ground": "#25103f",
+   "ink": "#ffc9b5"
+  },
+  {
    "id": "algebrawl",
    "t": "Algebrawl",
    "tag": "A pixel-art math battle arena",
@@ -1231,32 +1278,45 @@ const DATA = {
    "ink": "#f5a895"
   },
   {
-   "id": "debt-ledger",
-   "t": "Debt Payoff Ledger",
-   "tag": "A weekly allocator for students",
+   "id": "money-tracker",
+   "t": "Money Tracker",
+   "tag": "What is left, in every account",
    "year": "2026",
    "kind": "phone",
-   "p": "A student budget app that sets aside food and school money from a weekly allowance, then puts the rest toward whichever debt is due soonest.",
-   "more": "A student budget app: it sets aside food and school money from a weekly allowance, then puts the rest toward whichever debt is due soonest. Rebuilt from a one-file prototype into a tested Next.js app, with the original look refined into a token-based design system. Local-first and private by default.",
+   "p": "A private money tracker for one person: what is left in each bank account and e-wallet, and where the money went. Bank alert texts and emails keep the balances up to date, so it never asks for a bank login.",
+   "more": "A private money tracker for one person, as a web app and an iPhone widget. It shows what is left in each bank account, e-wallet and card, and where the money went this month. Balances follow the bank's own alert texts and emails, so it never asks for a bank login; when it is not sure what an alert means, it puts it in Review instead of guessing. The phone gets a notification when money moves. Money is counted in whole centavos everywhere. These screens use made-up data.",
    "role": "Design and full-stack",
    "stack": [
     "Next.js",
     "TypeScript",
-    "Tailwind",
-    "Vitest"
+    "Postgres",
+    "Web Push"
    ],
-   "href": "https://debt-ledger-puce.vercel.app/",
-   "cta": "Visit the live site",
    "shots": [
     [
-     "/work/shot-debtledger.webp",
+     "/work/money-tracker/home.webp",
      500,
-     1140
+     1084
+    ],
+    [
+     "/work/money-tracker/history.webp",
+     500,
+     1084
+    ],
+    [
+     "/work/money-tracker/add.webp",
+     500,
+     1084
+    ],
+    [
+     "/work/money-tracker/account.webp",
+     500,
+     1084
     ]
    ],
    "backdrop": "/art/backdrops/code-debt-ledger.webp",
-   "ground": "#1d1c0e",
-   "ink": "#faf9ef"
+   "ground": "#141a36",
+   "ink": "#dfe6ff"
   }
  ]
 };
