@@ -527,6 +527,25 @@ const SM = (() => {
     $$(".pic", scope).forEach((p) => p._bm?.putAway(v));
     $$("img:not(.full)", scope).forEach((im) => (v ? emptyOut(im) : giveBack(im)));
   };
+  /** the 480 px copy of a picture (scripts/moon/variants.py) */
+  const small = (src) => `/samples/sleeping-moon/art/w/${src.replace(/^\//, "").replace(/\.webp$/, "-480.webp")}`;
+  /** Pictures just put on the page: each gets its preview behind it (pics.js), a soft blur of its own colours that is part
+      of the page and so is there from the first frame, until its file is. Bitmaps draw their own first look, so only the
+      ones that open wide awake are given one. A brand's pieces are also offered at half size, for screens that show them
+      no larger. Call it before the plate is put on the page, so nothing is fetched twice. */
+  const dress = (scope) => {
+    if (typeof PICS === "undefined") return;
+    $$("img, video", scope).forEach((el) => {
+      const src = el.getAttribute(el.tagName === "IMG" ? "src" : "poster") || el.dataset.poster || "";
+      if (el.matches(".s-piece img:not([srcset])") && +el.getAttribute("width") > 480) {
+        el.sizes = "(max-width: 760px) 62vw, (max-aspect-ratio: 1/1) 62vw, (max-height: 500px) 62vw, 28vw";
+        el.srcset = `${small(src)} 480w, ${src} ${el.getAttribute("width")}w`;
+      }
+      const look = PICS[src.replace(/^\/work\/|(-sm)?\.webp$/g, "")], pic = el.closest(".pic");
+      if (!look || (pic && !pic.matches(".pk-win, .po-sheet"))) return;
+      (pic || el).style.background = `url("data:image/bmp;base64,${PICS[""]}${look}") 0 0 / 100% 100%`;
+    });
+  };
   /** run fn once, as soon as el (or the stop it sits in) is within a screen of the window: rooms far down the page
       fetch and build their pictures then, not while the first screen is still arriving */
   const whenNear = (el, fn) => {
@@ -1533,5 +1552,5 @@ const SM = (() => {
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, scene, afterOpen, built, lateReady, whenIdle, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, scene, afterOpen, built, lateReady, whenIdle, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

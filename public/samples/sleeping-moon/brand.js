@@ -79,6 +79,7 @@
     const F = f.toFixed(3);
     if (bw._f !== F) { bw._f = F; bw.style.setProperty("--f", F); }
   });
+  SM.dress($("#page"));
   SM.pictures($("#page"));
   $("#kv").addEventListener("click", () => SM.view(list, 0));
   $$(".piece").forEach((p) => p.addEventListener("click", () => SM.view(list, +p.dataset.i)));

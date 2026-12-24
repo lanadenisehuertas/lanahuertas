@@ -68,6 +68,7 @@
         ${SM.steps("poster")}
       </div>
     </div>`;
+    SM.dress(pm);
     const room = $(".po", pm), win = $(".po-win", pm), track = $(".po-track", pm), hangs = $$(".po-hang", pm), focus = $(".po-focus", pm), words = $(".po-text", pm), line = $(".po-line", pm);
     const bms = SM.pictures(pm).filter((b) => b.pic.classList.contains("po-sheet"));
     // every sheet is whole as soon as it is built; which of them are built is up to how near they are along the line
@@ -218,6 +219,7 @@
         </div>
       </div>
     </div>`;
+    SM.dress(fm);
     const room = $(".fr", fm), frames = $$(".fr-frame", fm), clips = $$(".clip", fm), lanes = $(".lanes", fm), head = $(".playhead", fm), tc = $(".fr-tc .tc", fm), words = $(".fr-text", fm);
     const bms = SM.pictures(fm);
     const reheight = pin(films, () => n * STEP + 1);
@@ -503,7 +505,7 @@
       const f = FILMS[p.id], shape = f.shape;
       const world = SM.world(p.ground, p.ink);
       return {
-        name: p.t, ground: world.ground, ink: world.ink, backdrop: p.backdrop,
+        name: p.t, ground: world.ground, ink: world.ink, backdrop: p.backdrop && SM.small(p.backdrop),   // drawn on a canvas a couple of hundred cells across, never shown itself
         board: () => `<div class="r-board app ${shape}" id="app-${p.id}" style="--a-ink:${world.ink}">
           <div class="r-glow" aria-hidden="true"></div>
           <div class="pk-text">

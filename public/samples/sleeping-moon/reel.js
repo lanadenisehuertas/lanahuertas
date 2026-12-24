@@ -93,6 +93,7 @@
       el.style.cssText = `--ground:${it.ground};--ink:${it.ink};--text:${TEXT};--mark:#fff1c9;--rule:${mix(it.ground, it.ink, 0.55)};z-index:${i + 1};visibility:hidden`;
       el.setAttribute("aria-label", `${it.name}, ${i + 1} of ${n}`);
       el.innerHTML = `${it.scene ? SM.scene(it.scene) : it.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(it.ground, it.ink, 0.2)};--pos:50% 50%" aria-hidden="true"><img class="full" loading="lazy" src="${it.backdrop}" width="1536" height="1024" alt=""></span>` : ""}${it.scene ? "" : `<i class="r-fall" aria-hidden="true"></i>`}${it.board(i, n)}`;
+      SM.dress(el);
       stage.append(el);
       plates[i] = el;
       el._ground = it.ground;
