@@ -719,6 +719,28 @@ const SM = (() => {
   addEventListener("resize", () => { moved = true; target = Math.min(target, maxY()); kick(); });
   /** register a function that runs every frame the page moves; returns a way to remove it */
   const scrub = (fn) => { scrubs.add(fn); kick(); return () => scrubs.delete(fn); };
+  /* a handover is never left half done: when the page comes to rest in the middle of one, it goes on, the way it was
+     going, to where the work is whole again. rest(dir) says where that is (a place in the page), or null where the
+     scroll already rests on a whole work. It waits a moment first, and any new move of the visitor's calls it off */
+  const rests = new Map();
+  const settle = (stop, rest) => rests.set(stop, rest);
+  let settleT = 0, way = 1, wayY = 0;
+  scrub(() => { const y = readY(); if (Math.abs(y - wayY) > 1) { way = y > wayY ? 1 : -1; wayY = y; } });
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((t) => addEventListener(t, () => clearTimeout(settleT), { passive: true, capture: true }));
+  addEventListener("scrollend", (e) => {
+    if (e.target !== document) return;
+    clearTimeout(settleT);
+    settleT = setTimeout(() => {
+      if (travelling || document.querySelector("dialog[open]")) return;
+      for (const [stop, rest] of rests) {
+        const w = where(stop);
+        if (w.top > 0 || w.bottom < w.vh) continue;
+        const y = rest(way, w);
+        if (y !== null && Math.abs(y - readY()) > 2) glide(y);
+        return;
+      }
+    }, 180);
+  });
   // the letters' glow follows the page as it moves under a still pointer (see lettersAt)
   if (HOVER) {
     measures.add(() => { lettersRead = lettersAt(); });
@@ -1482,5 +1504,5 @@ const SM = (() => {
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, scene, afterOpen, built, lateReady, whenIdle, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, scene, afterOpen, built, lateReady, whenIdle, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

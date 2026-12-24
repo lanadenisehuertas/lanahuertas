@@ -245,6 +245,13 @@
       opts.onScrub?.(q, base, cover);
     };
     SM.scrub(update);
+    // stopped between two works, the page goes on to the one it was heading for (SM.settle)
+    SM.settle(stop, (dir, w) => {
+      if (pg?.on || stacked()) return null;
+      const q = -w.top / (STEP * w.vh), b = Math.floor(q), c = (q - b - CV[0]) / CV[1];
+      if (q <= 0 || q >= n - 1 || c < 0.06 || c >= 1) return null;
+      return SM.y + w.top + (b + CV[0] + (dir > 0 ? CV[1] + 0.01 : -0.01)) * STEP * w.vh;
+    });
     // stacked, every plate is in the page from the start, so nothing below the stop moves when the later ones are built
     const buildAll = () => { if (stacked()) for (let k = 0; k < n; k++) make(k); };
     // when the stack is left (a phone turned to landscape, a window widened), every plate goes back to waiting, so the
