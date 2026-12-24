@@ -346,6 +346,10 @@
     const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
     const pauseIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10"/></svg>`, playIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2l9 5-9 5z"/></svg>`;
     let paused = false;
+    /* the two longest recordings also come 720 wide, at about two thirds of the bytes, for a phone, which shows them no
+       larger than a playing card */
+    const hand = matchMedia("(pointer: coarse) and (max-width: 600px)");
+    const LIGHT = Object.fromEntries(["psyclick-trailer-20261216", "drc-landing-20261223"].map((n) => [`loops/${n}.mp4`, `loops/${n}-720.mp4`]));
     /** the film plays on the current plate only, while its tab is the one open and it is not paused; quiet mode keeps
         the still. The landing page's recording plays only while its own tab is open */
     const seen = new IntersectionObserver((es) => { es.forEach((e) => (e.target._seen = e.isIntersecting)); play(); }, { rootMargin: "10% 0px" });
@@ -366,7 +370,7 @@
           one keeps a media player alive (a phone closes a page that holds many) */
       const run = (v, go) => {
         if (!v) return;
-        if (go && !v.getAttribute("src")) { v.muted = true; v.src = v.dataset.src; }
+        if (go && !v.getAttribute("src")) { v.muted = true; v.src = (hand.matches && LIGHT[v.dataset.src]) || v.dataset.src; }
         if (go && v.paused) v.play().catch(() => {});
         else if (!go && v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); }
       };
