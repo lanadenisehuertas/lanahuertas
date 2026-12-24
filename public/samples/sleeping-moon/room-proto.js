@@ -396,7 +396,7 @@
     host.innerHTML = `<div class="rm-view" aria-hidden="true" style="width:${vw}px;height:${vh}px;perspective:${P}px">
         <div class="rm-world">
           <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high">
-          <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt=""></span></div>
+          <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt="" fetchpriority="low"></span></div>
           ${set.blender ? blenderPlanes(set) : planes(set)}
           ${set.items.map(piece).join("")}
           <div class="rm-circle" style="width:${r.r * 3}px;height:${r.r * 3}px">
@@ -437,8 +437,8 @@
     rasterize();
     for (const [id] of set.items) if (!SIX.includes(id)) place(els[id], pos[id], 0);
     pics = SM.pictures(host);
-    loads = [];
-    pics.forEach((b) => { const l = b.load().then(() => b.setShow(1)).catch(() => {}); if (!b.pic.closest(".rm-moon")) loads.push(l); });
+    // under the loading veil a drawing is simply there; one that is ready only after the page has opened draws itself in
+    pics.forEach((b) => b.load().then(() => (document.documentElement.classList.contains("loading") ? b.setShow(1) : b.to("show", 1, 420))).catch(() => {}));
     awake.forEach((id) => SM.bitmap(els[id])?.wakeUp(0));
     SIX.forEach((id) => {
       els[id].addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") wake(id); });
@@ -880,7 +880,7 @@
      depth-proto.js, magic-proto.js), so a frame of the room costs nothing on the pages under it */
   let covering = false;
   const cover = (on) => { if (covering !== on) { covering = on; root.classList.toggle("room-covers", on); } };
-  let ready = false, loads = [];
+  let ready = false;
   /* A phone opened by a link further down (/#talk) builds no room until it is known where it landed: the jump there can
      come after the room's first run, which then built the room, pictures and all, for a place the reader never saw. It
      has landed once the page has loaded, or as soon as the reader touches it. /#moon is not one of these: the room's
@@ -936,7 +936,7 @@
     [sharp, soft, echo].forEach((c) => { if (c) c.width = c.height = 0; });
     host.textContent = "";
     while (blobs.length) URL.revokeObjectURL(blobs.pop());
-    built = ""; els = {}; pics = []; loads = []; blooms = []; roleCh = []; roleN = -1; lastSpell = -1; softFor = -1;
+    built = ""; els = {}; pics = []; blooms = []; roleCh = []; roleN = -1; lastSpell = -1; softFor = -1;
     fades = { near: [], lines: [], shades: [], room: [] };
     view = world = words = night = circle = flash = vig = sky = moon = skip = beam = glassEl = null;
     echo = echoG = sharp = soft = cctx = null; echoOn = false;
@@ -947,14 +947,14 @@
   $("#quiet")?.addEventListener("click", () => requestAnimationFrame(run));
   /* the room is built once the page has painted its first frame and the browser has a moment to spare (or after at most
      four tenths of a second), so the first screen's own work is not held up by the room's pictures. The loading veil
-     waits for the room (SM.roomReady, magic-proto.js) as it waits for the first screen's pictures, so the room is
-     standing, pictures and all, before the page is first seen */
+     waits for the room (SM.roomReady, magic-proto.js), its walls, window and furniture, so the room is standing before
+     the page is first seen. It does not wait for the six drawings in it: fetched and built one after another, they held
+     a slow phone at the veil after everything else was there */
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 400 }) : (fn) => setTimeout(fn, 200);
   SM.roomReady = new Promise((done) => requestAnimationFrame(() => idle(() => {
     ready = true; run();
-    // the moon is not on the first screen: it rises in the window well into the scroll, so nobody waits for it
-    const imgs = $$("img", host).filter((im) => !im.complete && !im.closest(".rm-moon")).map((im) => new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); }));
-    Promise.all([...loads, ...imgs]).then(done, done);
+    const imgs = $$("img", host).filter((im) => !im.complete && !im.closest(".pic")).map((im) => new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); }));
+    Promise.all(imgs).then(done, done);
   })));
   let rz = 0;
   // (a room taken down on a phone is left down: run builds it again if the page is near it)

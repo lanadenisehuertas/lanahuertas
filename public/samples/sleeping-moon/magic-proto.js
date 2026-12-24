@@ -45,7 +45,9 @@
       // come further apart, each frame goes as far as the frames it missed would have, so the veil is not held longer
       // than it needs to be (never less than a seventh, so on a faster screen it fills as it always has)
       const dt = last ? Math.min(100, now - last) : 16.7; last = now;
-      shown += (goal - shown) * Math.max(0.14, 1 - Math.pow(0.86, dt / 16.7));
+      // (and twice as fast once everything is there: the page is ready, and only the moon is left to fill)
+      const pace = goal === 1 ? 0.7 : 0.86;
+      shown += (goal - shown) * Math.max(1 - pace, 1 - Math.pow(pace, dt / 16.7));
       if (goal === 1 && shown > 0.985) shown = 1;
       const f = Math.round(shown * 12) / 12;
       if (f !== lastF) { lastF = f; moon.innerHTML = SM.moonSvg(Math.max(0.04, f)); letters.forEach((l, i) => l.classList.toggle("lit", i < Math.round(shown * letters.length))); }
