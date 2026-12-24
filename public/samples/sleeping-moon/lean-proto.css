@@ -77,3 +77,5 @@ main > .stop:not(.products) .steps .tally { font-size: 15px; color: color-mix(in
   /* the six pictures carry their own names, so the line under them goes */
   .door-hint { display: none; }
 }
+
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) { .talk .t-links { display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; column-gap: 28px; } }

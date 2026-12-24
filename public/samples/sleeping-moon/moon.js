@@ -1475,7 +1475,7 @@ const SM = (() => {
   const lateSoon = () => {
     lates.push(...$$("script[data-late]").filter((s) => !lates.includes(s)));
     if (!lates.length) return lateDone();
-    ["products", "about", "talk"].forEach((id) => { const s = document.getElementById(id); if (s) whenNear(s, runLate); });
+    ["films", "about", "talk"].forEach((id) => { const s = document.getElementById(id); if (s) whenNear(s, runLate); });
     waiting.push(runLate);
   };
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", lateSoon) : lateSoon();

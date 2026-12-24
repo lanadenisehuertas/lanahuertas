@@ -119,10 +119,10 @@
   const first = (im) => (Array.isArray(im) ? (Array.isArray(im[0]) ? im[0] : im) : null);
   // each room says in plain words what is in it, so the chart reads as the site's table of contents
   const ROOMS = [
+    { id: "products", name: "Products", what: "Apps and sites I designed and built", items: D.products.map((p) => ({ t: p.t, im: first(p.shots), c: p.ink })) },
     { id: "brands", name: "Brands", what: "Event identities and social campaigns", items: D.brands.map((b) => ({ t: b.name, im: first(b.imgs), c: b.ink })) },
     { id: "posters", name: "Posters", what: "Single posters for events and causes", items: D.posters.map((p) => ({ t: p.t, im: first(p.img), c: p.ink })) },
     { id: "films", name: "Films", what: "Trailers, short films and edits", items: D.films.map((f) => ({ t: f.t, im: first(f.img) })) },
-    { id: "products", name: "Products", what: "Apps and sites I designed and built", items: D.products.map((p) => ({ t: p.t, im: first(p.shots), c: p.ink })) },
     { id: "about", name: "About", what: "Who I am, my studies and the tools I use", items: [] },
     { id: "talk", name: "Contact", what: "Write to me, or leave a star in the sky", items: [] },
   ];
@@ -132,7 +132,7 @@
   const group = (r) => `<div><button class="at-room" type="button" data-room="${r.id}" aria-describedby="at-d-${r.id}">${r.name}</button><p class="at-what" id="at-d-${r.id}">${r.what}${r.items.length ? ` (${r.items.length})` : ""}</p>${r.items.length ? `<ul>${r.items.map((w, i) =>
     `<li><button class="at-w" type="button" data-room="${r.id}" data-i="${i}" style="--c:${w.c || "#b9a2ff"}"><i></i>${esc(w.t)}</button></li>`).join("")}</ul>` : ""}</div>`;
   atlas.innerHTML = `<div class="stars" aria-hidden="true"></div>
-    <div class="at-top"><h2 id="at-h" tabindex="-1">All work</h2><p id="at-lead">${ALL} pieces. Pick one to go straight to it.</p><button class="btn at-close" type="button">Close</button></div>
+    <div class="at-top"><h2 id="at-h" tabindex="-1">Index</h2><p id="at-lead">${ALL} pieces. Pick one to go straight to it.</p><button class="btn at-close" type="button">Close</button></div>
     <div class="at-map">${group(ROOMS[0])}${group(ROOMS[1])}${group(ROOMS[2])}<div>${ROOMS.slice(3).map(group).join("")}</div></div>
     <div class="at-peek" aria-hidden="true"><img alt="" width="720" height="900"></div>`;
   document.body.append(atlas);
@@ -163,8 +163,8 @@
   // ways in: the masthead and the phone menu
   const tools = $(".tools");
   // the way in is named for what it holds ("All work"); the chart it opens says it is the star chart
-  tools?.insertAdjacentHTML("afterbegin", `<button class="chart-btn" type="button" aria-haspopup="dialog" aria-label="All work: every piece on this site, in one list">All work</button>`);
-  $(".route")?.insertAdjacentHTML("beforeend", `<a class="chart-link" href="#" role="button">All work</a>`);
+  tools?.insertAdjacentHTML("afterbegin", `<button class="chart-btn" type="button" aria-haspopup="dialog" aria-label="Index: every piece on this site, in one list">Index</button>`);
+  $(".route")?.insertAdjacentHTML("beforeend", `<a class="chart-link" href="#" role="button">Index</a>`);
   $$(".chart-btn, .chart-link").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openChart(); }));
   // Contact, while the room is open, travels there like the route's own link does later
   $("#t-talk")?.addEventListener("click", (e) => { e.preventDefault(); SM.travel("talk", { x: e.clientX, y: e.clientY }); });

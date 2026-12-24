@@ -44,7 +44,7 @@
   /* the pictures: [width, height] of each file */
   const IMG = { "frame-line": [2560, 1440], "frame-tall-line": [1296, 2400], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
-  const SIX = ["brands", "posters", "films", "products", "about", "contact"];
+  const SIX = ["products", "brands", "posters", "films", "about", "contact"];
   const SRC = (k) => (SIX.includes(k) ? `art/px/c_${k}.webp` : `art/room/${k}.webp`);
   const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the dial's place j, as in spell-proto.js
   /* what Lana does, in the room's two lines. It sleeps like everything else, in a 1-bit cut of the type (the finer of
@@ -409,7 +409,7 @@
       <canvas class="rm-echo" aria-hidden="true"></canvas>
       <i class="rm-vig" aria-hidden="true"></i><i class="rm-flash" aria-hidden="true"></i>
       <div class="rm-night" aria-hidden="true"></div>
-      <div class="rm-ways"><button class="go rm-all" type="button">See all work</button><a class="go rm-skip" href="#moon">Skip the intro</a></div>`;
+      <div class="rm-ways"><a class="go rm-all" href="/works">Full portfolio</a><a class="go rm-skip" href="#moon">Skip the intro</a></div>`;
     beam = $(".rm-beam", host);
     view = $(".rm-view", host); world = $(".rm-world", host); words = $(".rm-words", host); night = $(".rm-night", host);
     circle = $(".rm-circle", host); flash = $(".rm-flash", host); vig = $(".rm-vig", host);
@@ -944,8 +944,8 @@
      the first door; a click or a tap leaves the doors asleep, so the stop is seen as it rests, with the name whole (a
      focused door wakes and lends the name its own word) */
   host.addEventListener("click", (e) => {
-    // the other way past the room: the star chart, every work in one list (magic-proto.js)
-    if (e.target.closest(".rm-all")) { SM.chart?.(); return; }
+    // the other way past the room: the plain page of every work, a link of its own
+    if (e.target.closest(".rm-all")) return;
     // each of the six things in the room opens its own stop (the contact's stop is #talk), through the same iris as
     // the masthead's names, from where it was clicked
     const it = e.target.closest(".rm-six");

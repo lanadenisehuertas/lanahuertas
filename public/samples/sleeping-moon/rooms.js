@@ -45,7 +45,7 @@
      clicking another draws the line to it. */
   const pm = $("#m-posters"), posters = $("#posters");
   if (pm && typeof DATA !== "undefined") {
-    const P = DATA.posters, n = P.length, STEP = 0.9;
+    const P = DATA.posters, n = P.length, STEP = 0.62;
     // who it was for and the year, without the year again when the title already ends with it ("CS Night 2026")
     // the year is added only when neither the title nor the maker already says it ("CS Expo 2026, 2026")
     const meta = (p) => (String(p.t).includes(String(p.y)) || String(p.m).includes(String(p.y)) ? p.m : `${p.m}, ${p.y}`);
@@ -160,7 +160,7 @@
      Clicking a clip moves the playhead to it. */
   const fm = $("#m-films"), films = $("#films");
   if (fm && typeof DATA !== "undefined") {
-    const F = DATA.films, n = F.length, STEP = 0.9;
+    const F = DATA.films, n = F.length, STEP = 0.62;
     const secs = F.map((f) => { const [m, s] = f.d.split(":").map(Number); return m * 60 + s; });
     const starts = secs.map((_, i) => secs.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[n - 1] + secs[n - 1];
     const tcs = (t) => { const s = Math.floor(t), f = Math.min(23, Math.floor((t - s) * 24)); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f)}`; };

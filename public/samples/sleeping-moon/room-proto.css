@@ -27,9 +27,12 @@
 /* while the room is open the masthead says whose it is, and keeps Contact and the CV within reach: the route that
    carries them later is not shown yet. Past the room the almanac's own title comes back */
 .issue b { font-weight: 400; }
-.issue .who, .t-in { display: none; }
+.issue .who, .issue .role, .t-in { display: none; }
 .in-intro .issue .who { display: inline; font: 400 26px/1 "Redaction", Georgia, serif; color: var(--mark); }
 .in-intro .issue .alm { display: none; }
+/* the job, under the name, from the first screen */
+.in-intro .issue { position: relative; }
+.in-intro .issue .role { display: block; position: absolute; left: 0; top: calc(100% + 8px); white-space: nowrap; font: 400 17px/1.3 var(--body); color: var(--text); }
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
   .in-intro .t-in { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
   .t-in:hover { color: var(--mark); }

@@ -38,9 +38,9 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 /* ---------- III Films: the monitor and the timeline ---------- */
 .fr { position: relative; width: calc(100 * var(--u)); height: calc(62.5 * var(--u)); }
 .fr > * { position: absolute; }
-.fr-text { left: calc(10 * var(--u)); top: calc(8 * var(--u)); width: calc(22 * var(--u)); }
+.fr-text { left: calc(73 * var(--u)); top: calc(7 * var(--u)); width: calc(21 * var(--u)); }
 .fr-text .go svg { width: 14px; height: 14px; }
-.fr-mon { left: calc(36 * var(--u)); top: calc(6.4 * var(--u)); width: calc(54 * var(--u)); display: grid; gap: calc(0.8 * var(--u)); }
+.fr-mon { left: calc(10 * var(--u)); top: calc(6.4 * var(--u)); width: calc(60 * var(--u)); display: grid; gap: calc(0.8 * var(--u)); }
 /* the monitor: every film's frame in one cell; the current one shows, the next blooms in at the cut (SM.bloom) */
 .fr-screen { position: relative; aspect-ratio: 16 / 9; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; background: #000; }
 .fr-frame { position: relative; grid-area: 1 / 1; display: block; width: 100%; height: 100%; transform-origin: 50% 45%; }
@@ -48,7 +48,7 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 /* the timecode counts with the scroll; each digit keeps its own width so the line never jitters */
 .fr-tc { display: flex; white-space: nowrap; justify-content: end; align-items: baseline; gap: 12px; font: 400 16px/1 var(--lab); color: var(--text); }
 .fr-tc .tc { font: 400 clamp(22px, calc(2 * var(--u)), 30px) / 1 "Redaction", Georgia, serif; color: var(--mark); font-variant-numeric: tabular-nums; min-width: 9.6ch; text-align: right; }
-.fr-tl { left: calc(10 * var(--u)); right: calc(10 * var(--u)); top: calc(42 * var(--u)); display: grid; grid-template-columns: calc(3 * var(--u)) minmax(0, 1fr); column-gap: calc(0.8 * var(--u)); }
+.fr-tl { left: calc(10 * var(--u)); right: calc(10 * var(--u)); top: calc(44 * var(--u)); display: grid; grid-template-columns: calc(3 * var(--u)) minmax(0, 1fr); column-gap: calc(0.8 * var(--u)); }
 .tl-g, .lanes { display: grid; grid-template-rows: calc(2.4 * var(--u)) calc(6.4 * var(--u)) calc(3.2 * var(--u)); row-gap: calc(0.6 * var(--u)); }
 .tl-g { align-items: center; font: 400 16px/1 var(--lab); color: var(--text); }
 .lanes { position: relative; min-width: 0; }

@@ -69,7 +69,7 @@
      alone and whole, so wherever the scroll rests the work is resolved */
   const COVER = [0.58, 0.36];
   SM.reel = (stop, items, opts = {}) => {
-    const n = items.length, STEP = opts.step || 0.9;
+    const n = items.length, STEP = opts.step || 0.9, CV = opts.cover || COVER;
     const stage = $(".stage", stop);
     /* on a phone the reel is paged (SM.pager): one screen tall, moved by swipe, arrows and tabs rather than the scroll;
        opts.paged "all" builds every plate at once, for a room whose plates stand in one place at their own height */
@@ -212,7 +212,7 @@
       }
       const vh = w.vh, q = pg?.on ? pg.q : Math.min(n - 1, Math.max(0, -w.top / (STEP * vh)));
       const base = Math.min(n - 1, Math.floor(q)), frac = q - base;
-      const cover = base >= n - 1 ? 0 : clamp((frac - COVER[0]) / COVER[1]);
+      const cover = base >= n - 1 ? 0 : clamp((frac - CV[0]) / CV[1]);
       if (pg?.on && opts.paged === "all") for (let k = 0; k < n; k++) make(k);
       for (let k = base - 1; k <= base + 2; k++) make(k);
       const first = easeOut(clamp(w.arrive / 0.8));   // the first plate's work rises as the stop comes in
@@ -291,21 +291,26 @@
     const room = SM.reel(brands, B.map((b) => {
       const list = b.imgs.map(([, full, w, h], k) => ({ src: full, w, h, alt: `${b.name}, piece ${k + 1}`, cap: b.name }));
       const N = b.imgs.length, [kvs, , kw, kh] = b.imgs[0], more = b.imgs.slice(1, 5);
-      /* the row is laid out here, in board units (reel.css: 56.5u wide, 32u tall, 1.4u gaps): a piece stands at full
-         height when it fits; one that does not shares a column with the next at half height; what still does not fit
-         goes last, where fit() hides it on a desktop and the phone's scrolling row shows it */
-      const piece = ([src, , w, h], k) => `<button class="s-piece" type="button" data-k="${k + 1}" data-bloom style="--d:${k};aspect-ratio:${w} / ${h}" aria-label="Open piece ${k + 2} of ${N} large"><img src="${src}" width="${w}" height="${h}" alt="" loading="lazy"></button>`;
-      const RW = 56.5, RH = 32, G = 1.4, HALF = (RH - G) / 2;
-      const units = [], rest = [];
-      let x = (RH * kw) / kh + G, col = null;
-      more.forEach((m, k) => {
-        const a = m[2] / m[3], html = piece(m, k);
-        if (col && col.x + HALF * a <= RW) { col.items.push(html); x = Math.max(x, col.x + HALF * a + G); col = null; }
-        else if (x + RH * a <= RW) { units.push(html); x += RH * a + G; col = null; }
-        else if (x + HALF * a <= RW) { col = { x, items: [html] }; units.push(col); x += HALF * a + G; }
-        else rest.push(html);
-      });
-      const row = units.map((u) => (typeof u === "string" ? u : `<span class="s-col">${u.items.join("")}</span>`)).join("") + rest.join("");
+      /* the pictures make one block with straight edges, laid out here in board units (at most 56.5u by 42u), nothing
+         cropped: beside an upright key visual two pieces stand in a column as tall as it is; under a wide one the
+         pieces lie in a row as wide as it is. A phone shows every piece in a row that scrolls (reel.css) */
+      const MW = 56.5, MH = 42, G = 1.4, KA = kw / kh, box = (x, y, w, h) => [x, y, w, h].map((v, j) => `--${"xywh"[j]}:${v.toFixed(2)}`).join(";");
+      const ra = more.map((m) => m[2] / m[3]), spots = [];
+      let kvBox;
+      if (KA < 1.2) {
+        const use = ra.slice(0, 2), S = use.reduce((t, r) => t + 1 / r, 0), gaps = (use.length - 1) * G;
+        const H = Math.min(MH, (MW - G + gaps / S) / (KA + 1 / S)), c = (H - gaps) / S;
+        kvBox = box(0, 0, H * KA, H);
+        let y = 0;
+        use.forEach((r) => { spots.push(box(H * KA + G, y, c, c / r)); y += c / r + G; });
+      } else {
+        const S = ra.reduce((t, r) => t + r, 0), gaps = (ra.length - 1) * G;
+        const W = Math.min(MW, (MH - G + gaps / S) / (1 / KA + 1 / S)), h = (W - gaps) / S;
+        kvBox = box(0, 0, W, W / KA);
+        let x = 0;
+        ra.forEach((r) => { spots.push(box(x, W / KA + G, h * r, h)); x += h * r + G; });
+      }
+      const row = more.map(([src, full, w, h], k) => `<button class="s-piece${spots[k] ? "" : " spare"}" type="button" data-k="${k + 1}" data-bloom style="${spots[k] || ""};aspect-ratio:${w} / ${h}" aria-label="Open piece ${k + 2} of ${N} large"><img src="${src}" srcset="${src} 720w, ${full} 1600w" sizes="(max-width: 760px) 60vw, 24vw" width="${w}" height="${h}" alt="" loading="lazy"></button>`).join("");
       return {
         name: b.name, ground: b.ground, ink: b.ink, scene: b.slug,
         board: (i, n) => `<div class="r-board room">
@@ -318,7 +323,7 @@
             ${SM.steps("brand")}
           </div>
           <div class="s-row">
-            <button class="pk-card" type="button" style="aspect-ratio:${kw} / ${kh}" aria-label="Open the ${esc(b.name)} key visual large">
+            <button class="pk-card" type="button" style="${kvBox};aspect-ratio:${kw} / ${kh}" aria-label="Open the ${esc(b.name)} key visual large">
               <span class="pk-in">
                 <span class="pk-win pic box" data-kind="photo" data-enter="manual" data-still data-wake data-cell="1.4" data-bloom="0.5 0.96"><img class="full" loading="lazy" src="${kvs}" width="${kw}" height="${kh}" alt="${esc(b.name)}, the key visual"></span>
               </span>
@@ -338,22 +343,6 @@
           $(".pk-card", el).addEventListener("click", () => SM.view(list, 0));
           const strip = $(".s-row", el), pieces = $$(".s-piece", el);
           pieces.forEach((p) => p.addEventListener("click", () => SM.view(list, +p.dataset.k)));
-          /* only whole pubmats: a piece or a column that would be cut by the edge of the plate is left out */
-          const units = $$(":scope > .s-piece, :scope > .s-col", strip);
-          /* on phones the row scrolls sideways and shows every piece, so there is nothing to fit. Elsewhere: show all,
-             measure all, then hide; once per frame at most, and only when the row's width has changed or a picture
-             has come in */
-          let fitW = -1, fitReq = 0;
-          const fit = () => {
-            fitReq = 0;
-            if (SM.COLUMN.matches) return;
-            units.forEach((p) => (p.hidden = false));
-            const R = strip.getBoundingClientRect().right + 1, cut = units.map((p) => p.getBoundingClientRect().right > R);
-            units.forEach((p, k) => (p.hidden = cut[k]));
-          };
-          const refit = () => { if (!fitReq) fitReq = requestAnimationFrame(fit); };
-          pieces.forEach((p) => $("img", p).addEventListener("load", refit, { once: true }));
-          new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w !== fitW) { fitW = w; refit(); } }).observe(strip);
           /* on phones the row is the brand's own gallery: a swipe across it, or its two arrows, go from piece to piece
              (the pager leaves a swipe that starts on it alone); the brand's own arrows and the packets change brand */
           const items = [$(".pk-card", el), ...pieces], nav = $(".s-nav", el), cnt = $(".s-count span", nav);
@@ -383,7 +372,7 @@
           next.addEventListener("click", () => goTo(1));
         },
       };
-    }), { paged: true, onMake: () => aimSoon(), onScrub: (q) => lift(q), onChange: (i) => tint(i) });
+    }), { step: 0.62, cover: [0.5, 0.44], paged: true, onMake: () => aimSoon(), onScrub: (q) => lift(q), onChange: (i) => tint(i) });
 
     /* the holder: one packet per brand standing behind a carved rail, on the ground under the work; it stays while
        the worlds change */

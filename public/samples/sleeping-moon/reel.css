@@ -101,6 +101,17 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
 .h-name { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; white-space: nowrap; font: italic 400 17px/1 "Redaction", Georgia, serif; color: var(--mark); opacity: 0; }
 .h-pk.on .h-name { opacity: 1; }
 
+/* ---------- wide screens: the brand's pictures as one block (its places are worked out in reel.js), and the seed packets
+   as a small shelf under the words, so the work has the room ---------- */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .s-row { top: calc(7.4 * var(--u)); height: calc(42 * var(--u)); display: block; }
+  .s-row > .pk-card, .s-row > .s-piece { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+  .s-row > .spare { display: none; }
+  .holder { left: calc(50% - 40 * var(--u)); top: calc(50% + 13.8 * var(--u)); translate: none; width: calc(21 * var(--u)); height: calc(5.45 * var(--u)); }
+  .h-pk { width: calc(2.6 * var(--u)); min-width: 24px; margin-left: calc((17.8 * var(--u) - 2.6 * var(--u)) / (var(--n, 10) - 1) - 2.6 * var(--u));
+    transform: translate3d(0, calc(var(--up) * -1.6 * var(--u)), 0) rotate(calc((var(--i) - (var(--n, 10) - 1) / 2) * 1.3deg * var(--up))); }
+}
+
 /* ---------- phones and upright tablets: the plate as one column, the holder at the foot ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .r-glow { display: none; }
