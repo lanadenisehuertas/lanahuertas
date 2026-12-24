@@ -718,6 +718,7 @@ const SM = (() => {
   let parsed = document.readyState !== "loading";
   if (!parsed) document.addEventListener("DOMContentLoaded", () => { parsed = true; kick(); }, { once: true });
   const kick = () => { if (!frameReq && parsed) frameReq = requestAnimationFrame(frameLoop); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });   // a reader back from another tab: films take up again
   /** move the page to y: glides when it can; instant jumps at once */
   const glide = (y, instant) => {
     y = Math.max(0, Math.min(maxY(), y));

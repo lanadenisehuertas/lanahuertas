@@ -642,8 +642,8 @@
       else if (playing) start(playing);
     };
     SM.scrub(pick);
-    // a page left for another tab lets its loop go too, and takes it up again when the reader is back
+    // a page left for another tab lets its loop go too, and takes it up again when the reader is back (the page's next frame, moon.js)
     // (a hidden page draws no frames, so it is let go here rather than in the next one)
-    document.addEventListener("visibilitychange", () => { if (document.hidden) { near = false; pick(); } else SM.tick(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { near = false; pick(); } });
   });
 })();
