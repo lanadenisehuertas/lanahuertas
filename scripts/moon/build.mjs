@@ -36,7 +36,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SITE = join(ROOT, "public", "samples", "sleeping-moon");
 const DIST = join(SITE, "dist");
 const URL_BASE = "/samples/sleeping-moon/dist/";
-const PAGES = ["magic-proto.html", "brands-proto.html", "brand.html", "psyclick.html", "cv.html"];
+const PAGES = ["magic-proto.html", "brands-proto.html", "brand.html", "psyclick.html", "cv.html", "works.html"];
 const ESBUILD = "esbuild@0.24.2";
 
 // a relative url() in a stylesheet of the site folder, read from dist/ one folder down

@@ -305,8 +305,8 @@
         say: "Mark a period and the workouts follow it. Guided sets, meals and progress, all offline." },
       algebrawl: { shape: "desk", film: ["loops/algebrawl.mp4", "loops/algebrawl-poster.webp", 720, 450], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
         say: "Duel Gauss, Newton or Fibonacci. Each right answer lands a hit." },
-      "debt-ledger": { shape: "phone", film: ["loops/debt.mp4", "loops/debt-poster.webp", 780, 1688], alt: "Debt Payoff Ledger: an allowance of 3,200 pesos is entered, two debts are added, and the split sends 1,700 pesos to tuition.",
-        say: "Weekly allowance in. Food and school set aside, the rest to the nearest debt." },
+      "us-here": { shape: "phone", say: "A photo each, every day. Theirs shows once yours is in." },
+      "money-tracker": { shape: "phone", say: "What is left in every account, kept up to date by the bank's own alerts." },
     };
     const A = DATA.products.filter((p) => FILMS[p.id]), N = A.length, stage = $(".stage", products);
     const list3 = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0];
@@ -477,7 +477,7 @@
             <p class="a-role">${esc(p.role)}. ${esc(list3(p.stack.filter((t) => !p.role.toLowerCase().includes(t.toLowerCase()))))}.</p>
             <div class="acts">
               ${p.study ? `<a class="go" href="${p.study}">Read the case study</a>` : p.more ? `<button class="go cs" type="button" aria-expanded="false" aria-controls="say-${p.id}">Read more</button>` : ""}
-              <a class="go live" href="${p.href}" target="_blank" rel="noopener">${esc(p.cta)} ${ext}<span class="vh"> (opens a new tab)</span></a>
+              ${p.href ? `<a class="go live" href="${p.href}" target="_blank" rel="noopener">${esc(p.cta)} ${ext}<span class="vh"> (opens a new tab)</span></a>` : ""}
             </div>
             ${SM.steps("app")}
           </div>

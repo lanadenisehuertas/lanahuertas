@@ -40,6 +40,7 @@ const nextConfig: NextConfig = {
         { source: "/", destination: `${MOON}/magic-proto.html` },
         { source: "/psyclick", destination: `${MOON}/psyclick.html` },
         { source: "/cv", destination: `${MOON}/cv.html` },
+        { source: "/works", destination: `${MOON}/works.html` },
       ],
       afterFiles: [],
       fallback: [
@@ -62,6 +63,8 @@ const nextConfig: NextConfig = {
       { source: `${MOON}/loops/:path*`, headers: week },
       { source: "/samples/brand/fonts/:path*", headers: week },
       { source: "/work/:path*", headers: week },
+      // the Full portfolio pages sit in a folder named by date, so a new set of pages has new addresses
+      { source: "/works/:path*", headers: week },
       { source: "/art/:path*", headers: week },
       { source: "/loops/:path*", headers: week },
       { source: "/brand/fonts/:path*", headers: week },
