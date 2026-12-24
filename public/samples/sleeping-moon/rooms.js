@@ -95,7 +95,7 @@
       for (let k = from; k < to; k++) d += `${small || k === from ? `M${xs[k].toFixed(1)} ${y.toFixed(1)}` : ""} Q${((xs[k] + xs[k + 1]) / 2).toFixed(1)} ${(y + 2 * sag).toFixed(1)} ${xs[k + 1].toFixed(1)} ${y.toFixed(1)}`;
       const W = xs[to] - xs[from];
       line.setAttribute("viewBox", `${xs[from].toFixed(1)} 0 ${W.toFixed(1)} ${H.toFixed(0)}`);
-      line.style.cssText = `left:${(xs[from] - pad).toFixed(1)}px;width:${W.toFixed(1)}px;height:${H}px`;
+      line.style.cssText = `left:0;transform:translateX(${(xs[from] - pad).toFixed(1)}px);width:${W.toFixed(1)}px;height:${H}px`;
       $("path", line).setAttribute("d", d);
     };
     const caption = (i) => {

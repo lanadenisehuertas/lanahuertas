@@ -27,7 +27,8 @@
   const hero = document.querySelector("main > .hero");
   if (hero) new IntersectionObserver((es) => {
     const away = !es[es.length - 1].isIntersecting && SM.lean() && scrollY > innerHeight;
-    if (away) hero.style.setProperty("--hh", `${hero.offsetHeight}px`);
+    // the height held for it is that of what is in it, without its own padding, which it keeps
+    if (away) { const c = getComputedStyle(hero); hero.style.setProperty("--hh", `${hero.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)}px`); }
     hero.classList.toggle("far", away);
   }, { rootMargin: "150% 0px" }).observe(hero);
   // a phone turned on its side lays its stops out afresh, so their heights are read again

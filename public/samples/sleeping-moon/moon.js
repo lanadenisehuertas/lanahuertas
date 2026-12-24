@@ -104,7 +104,7 @@ const SM = (() => {
   };
 
   /* ====================================================================== bitmap */
-  const all = new Set(), near = new Set();
+  const all = new Set(), near = new Set(), inView = new Set();
   /* Each picture's size and place are read when the browser has just laid the page out and says they changed, and kept,
      so a build in the middle of a scroll asks the page nothing: asking laid the page out there and then. A picture that
      is skipped or hidden says nothing worth keeping (no size), and is read when it is built. A window that changes size
@@ -130,22 +130,30 @@ const SM = (() => {
      order, behind pictures from far down the page, they held the veil to its five seconds on a phone */
   const veiled = () => document.documentElement.classList.contains("loading");
   const later = (fn) => (veiled() ? setTimeout(fn, 0) : idle(fn));
+  /* What a build is worth just now: a picture that can be seen comes first (looks, below), then the work on the plate being
+     read and what stands near the window, then the rest. It is asked again before every part, because the page scrolls on
+     while the queue empties: in the order they had loaded, sixty pictures from three stops stood in front of the one on the
+     screen, and on a slow phone it stayed empty for seconds after its file had come. */
+  const rank = (bm) => (veiled() ? (bm.pic.closest(".room-intro") ? 0 : 3) : bm.away || bm.distant ? 4 : inView.has(bm) && !hiddenPlate(bm.pic) ? 0 : bm.pic.closest(".reel-plate.now [data-wake]") ? 1 : near.has(bm) ? 2 : 3);
+  const hiddenPlate = (pic) => { const p = pic.closest(".reel-plate"); return !!p && p.style.visibility === "hidden"; };
   const buildSoon = (bm) => new Promise((done, fail) => {
-    // the work on the plate being read goes before the drawings round it, so a jump to a room never shows it empty
-    const job = [bm, done, fail], first = veiled() ? !!bm.pic.closest(".room-intro") : !!bm.pic.closest(".reel-plate.now [data-wake]");
-    job.first = first;
-    const at = first ? queued.findIndex((q) => !q.first) : -1;
-    if (at < 0) queued.push(job); else queued.splice(at, 0, job);
+    queued.push([bm, done, fail]);
     if (!builder) builder = later(buildSome);
   });
   const buildSome = (deadline) => {
     const t0 = performance.now(), budget = deadline && !deadline.didTimeout ? Math.max(1, Math.min(4, deadline.timeRemaining())) : 4;
+    let seen = false;
     while (queued.length) {
-      const job = queued[0], [bm, done, fail] = job;
-      try { job.it = job.it || bm.steps(); if (job.it.next().done) { queued.shift(); done(); } } catch (e) { queued.shift(); fail(e); }
+      let at = 0, best = 9;
+      for (let i = 0; i < queued.length && best > 0; i++) { const r = rank(queued[i][0]); if (r < best) { best = r; at = i; } }
+      seen = best === 0;
+      const job = queued[at], [bm, done, fail] = job;
+      const off = () => queued.splice(queued.indexOf(job), 1);
+      try { job.it = job.it || bm.steps(); if (job.it.next().done) { off(); done(); } } catch (e) { off(); fail(e); }
       if (performance.now() - t0 > budget) break;
     }
-    builder = queued.length ? later(buildSome) : 0;
+    // while what is on the screen still waits, the next part follows in the next task rather than in the next quiet moment
+    builder = queued.length ? (seen && !scrolling() ? setTimeout(buildSome, 0) : later(buildSome)) : 0;
   };
   class Bitmap {
     constructor(pic) {
@@ -443,7 +451,8 @@ const SM = (() => {
       v = Math.round(Math.min(1, Math.max(0, v)) * 64) / 64;
       if (v === this.floor) return;
       this.floor = v;
-      if (!this.image) { if (v > 0) this.load().then(() => { this.draw(); this.sync(); }).catch(() => {}); return; }
+      // a picture the scroll has wholly woken shows as itself as soon as its file is here: it need not wait for its cells
+      if (!this.image) { this.sync(); if (v > 0) this.load().then(() => { this.draw(); this.sync(); }).catch(() => {}); return; }
       this.draw(); this.sync();
     }
     /** the entrance, set by the scroll instead of a timer */
@@ -485,6 +494,8 @@ const SM = (() => {
     if (e.isIntersecting) { near.add(bm); bm.load().then(() => { if (!bm.entered && !bm.pic.dataset.enter) { bm.entered = true; bm.to("show", 1, 320); } tick(); }).catch(() => bm.pic.classList.add("plain")); }
     else near.delete(bm);
   }), { rootMargin: "25% 0px" });
+  /* which of them can be seen at this moment (rank, above) */
+  const looks = new IntersectionObserver((es) => es.forEach((e) => { const bm = e.target._bm; if (bm) e.isIntersecting ? inView.add(bm) : inView.delete(bm); }));
   /* On a phone, a picture more than a screen and a half from the window lets go of its decoded images, its canvas's
      pixels and the page's hidden copy of its image (letGo), and keeps only the cells read from them. Each picture holds
      its images decoded so its cells can be read again (on a resize, or a new colour), and with every picture of every
@@ -533,7 +544,7 @@ const SM = (() => {
   };
   /** make every .pic inside scope a bitmap; returns them. data-enter="manual" leaves the drawing-in to the page. */
   const pictures = (scope = document) => $$(".pic", scope).filter((p) => !p._bm).map((p) => {
-    const b = new Bitmap(p); io.observe(p); far.observe(p);
+    const b = new Bitmap(p); io.observe(p); far.observe(p); looks.observe(p);
     // a picture that is not part of a link or button wakes under the pointer by itself, and stays revealed for a minute after
     if (!p.closest("a, button") && !p.hasAttribute("data-still")) {
       // the light spreads from where the pointer came in (read once, at the moment it comes in)
@@ -568,7 +579,7 @@ const SM = (() => {
       itself down on a phone hands its pictures back this way, room-proto.js) */
   const forget = (scope) => all.forEach((b) => {
     if (!scope.contains(b.pic)) return;
-    all.delete(b); near.delete(b); io.unobserve(b.pic); far.unobserve(b.pic); unwatch(b);
+    all.delete(b); near.delete(b); inView.delete(b); looks.unobserve(b.pic); io.unobserve(b.pic); far.unobserve(b.pic); unwatch(b);
     Object.values(b.timers).forEach((t) => { cancelAnimationFrame(t); clearTimeout(t); });
     b.gen = (b.gen || 0) + 1;
     if (b.imgs) b.imgs.forEach((im) => im.close && im.close());
