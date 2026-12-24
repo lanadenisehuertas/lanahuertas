@@ -27,7 +27,7 @@ const MOCKS = {
   },
   bloom: {
     kind: "phone" as const,
-    src: "/work/bloom/v3/today.webp",
+    src: "/work/bloom/v4/today.webp",
     src2: undefined,
     url: "bloom-liart-delta.vercel.app",
     app: false,
