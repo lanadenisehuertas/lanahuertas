@@ -161,11 +161,6 @@
       sbm.forEach((b, j) => b?.setFloor(1 - Math.min(1, Math.abs(at - j))));
       const now = Math.round(at);
       if (now !== yi) { yi = now; smalls.forEach((m, j) => (j === now ? m.setAttribute("aria-current", "true") : m.removeAttribute("aria-current"))); }
-      yrs.forEach((el) => {
-        const v = SM.smooth(Math.min(1, Math.max(0, (SM.vh - at0(el)) / (SM.vh * 0.5))));
-        const V = v.toFixed(3);
-        if (el._v !== V) { el._v = V; el.style.setProperty("--in", V); }
-      });
     });
   }
 

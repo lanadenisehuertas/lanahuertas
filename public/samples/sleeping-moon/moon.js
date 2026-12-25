@@ -29,7 +29,8 @@ const SM = (() => {
      switch is what counts for the rest of the visit.
      An older version kept the switch for good in localStorage; that key is cleared, so no one comes back to a quiet site
      they never chose this visit */
-  try { localStorage.removeItem("quiet"); } catch (e) {}
+  // an old copy of the setting, cleared once the page has long been open: the first touch of storage waits on the disk
+  setTimeout(() => { try { localStorage.removeItem("quiet"); } catch (e) {} }, 8000);
   const quiet = () => root.classList.contains("quiet");
   /* the window's size, kept between resizes: reading innerWidth or innerHeight after a style has been written makes the
      browser restyle and lay out the page on the spot, and the scroll asks for them many times a frame */
@@ -51,17 +52,27 @@ const SM = (() => {
   const WF = 0.16;
   const ramp = (p, t) => { const q = (p * (1 + WF) - t) / WF; return q <= 0 ? 0 : q >= 1 ? 1 : q; };
   /* a scatter of stars, a few of which twinkle: those that twinkle in step share one of three layers (.tg-0 to .tg-2 in
-     magic-proto.css) and the layer's opacity is what changes, so the browser runs three animations however many stars
-     there are. group(i) gives the layer of the i-th star counting from 1, or -1 for a steady one; a twinkling star
+     magic-proto.css) and the layer is dimmed and lit by a timer (blink, below). group(i) gives the layer of the i-th star counting from 1, or -1 for a steady one; a twinkling star
      stands at 0.9, as bright as the twinkle's peak, and its layer dims it */
   const twinkle = (list, group, html) => {
     const layers = [[], [], []], steady = [];
     list.forEach((s, k) => { const g = group(k + 1); (g < 0 ? steady : layers[g]).push(html(s, g < 0 ? s.o.toFixed(2) : "0.9")); });
     return steady.join("") + layers.map((l, g) => (l.length ? `<span class="tg tg-${g}">${l.join("")}</span>` : "")).join("");
   };
+  /* The twinkle has two brightnesses and nothing between them, so it needs no animation: one restyled its stars in every
+     frame of every scroll, some two dozen of them on a phone, to land on the same two values. Three timers, one to each
+     group, dim it and light it again. They leave the stars alone while the page moves, while the tab is hidden and in
+     quiet mode, so a scroll spends nothing on them */
+  const dim = [false, false, false];
+  [1300, 1850, 950].forEach((ms, g) => setInterval(() => {
+    const still = document.documentElement.classList.contains("quiet");
+    if (document.hidden || (still && !dim[g]) || (!still && scrolling())) return;
+    dim[g] = !still && !dim[g];
+    for (const el of document.getElementsByClassName("tg-" + g)) el.classList.toggle("dim", dim[g]);
+  }, ms));
   const rgb = (c) => { const m = c.trim().match(/^#?([0-9a-f]{6})$/i); if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)); const n = c.match(/[\d.]+/g); return n ? n.slice(0, 3).map(Number) : [185, 162, 255]; };
   /* a picture's image is decoded off the main thread (an ImageBitmap made from the file itself is decoded on a worker)
-     and kept decoded, at no more than 640px on its longest side, which is more than its canvas ever needs. An image
+     and kept decoded, at no more than 440px on its longest side, which is more than its canvas ever needs. An image
      element would be decoded again on the main thread whenever its canvas was rebuilt or recoloured. Where that cannot
      be done, the image element is the fallback. */
   const viaElement = (src) => { const im = new Image(); im.src = src; return im.decode().then(() => im); };
@@ -70,14 +81,30 @@ const SM = (() => {
      (currentSrc), so a smaller copy is not followed by the full-size file. */
   // (a lazy image in a hidden box never loads, so the wait is cut off after a moment and the file fetched anyway)
   const settled = (el) => (!el || el.complete ? Promise.resolve() : new Promise((r) => { el.addEventListener("load", r, { once: true }); el.addEventListener("error", r, { once: true }); setTimeout(r, 2500); }));
+  const decode = (url) => fetch(url, { cache: "force-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b)).then((bmp) => {
+    const k = Math.min(1, 440 / Math.max(bmp.width, bmp.height));
+    if (k >= 1) return bmp;
+    return createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" })
+      .then((small) => { bmp.close(); return small; }, () => bmp);
+  });
+  /* All of it is done in a worker where there is one: only the decoding leaves the main thread by itself, and making a
+     big picture small stayed on it, some 30ms or more a picture in the middle of a scroll. A worker that cannot start, or
+     that fails on a picture, leaves that picture to the page */
+  let worker = null, asked = 0;
+  const answers = new Map();
+  try {
+    if (window.Worker && window.createImageBitmap && window.fetch) {
+      const at = URL.createObjectURL(new Blob([`const decode = ${decode};
+onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id, bmp }, [bmp]), () => postMessage({ id: e.data.id }));`], { type: "text/javascript" }));
+      worker = new Worker(at);
+      worker.onmessage = (e) => { const a = answers.get(e.data.id); answers.delete(e.data.id); if (a) a(e.data.bmp); else e.data.bmp?.close(); };
+      worker.onerror = () => { worker = null; answers.forEach((a) => a(null)); answers.clear(); };
+    }
+  } catch { worker = null; }
+  const decodeAway = (url) => (!worker ? decode(url) : new Promise((r) => { answers.set(++asked, r); worker.postMessage({ id: asked, url }); setTimeout(r, 8000, null); }).then((bmp) => bmp || decode(url)));
   const loadImage = (src, el) => {
     if (!window.createImageBitmap || !window.fetch) return viaElement(src);
-    return settled(el).then(() => fetch((el && el.currentSrc) || src, { cache: "force-cache" })).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b)).then((bmp) => {
-      const k = Math.min(1, 640 / Math.max(bmp.width, bmp.height));
-      if (k >= 1) return bmp;
-      return createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" })
-        .then((small) => { bmp.close(); return small; }, () => bmp);
-    }).catch(() => viaElement(src));
+    return settled(el).then(() => decodeAway(new URL((el && el.currentSrc) || src, document.baseURI).href)).catch(() => viaElement(src));
   };
 
   /* ====================================================================== bitmap */
@@ -123,6 +150,20 @@ const SM = (() => {
       if (performance.now() - t0 > budget) break;
     }
     builder = queued.length ? later(buildSome) : 0;
+  };
+  /* each cell of every line becomes the average of itself and the R cells on either side of it in the line (fewer at the
+     line's ends), kept as a running total, so a cell costs one addition and one subtraction however wide the blur is */
+  const blurLines = (from, to, lines, len, step, stride, R) => {
+    for (let l = 0; l < lines; l++) {
+      const at = l * step;
+      let s = 0, c = 0;
+      for (let x = 0; x < R && x < len; x++) { s += from[at + x * stride]; c++; }
+      for (let x = 0; x < len; x++) {
+        if (x + R < len) { s += from[at + (x + R) * stride]; c++; }
+        if (x - R - 1 >= 0) { s -= from[at + (x - R - 1) * stride]; c--; }
+        to[at + x * stride] = s / c;
+      }
+    }
   };
   class Bitmap {
     constructor(pic) {
@@ -190,7 +231,10 @@ const SM = (() => {
     }
     /** read one image at canvas size into two layers: { sleep, wake }, each RGBA. Asleep is the duotone (or, for a
         picture with no ground of its own, the ink alone, as strong as the picture is light); awake is the picture. */
-    cells(img, cols, rows) {
+    cells(img, cols, rows) { return this.toned(this.pixels(img, cols, rows), cols, rows); }
+    /** the two halves of that, each a part of its own in a build: the image drawn at canvas size and read back, and its
+        cells worked out from what was read */
+    pixels(img, cols, rows) {
       const off = document.createElement("canvas"); off.width = cols; off.height = rows;
       const o = off.getContext("2d", { willReadFrequently: true });
       o.imageSmoothingQuality = "high";
@@ -200,25 +244,26 @@ const SM = (() => {
         const s = Math.max(cols / iw, rows / ih), w = iw * s, h = ih * s;
         o.drawImage(img, (cols - w) * (pos[0] / 100), (rows - h) * ((pos[1] ?? 50) / 100), w, h);
       } else o.drawImage(img, 0, 0, cols, rows);
-      const d = o.getImageData(0, 0, cols, rows).data, n = cols * rows, k = this.kind, flat = this.pic.hasAttribute("data-flat");
+      return o.getImageData(0, 0, cols, rows).data;
+    }
+    toned(d, cols, rows) {
+      const n = cols * rows, k = this.kind, flat = this.pic.hasAttribute("data-flat");
       const inside = new Float32Array(n), v = new Float32Array(n);
       const edge = 1.2 / Math.min(cols, rows);   // a disc's edge is soft over about one canvas pixel
+      const disc = k === "moon", photo = k === "photo", line = k === "line";
       let sum = 0, count = 0;
       for (let i = 0; i < n; i++) {
         const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], a = d[i * 4 + 3] / 255, lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        if (k === "moon") { const x = ((i % cols) + 0.5) / cols - 0.5, y = (Math.floor(i / cols) + 0.5) / rows - 0.5; inside[i] = Math.min(1, Math.max(0, (0.488 - Math.hypot(x, y)) / edge + 0.5)); v[i] = lum; }
-        else if (k === "photo") { inside[i] = 1; v[i] = lum; }
-        else if (k === "line") { inside[i] = Math.min(1, Math.max(0, (a * lum - 0.08) / 0.16)); v[i] = a * lum; }
+        if (disc) { const x = ((i % cols) + 0.5) / cols - 0.5, y = (Math.floor(i / cols) + 0.5) / rows - 0.5; inside[i] = Math.min(1, Math.max(0, (0.488 - Math.sqrt(x * x + y * y)) / edge + 0.5)); v[i] = lum; }
+        else if (photo) { inside[i] = 1; v[i] = lum; }
+        else if (line) { inside[i] = Math.min(1, Math.max(0, (a * lum - 0.08) / 0.16)); v[i] = a * lum; }
         else { inside[i] = a; v[i] = lum; }
         if (inside[i] > 0.5) { sum += v[i]; count++; }
       }
       if (flat) {
         // a box blur over lightness, twice, so only the big shapes of the picture are left
-        const R = 3, tmp = new Float32Array(n);
-        for (let pass = 0; pass < 2; pass++) {
-          for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { let s = 0, c = 0; for (let d = -R; d <= R; d++) { const xx = x + d; if (xx >= 0 && xx < cols) { s += v[y * cols + xx]; c++; } } tmp[y * cols + x] = s / c; }
-          for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { let s = 0, c = 0; for (let d = -R; d <= R; d++) { const yy = y + d; if (yy >= 0 && yy < rows) { s += tmp[yy * cols + x]; c++; } } v[y * cols + x] = s / c; }
-        }
+        const tmp = new Float32Array(n);
+        for (let pass = 0; pass < 2; pass++) { blurLines(v, tmp, rows, cols, cols, 1, 3); blurLines(tmp, v, cols, rows, 1, cols, 3); }
       }
       // level each picture around its own average, so dark and light pictures both read; softer than the old 1-bit
       // levels, since a smooth tone needs less push than a dither did to show its shapes
@@ -293,11 +338,16 @@ const SM = (() => {
       }
       yield;
       if (this.gen !== gen || !this.imgs) return;
-      const a = this.cells(this.imgs[0], cols, rows);
-      yield;
-      if (this.gen !== gen || !this.imgs) return;
-      const b = this.imgs[1] ? this.cells(this.imgs[1], cols, rows) : null;
-      if (b) yield;
+      const got = [];
+      for (let k = 0; k < Math.min(2, this.imgs.length); k++) {
+        const px = this.pixels(this.imgs[k], cols, rows);
+        yield;
+        if (this.gen !== gen || !this.imgs) return;
+        got.push(this.toned(px, cols, rows));
+        yield;
+        if (this.gen !== gen || !this.imgs) return;
+      }
+      const [a, b = null] = got;
       // the order the cells turn in: outward from the picture's middle, and from where the pointer came in, if it did
       const made = { cols, rows, blk, a };
       const ord = this.orderFrom(0.5, 0.5, made);
@@ -477,11 +527,35 @@ const SM = (() => {
     const bm = e.target._bm;
     if (!bm) return;
     bm.distant = !e.isIntersecting;   // kept for a build that ends while the picture is far (steps)
-    if (!bm.image) return;
+    // (the moon's own pictures are built from here on, while the room is still on the screen: left to the last quarter
+    // of a screen, all seven were built in the moment they came into view)
+    if (!bm.image) { if (e.isIntersecting && bm.stop?.classList.contains("hero")) bm.load().catch(() => {}); return; }
     if (!e.isIntersecting) {
       if (COLUMN.matches) bm.letGo();
     } else if (!bm.loading) bm.load().catch(() => {});
   }), { rootMargin: "150% 0px" });
+  /* The browser works out where every watched picture is in each frame of a scroll, and with two watches on each of the
+     page's eighty or so that came to be the dearest part of a frame. So a picture is watched only while its stop is
+     within two screens of the window; as the stop goes further off, its pictures are treated as far there and then */
+  const stopsNear = new Map();
+  const see = (b) => { io.observe(b.pic); far.observe(b.pic); };
+  const stopIo = new IntersectionObserver((es) => es.forEach((e) => {
+    const stop = e.target, on = e.isIntersecting;
+    if (stopsNear.get(stop) === on) return;
+    stopsNear.set(stop, on);
+    all.forEach((b) => {
+      if (b.stop !== stop) return;
+      if (on) return see(b);
+      io.unobserve(b.pic); far.unobserve(b.pic); near.delete(b); b.distant = true;
+      if (b.image && COLUMN.matches) b.letGo();
+    });
+  }), { rootMargin: "200% 0px" });
+  const lookOut = (b) => {
+    const stop = (b.stop = b.pic.closest("main > section"));
+    if (!stop || stopsNear.get(stop)) return see(b);
+    b.distant = true;
+    if (!stopsNear.has(stop)) { stopsNear.set(stop, false); stopIo.observe(stop); }
+  };
   /** run fn once, as soon as el (or the stop it sits in) is within a screen of the window: rooms far down the page
       fetch and build their pictures then, not while the first screen is still arriving */
   const whenNear = (el, fn) => {
@@ -499,7 +573,7 @@ const SM = (() => {
   };
   /** make every .pic inside scope a bitmap; returns them. data-enter="manual" leaves the drawing-in to the page. */
   const pictures = (scope = document) => $$(".pic", scope).filter((p) => !p._bm).map((p) => {
-    const b = new Bitmap(p); io.observe(p); far.observe(p);
+    const b = new Bitmap(p); lookOut(b);
     // a picture that is not part of a link or button wakes under the pointer by itself, and stays revealed for a minute after
     if (!p.closest("a, button") && !p.hasAttribute("data-still")) {
       // the light spreads from where the pointer came in (read once, at the moment it comes in)
@@ -719,6 +793,28 @@ const SM = (() => {
   addEventListener("resize", () => { moved = true; target = Math.min(target, maxY()); kick(); });
   /** register a function that runs every frame the page moves; returns a way to remove it */
   const scrub = (fn) => { scrubs.add(fn); kick(); return () => scrubs.delete(fn); };
+  /* a handover is never left half done: when the page comes to rest in the middle of one, it goes on, the way it was
+     going, to where the work is whole again. rest(dir) says where that is (a place in the page), or null where the
+     scroll already rests on a whole work. It waits a moment first, and any new move of the visitor's calls it off */
+  const rests = new Map();
+  const settle = (stop, rest) => rests.set(stop, rest);
+  let settleT = 0, way = 1, wayY = 0;
+  scrub(() => { const y = readY(); if (Math.abs(y - wayY) > 1) { way = y > wayY ? 1 : -1; wayY = y; } });
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((t) => addEventListener(t, () => clearTimeout(settleT), { passive: true, capture: true }));
+  addEventListener("scrollend", (e) => {
+    if (e.target !== document) return;
+    clearTimeout(settleT);
+    settleT = setTimeout(() => {
+      if (travelling || document.querySelector("dialog[open]")) return;
+      for (const [stop, rest] of rests) {
+        const w = where(stop);
+        if (w.top > 0 || w.bottom < w.vh) continue;
+        const y = rest(way, w);
+        if (y !== null && Math.abs(y - readY()) > 2) glide(y);
+        return;
+      }
+    }, 180);
+  });
   // the letters' glow follows the page as it moves under a still pointer (see lettersAt)
   if (HOVER) {
     measures.add(() => { lettersRead = lettersAt(); });
@@ -1022,7 +1118,7 @@ const SM = (() => {
   const sky = () => {
     if ($(".sky")) return;
     let seed = 41; const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    // the stars that twinkle together share a layer (twinkle()), so the sky runs three animations, not one per star
+    // the stars that twinkle together share a layer (twinkle()), so the sky has three things to dim, not one per star
     const field = twinkle(Array.from({ length: 70 }, (_, k) => ({ x: rnd() * 100, y: rnd() * 100, o: 0.25 + rnd() * 0.5, big: !(k % 9) })),
       (i) => (i % 4 === 0 ? 0 : i % 4 === 2 ? 1 : i % 8 === 1 ? 2 : -1), (s, o) => `<b class="${s.big ? "big" : ""}" style="left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;opacity:${o}"></b>`);
     document.body.insertAdjacentHTML("afterbegin", `<div class="sky" aria-hidden="true"><i class="night"></i><i class="field">${field}</i><i class="dawn"></i></div>`);
@@ -1455,11 +1551,21 @@ const SM = (() => {
      SM.built is kept once it is all done; a room the reader reaches first does its own at once */
   const waiting = [];
   const whenIdle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1500 }) : (fn) => setTimeout(fn, 60);
+  /* the same, but never in the middle of a scroll: a piece of this work can take longer than a frame on a slow phone, so
+     it waits for the page to come to rest, two seconds at the most */
+  const whenCalm = (fn, tries = 0) => whenIdle(() => (scrolling() && tries < 8 ? setTimeout(() => whenCalm(fn, tries + 1), 250) : fn()));
   const afterOpen = (fn) => waiting.push(fn);
+  /* the page is open once the loading veil has lifted, not when its files have loaded: started at the load event, the
+     work below (About and Contact among it) ran under the veil and held it down for seconds on a slow phone */
+  const opened = new Promise((r) => {
+    if (!veiled()) return r();
+    const o = new MutationObserver(() => { if (!veiled()) { o.disconnect(); r(); } });
+    o.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  });
   const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
-    .then(() => new Promise((done) => {
-      const next = () => { const fn = waiting.shift(); if (!fn) return done(); Promise.resolve(fn()).then(() => whenIdle(next)); };
-      whenIdle(next);
+    .then(() => opened).then(() => new Promise((done) => {
+      const next = () => { const fn = waiting.shift(); if (!fn) return done(); Promise.resolve(fn()).then(() => whenCalm(next)); };
+      whenCalm(next);
     }));
   /* scripts that can wait too: those marked data-late in the page (About and Contact, the last two stops) are fetched
      with the rest but run one by one after the page has opened, or as soon as the reader is within a screen of Products,
@@ -1475,12 +1581,12 @@ const SM = (() => {
   const lateSoon = () => {
     lates.push(...$$("script[data-late]").filter((s) => !lates.includes(s)));
     if (!lates.length) return lateDone();
-    ["products", "about", "talk"].forEach((id) => { const s = document.getElementById(id); if (s) whenNear(s, runLate); });
+    ["films", "about", "talk"].forEach((id) => { const s = document.getElementById(id); if (s) whenNear(s, runLate); });
     waiting.push(runLate);
   };
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", lateSoon) : lateSoon();
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, scene, afterOpen, built, lateReady, whenIdle, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, HOVER, COLUMN, Bitmap, pictures, bitmap, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();
