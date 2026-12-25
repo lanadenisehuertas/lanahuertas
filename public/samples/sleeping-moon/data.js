@@ -1206,27 +1206,27 @@ const DATA = {
    "cta": "Open the preview",
    "shots": [
     [
-     "/work/us-here/today.webp",
+     "/work/us-here/today-20261225.webp",
      500,
      1082
     ],
     [
-     "/work/us-here/days.webp",
+     "/work/us-here/days-20261225.webp",
      500,
      1082
     ],
     [
-     "/work/us-here/map.webp",
+     "/work/us-here/map-20261225.webp",
      500,
      1082
     ],
     [
-     "/work/us-here/promises.webp",
+     "/work/us-here/promises-20261225.webp",
      500,
      1082
     ],
     [
-     "/work/us-here/us.webp",
+     "/work/us-here/us-20261225.webp",
      500,
      1082
     ]
