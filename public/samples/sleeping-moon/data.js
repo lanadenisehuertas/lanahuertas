@@ -1104,7 +1104,7 @@ const DATA = {
    "year": "2026",
    "kind": "desk",
    "p": "A skill for coding agents (Claude Code, Codex, Cursor) that researches real design work before it redesigns a site, then checks the result in a browser.",
-   "more": "A skill for coding agents (Claude Code, Codex, Cursor) that researches real design work before it redesigns a site, then checks the result in a browser. Give it a link or a screenshot and it measures the reference, rebuilds it with your own content and scores the match out of 100. It knows 60 looks by name, shows two or three directions before any code, and checks every render for contrast, overflow and the defaults that make a page look AI-made. Free and MIT-licensed.",
+   "more": "A skill for coding agents (Claude Code, Codex, Cursor) that researches real design work before it redesigns a site, then checks the result in a browser. Give it a link or a screenshot and it measures the reference, rebuilds it with your own content and scores the match out of 100. It knows 65 looks by name, shows two or three directions before any code, and checks every render for contrast, overflow and the defaults that make a page look AI-made. Free and MIT-licensed.",
    "role": "Design and development",
    "stack": [
     "Node.js",
@@ -1158,27 +1158,27 @@ const DATA = {
    "cta": "Open the app",
    "shots": [
     [
-     "/work/bloom/v3/today.webp",
+     "/work/bloom/v4/today.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/v3/workout.webp",
+     "/work/bloom/v4/workout.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/v3/cycle.webp",
+     "/work/bloom/v4/cycle.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/v3/food.webp",
+     "/work/bloom/v4/food.webp",
      500,
      1082
     ],
     [
-     "/work/bloom/v3/progress.webp",
+     "/work/bloom/v4/progress.webp",
      500,
      1082
     ]
