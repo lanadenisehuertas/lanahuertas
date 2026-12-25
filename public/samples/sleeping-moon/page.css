@@ -51,9 +51,16 @@
 .cv .sky .field { -webkit-mask: linear-gradient(90deg, #000, #000 calc(50% - 520px), transparent calc(50% - 500px), transparent calc(50% + 500px), #000 calc(50% + 520px)); mask: linear-gradient(90deg, #000, #000 calc(50% - 520px), transparent calc(50% - 500px), transparent calc(50% + 500px), #000 calc(50% + 520px)); }
 .cv main { gap: 56px; width: min(100% - 32px, 980px); }
 /* Full portfolio: the PDF's pages, one under another, as large as the window allows */
-.works main { width: min(100% - 32px, 1600px); gap: clamp(32px, 6vh, 64px); }
-.works .pages { list-style: none; display: grid; gap: clamp(12px, 2vw, 24px); }
+.works main { width: min(100%, 1920px); gap: clamp(32px, 6vh, 64px); padding-bottom: 0; }
+.works .lead { width: min(100% - 32px, 1180px); margin-inline: auto; }
+/* edge to edge, one page straight after another, as in the PDF */
+.works .pages { list-style: none; display: grid; gap: 0; }
+.works .pages li { position: relative; scroll-margin-top: var(--band); }
 .works .pages img { display: block; width: 100%; height: auto; background: #111; }
+/* the PDF's links, laid over the picture where the page shows them */
+.works .hot { position: absolute; border-radius: 4px; }
+.works .hot:hover { background: color-mix(in srgb, #fff 10%, transparent); }
+.works .hot:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 .reach { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .reach a, .jobs h3 a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .reach a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
