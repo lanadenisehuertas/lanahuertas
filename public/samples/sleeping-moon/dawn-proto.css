@@ -20,6 +20,7 @@
 .t-mail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(1.8 * var(--u)); margin: 0; }
 .talk .t-addr { min-height: 44px; display: inline-flex; align-items: center; }
 .t-links { display: flex; flex-wrap: wrap; gap: 0 calc(2.4 * var(--u)); margin-top: 2px; }
+@media (hover: hover) and (pointer: fine) { .t-head :is(.go, .t-addr) { min-height: 34px; } .t-links { row-gap: 4px; } }
 .talk .t-links .go { font-size: 19px; color: #4a2f86; }
 
 /* ---------- the letter, set as a form, opening the way a letter does ---------- */
@@ -189,7 +190,8 @@
   .talk .t-big { font-size: clamp(52px, 17vw, 110px); margin: 0 0 20px; }
   .t-mail { flex-direction: column; align-items: center; gap: 0; }
   .talk .t-addr { font-size: 22px; }
-  .t-links { justify-content: center; gap: 0 28px; margin-top: 4px; }
+  .t-links { justify-content: center; gap: 0 20px; margin-top: -4px; }
+  .talk .t-mail .go { min-height: 40px; margin-top: -6px; }
   /* the letter is as tall as its form; its foot tucks into the envelope's pocket */
   .talk .env { width: min(88vw, 440px); margin-top: 48px; aspect-ratio: auto; display: block; padding-bottom: 74cqi; }
   .talk .env-back, .talk .env-front { inset: auto 0 0 0; height: auto; aspect-ratio: 815 / 1035; }

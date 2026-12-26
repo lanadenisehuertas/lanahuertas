@@ -30,9 +30,12 @@
     // the room is built a moment after the first frame (room-proto.js), and says when it and its pictures are there; any
     // face it asked for on the way is waited for too
     if (SM.roomReady) jobs.push(SM.roomReady.then(() => document.fonts?.ready));
-    // the pictures on the first screen: the room's, when it opens the page, and the moon's stop's own (not those that
-    // wait to be scrolled near, which would hold the veil until its five seconds are up)
-    $$(".room-intro img, #moon img").filter((im) => im.loading !== "lazy").forEach((im) => jobs.push(im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); })));
+    // the pictures on the first screen. A visit that starts at the top starts in the room, which covers the moon's stop
+    // whole, so only the room's own are waited for (SM.roomReady, above) and the moon comes in behind it. Any other visit
+    // (a link further down, a reload, the back button) may open on the moon's stop, so its pictures are waited for too
+    // (not those that wait to be scrolled near, which would hold the veil until its five seconds are up)
+    const top = SM.roomReady && location.hash.length < 2 && performance.getEntriesByType?.("navigation")[0]?.type === "navigate";
+    $$(top ? ".room-intro img" : ".room-intro img, #moon img").filter((im) => im.loading !== "lazy").forEach((im) => jobs.push(im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); })));
     let got = 0, shown = 0, t0 = performance.now(), gone = false, lastF = -1, last = 0;
     jobs.forEach((j) => j.then(() => got++, () => got++));
     const step = (now) => {
@@ -42,7 +45,9 @@
       // come further apart, each frame goes as far as the frames it missed would have, so the veil is not held longer
       // than it needs to be (never less than a seventh, so on a faster screen it fills as it always has)
       const dt = last ? Math.min(100, now - last) : 16.7; last = now;
-      shown += (goal - shown) * Math.max(0.14, 1 - Math.pow(0.86, dt / 16.7));
+      // (and twice as fast once everything is there: the page is ready, and only the moon is left to fill)
+      const pace = goal === 1 ? 0.7 : 0.86;
+      shown += (goal - shown) * Math.max(1 - pace, 1 - Math.pow(pace, dt / 16.7));
       if (goal === 1 && shown > 0.985) shown = 1;
       const f = Math.round(shown * 12) / 12;
       if (f !== lastF) { lastF = f; moon.innerHTML = SM.moonSvg(Math.max(0.04, f)); letters.forEach((l, i) => l.classList.toggle("lit", i < Math.round(shown * letters.length))); }
@@ -119,10 +124,10 @@
   const first = (im) => (Array.isArray(im) ? (Array.isArray(im[0]) ? im[0] : im) : null);
   // each room says in plain words what is in it, so the chart reads as the site's table of contents
   const ROOMS = [
+    { id: "products", name: "Products", what: "Apps and sites I designed and built", items: D.products.map((p) => ({ t: p.t, im: first(p.shots), c: p.ink })) },
     { id: "brands", name: "Brands", what: "Event identities and social campaigns", items: D.brands.map((b) => ({ t: b.name, im: first(b.imgs), c: b.ink })) },
     { id: "posters", name: "Posters", what: "Single posters for events and causes", items: D.posters.map((p) => ({ t: p.t, im: first(p.img), c: p.ink })) },
     { id: "films", name: "Films", what: "Trailers, short films and edits", items: D.films.map((f) => ({ t: f.t, im: first(f.img) })) },
-    { id: "products", name: "Products", what: "Apps and sites I designed and built", items: D.products.map((p) => ({ t: p.t, im: first(p.shots), c: p.ink })) },
     { id: "about", name: "About", what: "Who I am, my studies and the tools I use", items: [] },
     { id: "talk", name: "Contact", what: "Write to me, or leave a star in the sky", items: [] },
   ];
@@ -132,7 +137,7 @@
   const group = (r) => `<div><button class="at-room" type="button" data-room="${r.id}" aria-describedby="at-d-${r.id}">${r.name}</button><p class="at-what" id="at-d-${r.id}">${r.what}${r.items.length ? ` (${r.items.length})` : ""}</p>${r.items.length ? `<ul>${r.items.map((w, i) =>
     `<li><button class="at-w" type="button" data-room="${r.id}" data-i="${i}" style="--c:${w.c || "#b9a2ff"}"><i></i>${esc(w.t)}</button></li>`).join("")}</ul>` : ""}</div>`;
   atlas.innerHTML = `<div class="stars" aria-hidden="true"></div>
-    <div class="at-top"><h2 id="at-h" tabindex="-1">All work</h2><p id="at-lead">${ALL} pieces. Pick one to go straight to it.</p><button class="btn at-close" type="button">Close</button></div>
+    <div class="at-top"><h2 id="at-h" tabindex="-1">Index</h2><p id="at-lead">${ALL} pieces. Pick one to go straight to it.</p><button class="btn at-close" type="button">Close</button></div>
     <div class="at-map">${group(ROOMS[0])}${group(ROOMS[1])}${group(ROOMS[2])}<div>${ROOMS.slice(3).map(group).join("")}</div></div>
     <div class="at-peek" aria-hidden="true"><img alt="" width="720" height="900"></div>`;
   document.body.append(atlas);
@@ -163,8 +168,8 @@
   // ways in: the masthead and the phone menu
   const tools = $(".tools");
   // the way in is named for what it holds ("All work"); the chart it opens says it is the star chart
-  tools?.insertAdjacentHTML("afterbegin", `<button class="chart-btn" type="button" aria-haspopup="dialog" aria-label="All work: every piece on this site, in one list">All work</button>`);
-  $(".route")?.insertAdjacentHTML("beforeend", `<a class="chart-link" href="#" role="button">All work</a>`);
+  tools?.insertAdjacentHTML("afterbegin", `<button class="chart-btn" type="button" aria-haspopup="dialog" aria-label="Index: every piece on this site, in one list">Index</button>`);
+  $(".route")?.insertAdjacentHTML("beforeend", `<a class="chart-link" href="#" role="button">Index</a>`);
   $$(".chart-btn, .chart-link").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openChart(); }));
   // Contact, while the room is open, travels there like the route's own link does later
   $("#t-talk")?.addEventListener("click", (e) => { e.preventDefault(); SM.travel("talk", { x: e.clientX, y: e.clientY }); });

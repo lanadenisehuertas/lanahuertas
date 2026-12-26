@@ -27,9 +27,12 @@
 /* while the room is open the masthead says whose it is, and keeps Contact and the CV within reach: the route that
    carries them later is not shown yet. Past the room the almanac's own title comes back */
 .issue b { font-weight: 400; }
-.issue .who, .t-in { display: none; }
+.issue .who, .issue .role, .t-in { display: none; }
 .in-intro .issue .who { display: inline; font: 400 26px/1 "Redaction", Georgia, serif; color: var(--mark); }
 .in-intro .issue .alm { display: none; }
+/* the job, close under the name, so the two read as one line of introduction */
+.in-intro .issue { position: relative; line-height: 1; }
+.in-intro .issue .role { display: block; position: absolute; left: 0; top: 100%; white-space: nowrap; font: 400 17px/1.3 var(--body); color: var(--text); }
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
   .in-intro .t-in { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
   .t-in:hover { color: var(--mark); }
@@ -138,8 +141,12 @@ img.rm-pl, img.rm-beam, .rm-hang img { display: block; max-width: none; }
 .room-intro.lifted .rm-nm { transform-origin: 50% 0; }
 
 /* the ways past the room, for anyone who would rather go straight to the work: the list of every work, or the moon */
-.rm-ways { position: absolute; right: 24px; bottom: 64px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: auto; }
-.rm-ways .go { min-height: 44px; }
+.rm-ways { position: absolute; right: 24px; bottom: 72px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; pointer-events: auto; }
+/* the two sit close, as a pair; each still takes a press on its whole row, and a finger gets a little more */
+.rm-ways .go { min-height: 26px; background-position: 0 calc(100% - 1px); }
+@media (pointer: coarse) { .rm-ways .go { min-height: 32px; background-position: 0 calc(100% - 4px); } }
+/* a wide screen has a foot, and its shade reaches above it: the pair stands clear of that */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) { .rm-ways { bottom: calc(1.6 * var(--band) + 6px); } }
 /* a button dressed as the link beside it (.go, moon.css) */
 .rm-all { border: 0; cursor: pointer; }
 

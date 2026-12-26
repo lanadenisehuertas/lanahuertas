@@ -45,7 +45,7 @@
      clicking another draws the line to it. */
   const pm = $("#m-posters"), posters = $("#posters");
   if (pm && typeof DATA !== "undefined") {
-    const P = DATA.posters, n = P.length, STEP = 0.9;
+    const P = DATA.posters, n = P.length, STEP = 0.62;
     // who it was for and the year, without the year again when the title already ends with it ("CS Night 2026")
     // the year is added only when neither the title nor the maker already says it ("CS Expo 2026, 2026")
     const meta = (p) => (String(p.t).includes(String(p.y)) || String(p.m).includes(String(p.y)) ? p.m : `${p.m}, ${p.y}`);
@@ -167,6 +167,12 @@
       if (i !== cur) caption(i);
     };
     SM.scrub(update);
+    // stopped with the line between two posters, it goes on to the one it was heading for (SM.settle)
+    SM.settle(posters, (dir, w) => {
+      const q = -w.top / (STEP * w.vh), b = Math.floor(q), f = q - b;
+      if (pg.on || q <= 0 || q >= n - 1 || f < 0.35 || f > 0.65) return null;
+      return SM.y + w.top + (b + (dir > 0 ? 0.71 : 0.29)) * STEP * w.vh;
+    });
     const jump = (k, instant) => (pg.on ? pg.go(k, instant) : SM.glide(at(posters, Math.max(0, Math.min(n - 1, k)), STEP), instant));
     $(".prev", words).addEventListener("click", () => jump(cur - 1));
     $(".next", words).addEventListener("click", () => jump(cur + 1));
@@ -195,7 +201,7 @@
      Clicking a clip moves the playhead to it. */
   const fm = $("#m-films"), films = $("#films");
   if (fm && typeof DATA !== "undefined") {
-    const F = DATA.films, n = F.length, STEP = 0.9;
+    const F = DATA.films, n = F.length, STEP = 0.62;
     const secs = F.map((f) => { const [m, s] = f.d.split(":").map(Number); return m * 60 + s; });
     const starts = secs.map((_, i) => secs.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[n - 1] + secs[n - 1];
     const tcs = (t) => { const s = Math.floor(t), f = Math.min(23, Math.floor((t - s) * 24)); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f)}`; };
@@ -303,6 +309,13 @@
     // visibility from the monitor that holds it, so a hidden rule on the frame itself would keep the monitor black
     frames.forEach((f) => SM.bloom(f, 0, true));
     SM.scrub(update);
+    // stopped at a cut, or before a film's words are all there, it goes on to the film it was heading for (SM.settle)
+    SM.settle(films, (dir, w) => {
+      const q = -w.top / (STEP * w.vh), b = Math.floor(q), f = q - b;
+      if (pg.on || q <= 0 || q >= n) return null;
+      const cut = f > 0.62 && b < n - 1 ? b + 1 : f < 0.16 && b > 0 ? b : 0;   // the film that comes in at this cut
+      return cut ? SM.y + w.top + (dir > 0 ? cut + 0.21 : cut - 0.42) * STEP * w.vh : null;
+    });
     const jump = (k, instant) => (pg.on ? pg.go(k, instant) : SM.glide(films.getBoundingClientRect().top + scrollY + (Math.max(0, Math.min(n - 1, k)) + 0.3) * STEP * SM.vh, instant));
     (SM.rooms ||= {}).films = { jump };
     clips.forEach((c, k) => {

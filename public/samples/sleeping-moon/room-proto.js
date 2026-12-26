@@ -44,9 +44,9 @@
   /* the pictures: [width, height] of each file */
   const IMG = { "frame-line": [2560, 1440], "frame-tall-line": [1296, 2400], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
-  const SIX = ["brands", "posters", "films", "products", "about", "contact"];
-  /* A phone is given the tall room's three pictures at 972 of their 1296 columns (scripts/moon/pictures.py): 118 KB in place
-     of 307, and 7MB each once decoded in place of 12. The room keeps the render's measures (set.res); only the files are
+  const SIX = ["products", "brands", "posters", "films", "about", "contact"];
+  /* A phone is given the tall room's three pictures at 972 of their 1296 columns (scripts/moon/pictures.py): about
+     the same to download, and 7MB each once decoded in place of 12. The room keeps the render's measures (set.res); only the files are
      smaller. magic-proto.html asks for the same files ahead */
   const PHONE = matchMedia("(pointer: coarse) and (max-width: 600px)");
   const FILE = (k) => `art/room/${k}${PHONE.matches && /-tall(-rug)?-line$/.test(k) ? "-972" : ""}.webp`;
@@ -404,7 +404,7 @@
     host.innerHTML = `<div class="rm-view" aria-hidden="true" style="width:${vw}px;height:${vh}px;perspective:${P}px">
         <div class="rm-world">
           <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high" style="${leanSky()}">
-          <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt=""></span></div>
+          <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt="" fetchpriority="low"></span></div>
           ${set.blender ? blenderPlanes(set) : planes(set)}
           ${set.items.map(piece).join("")}
           <div class="rm-circle" style="width:${r.r * 3}px;height:${r.r * 3}px">
@@ -417,7 +417,7 @@
       <canvas class="rm-echo" aria-hidden="true"></canvas>
       <i class="rm-vig" aria-hidden="true"></i><i class="rm-flash" aria-hidden="true"></i>
       <div class="rm-night" aria-hidden="true"></div>
-      <div class="rm-ways"><button class="go rm-all" type="button">See all work</button><a class="go rm-skip" href="#moon">Skip the intro</a></div>`;
+      <div class="rm-ways"><a class="go rm-all" href="/works">Full portfolio</a><a class="go rm-skip" href="#moon">Skip the intro</a></div>`;
     beam = $(".rm-beam", host);
     view = $(".rm-view", host); world = $(".rm-world", host); words = $(".rm-words", host); night = $(".rm-night", host);
     circle = $(".rm-circle", host); flash = $(".rm-flash", host); vig = $(".rm-vig", host);
@@ -445,7 +445,8 @@
     rasterize();
     for (const [id] of set.items) if (!SIX.includes(id)) place(els[id], pos[id], 0);
     pics = SM.pictures(host);
-    loads = pics.map((b) => b.load().then(() => b.setShow(1)).catch(() => {}));
+    // under the loading veil a drawing is simply there; one that is ready only after the page has opened draws itself in
+    pics.forEach((b) => b.load().then(() => (document.documentElement.classList.contains("loading") ? b.setShow(1) : b.to("show", 1, 420))).catch(() => {}));
     awake.forEach((id) => SM.bitmap(els[id])?.wakeUp(0));
     SIX.forEach((id) => {
       els[id].addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") wake(id); });
@@ -725,7 +726,12 @@
 
   /* ------------------------------------------------------------------ one frame */
   let spoke = false, inRoom = null, lifted = null, intro = true;
-  const showing = (on) => { if (intro !== on) { intro = on; document.body.classList.toggle("in-intro", on); } };
+  const showing = (on) => {
+    if (intro === on) return;
+    intro = on; document.body.classList.toggle("in-intro", on);
+    // the room is not a stop, so a jump to it from Contact would leave the bands in the dawn's dark ink, on the night
+    if (on && SM.stop) SM.setStop(document.getElementById("moon"));
+  };
   const HINT = SM.HOVER ? "Point at a thing to colour it in. Click to open it." : "Tap a thing to open it, or scroll.";
   // once the six lift, the footer says what the board will go on to say, so it never calls them asleep while they fly
   const RISE = "Keep scrolling. The work is just below.";
@@ -882,11 +888,11 @@
      depth-proto.js, magic-proto.js), so a frame of the room costs nothing on the pages under it */
   let covering = false;
   const cover = (on) => { if (covering !== on) { covering = on; root.classList.toggle("room-covers", on); } };
-  let ready = false, loads = [];
-  /* A phone opened by a link further down (/#talk) builds no room until it is known where it landed. The jump there, or
-     the scroll event that tells of it, can come after the room's first run, which then read the top of the page and built
-     the room, pictures and all, for a place the reader never saw. It has landed once the page has loaded, or as soon as
-     the reader touches it. /#moon is not one of these: the room's last frame is what is on the screen there */
+  let ready = false;
+  /* A phone opened by a link further down (/#talk) builds no room until it is known where it landed: the jump there can
+     come after the room's first run, which then built the room, pictures and all, for a place the reader never saw. It
+     has landed once the page has loaded, or as soon as the reader touches it. /#moon is not one of these: the room's
+     last frame is what is on the screen there */
   let arriving = SM.COLUMN.matches && location.hash.length > 1 && location.hash !== "#moon";
   if (arriving) {
     const INPUTS = ["wheel", "touchstart", "keydown", "pointerdown"];
@@ -938,7 +944,7 @@
     [sharp, soft, echo].forEach((c) => { if (c) c.width = c.height = 0; });
     host.textContent = "";
     while (blobs.length) URL.revokeObjectURL(blobs.pop());
-    built = ""; els = {}; pics = []; loads = []; blooms = []; roleCh = []; roleN = -1; lastSpell = -1; softFor = -1;
+    built = ""; els = {}; pics = []; blooms = []; roleCh = []; roleN = -1; lastSpell = -1; softFor = -1;
     fades = { near: [], lines: [], shades: [], room: [] };
     view = world = words = night = circle = flash = vig = sky = moon = skip = beam = glassEl = null;
     echo = echoG = sharp = soft = cctx = null; echoOn = false;
@@ -949,13 +955,14 @@
   $("#quiet")?.addEventListener("click", () => requestAnimationFrame(run));
   /* the room is built once the page has painted its first frame and the browser has a moment to spare (or after at most
      four tenths of a second), so the first screen's own work is not held up by the room's pictures. The loading veil
-     waits for the room (SM.roomReady, magic-proto.js) as it waits for the first screen's pictures, so the room is
-     standing, pictures and all, before the page is first seen */
+     waits for the room (SM.roomReady, magic-proto.js), its walls, window and furniture, so the room is standing before
+     the page is first seen. It does not wait for the six drawings in it: fetched and built one after another, they held
+     a slow phone at the veil after everything else was there */
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 400 }) : (fn) => setTimeout(fn, 200);
   SM.roomReady = new Promise((done) => requestAnimationFrame(() => idle(() => {
     ready = true; run();
-    const imgs = $$("img", host).filter((im) => !im.complete).map((im) => new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); }));
-    Promise.all([...loads, ...imgs]).then(done, done);
+    const imgs = $$("img", host).filter((im) => !im.complete && !im.closest(".pic")).map((im) => new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); }));
+    Promise.all(imgs).then(done, done);
   })));
   let rz = 0;
   // (a room taken down on a phone is left down: run builds it again if the page is near it)
@@ -965,8 +972,8 @@
      the first door; a click or a tap leaves the doors asleep, so the stop is seen as it rests, with the name whole (a
      focused door wakes and lends the name its own word) */
   host.addEventListener("click", (e) => {
-    // the other way past the room: the star chart, every work in one list (magic-proto.js)
-    if (e.target.closest(".rm-all")) { SM.chart?.(); return; }
+    // the other way past the room: the plain page of every work, a link of its own
+    if (e.target.closest(".rm-all")) return;
     // each of the six things in the room opens its own stop (the contact's stop is #talk), through the same iris as
     // the masthead's names, from where it was clicked
     const it = e.target.closest(".rm-six");

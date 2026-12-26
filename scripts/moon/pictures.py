@@ -6,7 +6,8 @@ Run it after adding or changing a picture, or after works.html or psyclick.html 
 time, and writes only what is missing or older than its original (--force writes everything again). It needs Pillow 11.3
 or later (AVIF) and node.
 
-1. The intro room's three tall pictures for phones, 972 of their 1296 columns: art/room/<name>-972.webp.
+1. The intro room's three tall pictures for phones, 972 of their 1296 columns: art/room/<name>-972.webp. Written only when
+   missing: art is cached for a week, so a room drawn anew needs new names for these as well.
 2. The Full portfolio's pages at 1280 wide, and both sizes as AVIF beside the WebP: works/<date>/<name>-md.webp,
    <name>-md.avif and <name>.avif. A phone at three times density needs 1074 px and was given 1920. AVIF came out
    about a fifth smaller than WebP at the same closeness to the original, and took as long to decode.
@@ -82,7 +83,7 @@ def case_study():
 def room():
     for n in ("far-tall-rug-line", "near-tall-line", "frame-tall-line"):
         src, dst = (os.path.join(SITE, "art", "room", f) for f in (f"{n}.webp", f"{n}-972.webp"))
-        if stale(dst, src):
+        if FORCE or not os.path.exists(dst):
             write(narrower(opened(src), 972), dst, src, format="WEBP", quality=75, method=6)
 
 

@@ -86,8 +86,8 @@ for (const page of PAGES) {
       used.add(b.name);
       console.log(`${page}: ${kind} ${files.length} files, ${(b.from / 1024).toFixed(1)} KB -> dist/${b.name} ${(b.bytes / 1024).toFixed(1)} KB`);
       const href = URL_BASE + b.name;
-      // run by the page itself after it has opened (runLate, moon.js), but fetched with the rest
-      if (kind === "late") return `<link rel="preload" as="script" fetchpriority="low" href="${href}"><script type="text/late" data-late data-src="${href}"></script>`;
+      // run by the page itself after it has opened (runLate, moon.js), and fetched once the first screen has all it needs
+      if (kind === "late") return `<link rel="prefetch" as="script" href="${href}"><script type="text/late" data-late data-src="${href}"></script>`;
       const one = tag.match(kind === "css" ? /<link[^>]*>/ : /<script[^>]*><\/script>/)[0];
       return kind === "css" ? one.replace(/href="[^"]*"/, `href="${href}"`) : one.replace(/src="[^"]*"/, `src="${href}"`);
     });

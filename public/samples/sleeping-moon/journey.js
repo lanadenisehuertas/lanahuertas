@@ -108,6 +108,8 @@
     if (SM.stop === hero) SM.say();
     if (r) enterDoors();
   };
+  const drawnIn = [$(".chart", board), $(".name", board), ...doors.map((d) => $(".label", d))].filter(Boolean);
+  let rpAt = "";
   const rise = () => {
     rq = 0;
     if (!rising) return;
@@ -122,7 +124,9 @@
     prelude.style.transform = `translateY(${(-p * 9 * U).toFixed(1)}px)`;
     prelude.style.opacity = Math.max(0, 1 - p * 2.4).toFixed(3);
     // the chart lines, then the name, then the doors one after another, each drawn in by the scroll
-    board.style.setProperty("--rp", p.toFixed(3));
+    // (written on the few things that use it, not on the board, which would hand it down to everything on it)
+    const rp = p.toFixed(3);
+    if (rp !== rpAt) { rpAt = rp; drawnIn.forEach((el) => el.style.setProperty("--rp", rp)); }
     doors.forEach((d, i) => SM.bitmap(d).setShow(Math.min(1, Math.max(0, (p - 0.58 - i * 0.035) / 0.2))));
     setRisen(p > 0.86);
   };
