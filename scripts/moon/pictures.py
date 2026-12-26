@@ -9,7 +9,7 @@ or later (AVIF) and node.
 1. The intro room's three tall pictures for phones, 972 of their 1296 columns: art/room/<name>-972.webp. Written only when
    missing: art is cached for a week, so a room drawn anew needs new names for these as well.
 2. The Full portfolio's pages at 1280 wide, and both sizes as AVIF beside the WebP: works/<date>/<name>-md.webp,
-   <name>-md.avif and <name>.avif. A phone at three times density needs 1074 px and was given 1920. AVIF came out
+   <name>-md.avif and <name>.avif. A phone at three times density needs 1170 px and was given 1920. AVIF came out
    about a fifth smaller than WebP at the same closeness to the original, and took as long to decode.
 3. works.html: every page's <img> gets those copies, and its preview behind it. psyclick.html: its pictures' previews.
 4. pics.js: the preview of every opaque picture the rooms show, for SM.dress (moon.js). A preview is the picture cut down
@@ -104,7 +104,9 @@ def works():
             if stale(dst, big):
                 im = im or opened(big)
                 write(narrower(im, w), dst, big, **kw)
-        sizes = re.search(r'\ssizes="([^"]*)"', img).group(1)
+        # the widest phones need a few px more than 1280 for the whole page, and would take the 1920 for them
+        sizes = "(max-width: 440px) 96vw, " + re.search(r'\ssizes="(?:\(max-width: 440px\) 96vw, )?([^"]*)"', img).group(1)
+        img = re.sub(r'\ssizes="[^"]*"', f' sizes="{sizes}"', img)
         img = re.sub(r'\ssrcset="[^"]*"', f' srcset="{src}-sm.webp 960w, {src}-md.webp 1280w, {src}.webp 1920w"', img)
         img = backed(img, big)
         return f'<picture><source type="image/avif" srcset="{src}-md.avif 1280w, {src}.avif 1920w" sizes="{sizes}">{img}</picture>'
