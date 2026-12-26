@@ -660,7 +660,7 @@
     SM.measure(() => {
       // only while the films are on screen: a loop left playing a screen away still holds a media player (and on a
       // phone, its memory) while the next rooms are drawn. The room has to hold the middle of the window, as Products
-      // does (play, rooms.js): with both on screen at once, a phone would otherwise run two videos where they meet
+      // does (play, rooms.js), so the two never run a video at the same time
       const w = SM.where(filmsEl);
       near = w.bottom > w.vh / 2 && w.top < w.vh / 2 && !still() && !document.hidden;
       shown = near ? vids.find((y) => y && y.ok && getComputedStyle(y.f).visibility === "visible") || null : null;
