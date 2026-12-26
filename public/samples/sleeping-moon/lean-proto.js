@@ -17,9 +17,9 @@
       s.style.contentVisibility = "visible";
       s.style.setProperty("contain-intrinsic-block-size", `auto ${s.offsetHeight}px`);
       if (SM.COLUMN.matches) s.style.contentVisibility = "";
-      SM.whenIdle(next);
+      SM.whenCalm(next);
     };
-    SM.whenIdle(next);
+    SM.whenCalm(next);
   };
   // once the page and its rooms are standing, so each stop has the height its own script gives it
   Promise.all([SM.built, SM.roomReady]).then(settle, settle);

@@ -150,10 +150,20 @@
     add($(".cal-key"), "type", { w: 0.3, anc: cal, span: 0.28, lag: 0.3, pen: "caret" });
     add($(".idx-h"), "pixel", { w: 0.5, span: 0.28 });
     const TITLES = ["runes", "breathe", "pixel", "rise"];
+    /* the years hold most of About's words, some four thousand letters. Each year's are split and read on their own, as
+       the year comes near the window (nearYears, below): all at once, they held a slow phone up for seconds as About
+       came in */
     let e = 0;
-    $$(".yrs .yr").forEach((yr, k) => {
+    const years = $$(".yrs .yr").map((yr, k) => {
+      const lis = $$(".yr-list > li", yr), e0 = e;
+      e += lis.length;
+      const rec = { el: yr, items: null, key: "", top: 0, in: 0, h: 0 };
+      rec.build = () => { const from = items.length; write(yr, k, lis, e0); rec.items = items.slice(from); rec.items.forEach((it) => { it.yr = rec; it.raw = true; }); };
+      return rec;
+    });
+    function write(yr, k, lis, e) {
       add($(".yr-n", yr), k % 2 ? "pixel" : "odo", { w: k % 2 ? 0.5 : 0.6, span: 0.26 });
-      $$(".yr-list > li", yr).forEach((li) => {
+      lis.forEach((li) => {
         const t = $(".e-t", li), title = t?.textContent || "", mode = TITLES[e % TITLES.length];
         const keys = Object.entries(KEYS).find(([s]) => title.startsWith(s))?.[1];
         add(t, mode, { w: mode === "breathe" || mode === "rise" ? 0.45 : mode === "pixel" ? 0.4 : 0.3, word: mode === "breathe" || mode === "rise", span: 0.28, keys, spark: true });
@@ -161,12 +171,12 @@
         $$("ul li", li).forEach((b) => add(b, e % 2 ? "ink" : "type", { w: 0.3, span: 0.18, pen: e % 2 ? null : "caret" }));
         e++;
       });
-    });
+    }
 
     /* where things are: each line's top in the page (or its anchor's, for the lines in the calendar's sticky corner,
        whose own place changes as it sticks), the hold's, and each letter's place in its line for the pens. Read only
        when the page has changed size, in the read pass, never in the scrub */
-    let gen = -1, gw = -1, dirty = true, holdTop = 0, holdH = 0, landAt = 0;
+    let gen = -1, gw = -1, dirty = true, faces = 0, holdTop = 0, holdH = 0, landAt = 0;
     // About's own size when its lines were last read, and the hold's place below About's top
     let readH = -1, readVH = -1, holdIn = 0;
     const meEl = $(".me"), aboutEl = $("#about");
@@ -186,9 +196,11 @@
         gen = SM.placedGen; placed = true;
         const top = w.top + y;
         holdTop = top + holdIn;
-        for (const it of items) { it.top = top + it.in; it.P = null; }
+        for (const yr of years) yr.top = top + yr.in;
+        for (const it of items) if (!it.raw) { it.top = top + it.in; it.P = null; }
         return;
       }
+      if (dirty) faces++;
       dirty = false; gen = SM.placedGen; gw = SM.vw; readVH = SM.vh; readH = w ? w.h : -1; placed = true;
       const hr = holdEl?.isConnected ? holdEl.getBoundingClientRect() : null;
       if (hr) { holdTop = hr.top + y; holdH = hr.height; }
@@ -196,7 +208,15 @@
       const aboutTop = w ? w.top + y : 0;
       if (aboutEl) landAt = holdIn = holdTop - aboutTop;
       const meTop = meEl ? meEl.getBoundingClientRect().top : 0;
+      // of the years only their own boxes are read: a year far from the window is skipped by the browser, and reading a
+      // line inside it would have it styled and laid out on the spot
+      for (const yr of years) {
+        const r = yr.el.getBoundingClientRect();
+        yr.top = r.top + y; yr.in = yr.top - aboutTop; yr.h = r.height;
+        yr.items?.forEach((it) => { if (!it.raw) { it.in = yr.in + it.off; it.top = yr.top + it.off; it.P = null; } });
+      }
       for (const it of items) {
+        if (it.yr) continue;
         const r = (it.anc || it.el).getBoundingClientRect();
         it.top = r.top + y;
         it.in = it.top - aboutTop;
@@ -206,6 +226,21 @@
         it.lx = false;
       }
     };
+    /* a year within two and a half screens of the window has its lines split, and one within a screen and a half has them
+       read, as places below the year's own top; read again only when the year, the window or the faces change size */
+    const nearYears = () => {
+      if (!placed) return;
+      const y = SM.y, H = SM.vh, by = (yr, n) => yr.top < y + (1 + n) * H && yr.top + yr.h > y - n * H;
+      for (const yr of years) if (!yr.items && by(yr, 2.5)) yr.build();
+      for (const yr of years) {
+        if (!yr.items || !by(yr, 1.5)) continue;
+        const key = [SM.vw, yr.h.toFixed(1), faces].join();
+        if (yr.key === key) continue;
+        yr.key = key;
+        const t = yr.el.getBoundingClientRect().top;
+        for (const it of yr.items) { it.off = it.el.getBoundingClientRect().top - t; it.in = yr.in + it.off; it.top = yr.top + it.off; it.P = null; it.lx = it.raw = false; }
+      }
+    };
     /* each letter's place in its line, for the lines with a pen: read for a line only once it is within a few screens of
        the window (and again after the page has changed size), so the read pass never walks the letters of every line
        on the page at once, which it did on every change of size while the page was being built. A line is read in the
@@ -213,7 +248,7 @@
     const pens = () => {
       const y = SM.y, H = SM.vh;
       for (const it of items) {
-        if (!it.pen || it.lx) continue;
+        if (!it.pen || it.lx || it.raw) continue;
         const near = it.hold ? holdTop < y + 3 * H && holdTop + holdH > y - 2 * H : it.top < y + 3 * H && it.top > y - 3 * H;
         if (!near) continue;
         it.lx = true;
@@ -239,6 +274,7 @@
       // lands on About when that is lower, so every line is whole by then
       const d = holdTop - y, meTop = d > 0 ? d : Math.min(0, d + holdH - H), holdNear = held && holdTop < y + 2 * H && holdTop + holdH > y - H;
       for (const it of items) {
+        if (it.raw) continue;
         let P;
         if (it.hold && held) {
           if (!holdNear) continue;
@@ -282,7 +318,7 @@
     // is still being built, where reading them would lay the whole page out an extra time (the letters are whole until
     // then, and the page is still under the veil)
     SM.measure(() => {
-      place(); pens();
+      place(); nearYears(); pens();
       if (sparks.length) { for (const c of sparks.slice(0, 6)) { const r = c.getBoundingClientRect(); SM.sparkle?.(r.left + r.width / 2, r.top + r.height * 0.4, c.parentNode.classList.contains("em") ? 4 : 2); } sparks = []; }
     });
     SM.scrub(run);

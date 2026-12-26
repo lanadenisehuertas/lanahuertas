@@ -46,7 +46,9 @@ main > .stop.about { display: block; padding: 0 0 32svh; }
 /* every year keeps at least a stretch of scroll of its own, so a year with one entry holds the calendar as long as the
    reader needs to take it in, instead of rolling straight on to the next */
 .yr { min-height: 40svh; align-content: start; }
-.yr { --in: 1; display: grid; gap: calc(2.4 * var(--u)); opacity: var(--in); transform: translate3d(0, calc((1 - var(--in)) * 3 * var(--u)), 0); }
+/* (the years come in by their letters, about-proto.js; the block itself is never moved: a value written on it each frame
+   was handed down to its every letter, and restyled some 1,600 of them a frame) */
+.yr { display: grid; gap: calc(2.4 * var(--u)); }
 .yr-n { font: 400 calc(6 * var(--u)) / 0.9 var(--display-awake); letter-spacing: -0.02em; color: var(--ink); }
 .yr-list { list-style: none; display: grid; gap: calc(3 * var(--u)); max-width: 62ch; }
 .e-t { font: 400 clamp(22px, calc(2.3 * var(--u)), 34px) / 1.18 var(--display-awake); color: var(--ink); }
@@ -88,6 +90,8 @@ main > .stop.talk { display: block; padding: 0; overflow: hidden; }
 .t-links svg path { fill: none; stroke: currentColor; stroke-width: 1.4; }
 .t-links svg { width: 14px; height: 14px; }
 /* the statement and the index come up as the scroll brings them into the window (stops.js) */
+/* how far a line has come up, kept to the line itself so its letters are not restyled with it */
+@property --in { syntax: "<number>"; inherits: false; initial-value: 1; }
 .me-say > p, .idx-h, .idx-text p { --in: 1; opacity: var(--in); transform: translate3d(0, calc((1 - var(--in)) * 2.4 * var(--u)), 0); }
 
 /* ---------- phones and upright tablets: one column ---------- */
