@@ -105,8 +105,9 @@
      A room's pictures are marked to wait (loading="lazy") so the first screen is not slowed by rooms far below. The
      browser would only fetch a waiting picture once it is itself on the screen, and many sit off to the side of their
      room's track until the scroll brings them in, so they would arrive late: instead, the whole room is fetched as soon
-     as the room is within a screen of the window, including any picture it builds later. */
-  const wake = (root) => $$('img[loading="lazy"]', root).forEach((im) => (im.loading = "eager"));
+     as the room is within a screen of the window, including any picture it builds later. The ones marked data-wait are
+     left out: they sit behind a closed tab, and are fetched when one is opened (rooms.js). */
+  const wake = (root) => $$('img[loading="lazy"]:not([data-wait])', root).forEach((im) => (im.loading = "eager"));
   const warm = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting || e.target._warm) return;
     e.target._warm = true; warm.unobserve(e.target); wake(e.target);

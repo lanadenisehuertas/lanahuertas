@@ -318,8 +318,8 @@
         say: "Mark a period and the workouts follow it. Guided sets, meals and progress, all offline." },
       algebrawl: { shape: "desk", film: ["loops/algebrawl.mp4", "loops/algebrawl-poster.webp", 720, 450], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
         say: "Duel Gauss, Newton or Fibonacci. Each right answer lands a hit." },
-      "us-here": { shape: "phone", say: "A photo each, every day. Theirs shows once yours is in." },
-      "money-tracker": { shape: "phone", say: "What is left in every account, kept up to date by the bank's own alerts." },
+      "us-here": { shape: "phone", wait: true, say: "A photo each, every day. Theirs shows once yours is in." },
+      "money-tracker": { shape: "phone", wait: true, say: "What is left in every account, kept up to date by the bank's own alerts." },
     };
     const A = DATA.products.filter((p) => FILMS[p.id]), N = A.length, stage = $(".stage", products);
     const list3 = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0];
@@ -462,6 +462,9 @@
     };
     const viewHtml = (p, f) => {
       const land = LAND[p.id], id = `a-${p.id}`;
+      // wait (FILMS): on a phone the app's screens behind the first are not fetched with the room (data-wait, fix-proto.js),
+      // but once one of its tabs is opened (pick, below). The files are no wider than a phone shows them, so they are not cut down
+      const wait = f.wait && SM.COLUMN.matches;
       const tabs = [...(f.film ? [["film", "Film"]] : []), ...(land ? [["land", "Landing page"]] : []), ...p.shots.map(([s], k) => [`s${k}`, title(shotName(s))])];
       // the first tab is the one open; the stage starts in its shape
       const open = tabs[0][0];
@@ -471,7 +474,7 @@
       const pane = (t, inner, ar) => `<div class="a-pan" role="tabpanel" id="${id}-p-${t}" aria-labelledby="${id}-t-${t}" data-tab="${t}" data-ar="${ar}"${t === open ? "" : " hidden"}>${inner}</div>`;
       const film = f.film ? pane("film", `<div class="a-pic" data-bloom="0.5 0.5"><video class="a-loop" muted loop playsinline preload="none" data-src="${f.film[0]}" data-poster="${f.film[1]}" width="${f.film[2]}" height="${f.film[3]}" aria-label="${esc(f.alt)}"></video></div>`, `${f.film[2]} / ${f.film[3]}`) : "";
       const landP = land ? pane("land", `<video class="a-land-v" muted loop playsinline preload="none" ${f.film ? "data-poster" : "poster"}="${land[1]}" data-src="${land[0]}" width="${land[2]}" height="${land[3]}" aria-label="The ${esc(p.t)} landing page, scrolled from top to bottom"></video>`, `${land[2]} / ${land[3]}`) : "";
-      const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"></button>`, `${sw} / ${sh}`)).join("");
+      const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"${wait && `s${k}` !== open ? " data-wait" : ""}></button>`, `${sw} / ${sh}`)).join("");
       return `<figure class="a-film a-view">
             <div class="a-bar"><span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? `the film${land ? ", the landing page" : ""} and its screens` : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
             <div class="a-stage" style="--ar: ${ar0}">${film}${landP}${shots}</div>
@@ -508,10 +511,23 @@
           $$(".a-shot", el).forEach((b) => b.addEventListener("click", () => SM.view(shotList(p), +b.dataset.k)));
           /* the tabs: a tap opens one; the arrow keys, Home and End move along them and open as they go */
           const tabs = $$(".a-tab", el), pans = $$(".a-pan", el), list = $(".a-tabs", el);
+          el._waits = !!$("img[data-wait]", el);
+          const fetchShot = (im) => { im.removeAttribute("data-wait"); im.loading = "eager"; };
+          let want = 0;
           const pick = (k, focus) => {
             tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === k)); t.tabIndex = j === k ? 0 : -1; });
-            pans.forEach((pn, j) => (pn.hidden = j !== k));
-            $(".a-stage", el).style.setProperty("--ar", pans[k].dataset.ar);
+            want = k;
+            const show = () => {
+              if (want !== k) return;   // another tab was opened meanwhile
+              pans.forEach((pn, j) => (pn.hidden = j !== k));
+              $(".a-stage", el).style.setProperty("--ar", pans[k].dataset.ar);
+            };
+            // a screen that waited is fetched now, and the one before it stays up until it can be drawn, so the frame is never
+            // empty. The app's other screens follow it: a reader who opens one tab mostly opens the next
+            const shot = $(".a-shot img", pans[k]), rest = $$("img[data-wait]", el).filter((im) => im !== shot);
+            if (shot && shot.hasAttribute("data-wait")) { shot.fetchPriority = "high"; fetchShot(shot); }
+            if (el._waits && shot && !(shot.complete && shot.naturalWidth)) shot.decode().catch(() => {}).then(() => { show(); rest.forEach(fetchShot); });
+            else { show(); rest.forEach(fetchShot); }
             el._tab = tabs[k].dataset.tab;
             if (focus) tabs[k].focus({ preventScroll: true });
             // the open tab is kept in view in its row (on a phone the row of tabs scrolls sideways)
