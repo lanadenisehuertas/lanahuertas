@@ -161,7 +161,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
      read and what stands near the window, then the rest. It is asked again before every part, because the page scrolls on
      while the queue empties: in the order they had loaded, sixty pictures from three stops stood in front of the one on the
      screen, and on a slow phone it stayed empty for seconds after its file had come. */
-  const rank = (bm) => (veiled() ? (bm.pic.closest(".room-intro") ? 0 : 3) : bm.away || bm.distant ? 4 : inView.has(bm) && !hiddenPlate(bm.pic) ? 0 : bm.pic.closest(".reel-plate.now [data-wake]") ? 1 : near.has(bm) ? 2 : 3);
+  const rank = (bm) => (veiled() ? (bm.pic.closest(".room-intro") ? 0 : 3) : bm.away || (bm.distant && !upNext(bm)) ? 4 : inView.has(bm) && !hiddenPlate(bm.pic) ? 0 : bm.pic.closest(".reel-plate.now [data-wake]") ? 1 : near.has(bm) ? 2 : 3);
   const hiddenPlate = (pic) => { const p = pic.closest(".reel-plate"); return !!p && p.style.visibility === "hidden"; };
   const buildSoon = (bm) => new Promise((done, fail) => {
     queued.push([bm, done, fail]);
@@ -226,7 +226,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       // a picture in a stop far down the page waits until that stop is within a screen of the window before it fetches
       // its image, so the first screens are not slowed by rooms nobody has reached yet
       // (a load the picture let go of while it was under way, letGo, puts nothing back: its images are closed at once)
-      const p = this.loading = nearOnce(this.pic).then(() => Promise.all(srcs.map((s, k) => (k ? loadImage(s, null) : back ? loadImage(back, null) : loadImage(s, this.full))))).then((ims) => {
+      const p = this.loading = Promise.race([nearOnce(this.pic), comingUp(this)]).then(() => Promise.all(srcs.map((s, k) => (k ? loadImage(s, null) : back ? loadImage(back, null) : loadImage(s, this.full))))).then((ims) => {
         if (this.loading !== p) { ims.forEach((im) => im.close && im.close()); return; }
         this.imgs = ims; return buildSoon(this);
       });
@@ -390,7 +390,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       this.draw();
       // a build that ends after the picture has gone far from the window (a slow phone, a fast scroll) lets go at once,
       // as it would have on its way out had it been built then (far, below)
-      if (this.away || this.gone || (this.distant && lean())) this.letGo();
+      if (this.away || this.gone || (this.distant && lean() && !upNext(this))) this.letGo();
     }
     /** each cell's place in the order the light reaches it, 0 first to 1 last: how far its cell is from the point
         (ox, oy), as fractions of the picture, measured against the farthest cell of the picture's own shape, so the
@@ -541,7 +541,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     const bm = e.target._bm;
     // a picture whose image cannot be read is left as the plain image (.plain), never as an empty box
-    if (e.isIntersecting) { near.add(bm); looks.observe(bm.pic); bm.load().then(() => { if (!bm.entered && !bm.pic.dataset.enter) { bm.entered = true; bm.to("show", 1, 320); } tick(); }).catch(() => bm.pic.classList.add("plain")); }
+    if (e.isIntersecting) { near.add(bm); looks.observe(bm.pic); if (upNext(bm)) wentOn(); bm.load().then(() => { if (!bm.entered && !bm.pic.dataset.enter) { bm.entered = true; bm.to("show", 1, 320); } tick(); }).catch(() => bm.pic.classList.add("plain")); }
     else { near.delete(bm); inView.delete(bm); looks.unobserve(bm.pic); }
   }), { rootMargin: "25% 0px" });
   /* which of them can be seen at this moment (rank, above); only those near the window are asked */
@@ -562,7 +562,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       // of a screen, all seven were built in the moment they came into view)
       if (!bm.image) { if (e.isIntersecting && bm.stop?.classList.contains("hero")) bm.load().catch(() => {}); continue; }
       if (!e.isIntersecting) {
-        if (lean()) bm.letGo();
+        if (lean() && !upNext(bm)) bm.letGo();
       } else if (!bm.loading && !bm.away) bm.load().catch(() => {});
     }
   }), { rootMargin: "150% 0px" });
@@ -649,6 +649,17 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     if (!stop) return Promise.resolve();
     if (!nearP.has(stop)) nearP.set(stop, new Promise((r) => whenNear(stop, r)));
     return nearP.get(stop);
+  };
+  /* The moon's stop is the first thing under the room, and a flick of a phone gets there in a second. So for a visit that
+     starts at the top its pictures, the moon and the six doors, do not wait to be near: they are built in the quiet moments
+     after the veil has lifted, and kept until the reader has been there or has gone on to another stop */
+  let atTop = false;
+  const upNext = (b) => atTop && !!b.stop && b.stop.classList.contains("hero");
+  const comingUp = (b) => (b.stop?.classList.contains("hero") ? opened.then(() => new Promise((r) => { if (upNext(b)) whenIdle(r); })) : new Promise(() => {}));
+  const wentOn = () => {
+    if (!atTop) return;
+    atTop = false;
+    all.forEach((b) => { if (b.distant && b.image && lean() && b.stop?.classList.contains("hero")) b.letGo(); });
   };
   /** make every .pic inside scope a bitmap; returns them. data-enter="manual" leaves the drawing-in to the page. */
   const pictures = (scope = document) => $$(".pic", scope).filter((p) => !p._bm).map((p) => {
@@ -1642,6 +1653,8 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     const o = new MutationObserver(() => { if (!veiled()) { o.disconnect(); r(); } });
     o.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   });
+  opened.then(() => { atTop = scrollY < VH / 2; });
+  listeners.push((stop) => { if (stop && !stop.classList.contains("hero")) wentOn(); });
   const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
     .then(() => opened).then(() => new Promise((done) => {
       const next = () => { const fn = waiting.shift(); if (!fn) return done(); Promise.resolve(fn()).then(() => whenCalm(next)); };
