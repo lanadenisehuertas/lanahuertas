@@ -3,7 +3,7 @@
    the screen (content-visibility, lean-proto.css). Laid out all at once, they held a phone's first touch up for seconds.
    Once the page stands, each stop in turn, in an idle moment of its own, is laid out and its real height read, so the
    page keeps its length under the reader.
-   Phones: a stop goes back to being skipped whenever it is far away. An iPhone keeps every picture and every layer a page
+   Phones and tablets: a stop goes back to being skipped whenever it is far away. An iPhone keeps every picture and every layer a page
    has drawn until the page lets it go, and closes the tab without a word once they come to more than it will hold.
    Wide screens: a stop that has had its turn stays drawn, so nothing is laid out in the middle of a scroll. */
 (() => {
@@ -16,13 +16,21 @@
       if (!s) return;
       s.style.contentVisibility = "visible";
       s.style.setProperty("contain-intrinsic-block-size", `auto ${s.offsetHeight}px`);
-      if (SM.COLUMN.matches) s.style.contentVisibility = "";
+      if (SM.lean()) s.style.contentVisibility = "";
       SM.whenCalm(next);
     };
     SM.whenCalm(next);
   };
   // once the page and its rooms are standing, so each stop has the height its own script gives it
   Promise.all([SM.built, SM.roomReady]).then(settle, settle);
+  /* The moon's stop, on phones and tablets: skipped while it is more than a screen and a half away */
+  const hero = document.querySelector("main > .hero");
+  if (hero) new IntersectionObserver((es) => {
+    const away = !es[es.length - 1].isIntersecting && SM.lean() && scrollY > innerHeight;
+    // the height held for it is that of what is in it, without its own padding, which it keeps
+    if (away) { const c = getComputedStyle(hero); hero.style.setProperty("--hh", `${hero.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)}px`); }
+    hero.classList.toggle("far", away);
+  }, { rootMargin: "150% 0px" }).observe(hero);
   // a phone turned on its side lays its stops out afresh, so their heights are read again
   SM.COLUMN.addEventListener("change", settle);
 })();

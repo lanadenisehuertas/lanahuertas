@@ -27,22 +27,22 @@
 <link rel="preload" href="art/moon-asleep.webp" as="image" fetchpriority="low" media="(pointer: fine), (min-width: 601px) and (min-height: 501px)">
 <!-- the room's pictures: its script only makes them once every other script has run, and the veil waits for them, so they
      are asked for now, at high priority (a link added by script otherwise waits behind the images in the page). An upright
-     screen gets the tall room, any other the wide one (roomKey, room-proto.js). A phone opened further down, by a link
-     such as /#talk, does not build the room there, so it asks for nothing ahead (/#moon shows the room). This stands
-     before the stylesheet, so that it does not wait for it -->
+     screen gets the tall room, any other the wide one (roomKey, room-proto.js), and a phone the tall room's smaller files.
+     A phone opened further down, by a link such as /#talk, does not build the room there, so it asks for nothing ahead
+     (/#moon shows the room). This stands before the stylesheet, so that it does not wait for it -->
 <script>
 (() => {
   const is = (q) => matchMedia(q).matches;
   if (location.hash.length > 1 && location.hash !== "#moon" && is("(max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px)")) return;
-  const tall = is("(orientation: portrait)") ? "-tall" : "";
-  ["far" + tall + "-rug-line", "near" + tall + "-line", "frame" + tall + "-line", "sky-stars"].forEach((n) => {
+  const tall = is("(orientation: portrait)") ? "-tall" : "", small = tall && is("(pointer: coarse) and (max-width: 600px)") ? "-972" : "";   // FILE, room-proto.js
+  ["far" + tall + "-rug-line" + small, "near" + tall + "-line" + small, "frame" + tall + "-line" + small, "sky-stars"].forEach((n) => {
     const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.fetchPriority = "high";
     l.href = "art/room/" + n + ".webp"; document.head.append(l);
   });
 })();
 </script>
 <!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/4128e79f.css">
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/06198d7f.css">
 <!-- /build -->
 <script>
 /* Phones: the address bar slides away and back as you scroll, which changes innerHeight and fires "resize" on nearly
@@ -198,12 +198,12 @@
   </section>
 </main>
 
-<!-- build:js data.js moon.js journey.js | reel.js rooms.js | spell-proto.js room-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | fix-proto.js desc-proto.js lean-proto.js -->
-<script src="/samples/sleeping-moon/dist/7602d634.js"></script><script src="/samples/sleeping-moon/dist/1bd60d3b.js"></script><script src="/samples/sleeping-moon/dist/d62d238e.js"></script><script src="/samples/sleeping-moon/dist/bb0cc771.js"></script><script src="/samples/sleeping-moon/dist/9bc42dd9.js"></script>
+<!-- build:js data.js moon.js journey.js | pics.js reel.js rooms.js | spell-proto.js room-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | fix-proto.js desc-proto.js lean-proto.js ahead.js -->
+<script src="/samples/sleeping-moon/dist/f7835d62.js"></script><script src="/samples/sleeping-moon/dist/91515187.js"></script><script src="/samples/sleeping-moon/dist/15b29376.js"></script><script src="/samples/sleeping-moon/dist/bb0cc771.js"></script><script src="/samples/sleeping-moon/dist/ca3b0668.js"></script>
 <!-- /build -->
 <!-- these run after the page has opened (runLate, moon.js) -->
 <!-- build:late stops.js | dawn-proto.js | about-proto.js -->
-<link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/c61b7278.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/c61b7278.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/9dd0b468.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/9dd0b468.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/febfc895.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/febfc895.js"></script>
+<link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/c61b7278.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/c61b7278.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/9dd0b468.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/9dd0b468.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/442dac6e.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/442dac6e.js"></script>
 <!-- /build -->
 </body>
 </html>

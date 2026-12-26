@@ -93,13 +93,18 @@
       el.style.cssText = `--ground:${it.ground};--ink:${it.ink};--text:${TEXT};--mark:#fff1c9;--rule:${mix(it.ground, it.ink, 0.55)};z-index:${i + 1};visibility:hidden`;
       el.setAttribute("aria-label", `${it.name}, ${i + 1} of ${n}`);
       el.innerHTML = `${it.scene ? SM.scene(it.scene) : it.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(it.ground, it.ink, 0.2)};--pos:50% 50%" aria-hidden="true"><img class="full" loading="lazy" src="${it.backdrop}" width="1536" height="1024" alt=""></span>` : ""}${it.scene ? "" : `<i class="r-fall" aria-hidden="true"></i>`}${it.board(i, n)}`;
+      SM.dress(el);
       stage.append(el);
       plates[i] = el;
       el._ground = it.ground;
       // a brand's scene takes over from the last one's with the same hard front of cells as the pictures, from under the work
       if (it.scene) { el._scene = $(".scene", el); el._scene._bc = [0.58, 0.72]; }
       el._st = { a: 1, f: 0, w: 1, g: 1, ga: 1, gn: 1, sky: null, lv: 0, en: 1 };
-      SM.pictures(el).forEach((bm) => bm.load().then(() => { bm.show = 1; bm.draw(); }).catch(() => {}));
+      const bms = SM.pictures(el);
+      // near or far as the plate is, not each by its own place: a phone's first brand waits tucked into its packet, where the
+      // row clips it out of sight, so it was let go while the reader was still a room away
+      SM.nearAs(el, bms);
+      bms.forEach((bm) => bm.load().then(() => { bm.show = 1; bm.draw(); }).catch(() => {}));
       it.setup?.(el, it, i);
       opts.onMake?.(el, i);
       paint(el);
@@ -117,6 +122,7 @@
       return tones[k];
     };
 
+    let kept = -1;
     const setCurrent = (i) => {
       if (i === cur) return;
       const before = plates[cur];
@@ -198,6 +204,7 @@
          arriving as it comes into the window */
       if (stacked()) {
         for (let k = 0; k < n; k++) make(k);
+        if (kept !== -2) { kept = -2; plates.forEach((el) => SM.putAway(el, false)); }
         plates.forEach((el, k) => {
           if (!el._stacked) {
             el._stacked = true; el._shown = undefined;
@@ -215,6 +222,8 @@
       const cover = base >= n - 1 ? 0 : clamp((frac - CV[0]) / CV[1]);
       if (pg?.on && opts.paged === "all") for (let k = 0; k < n; k++) make(k);
       for (let k = base - 1; k <= base + 2; k++) make(k);
+      // the plates further off than that let go of their pictures until the scroll is back within reach of them
+      if (kept !== base) { kept = base; plates.forEach((el, k) => el && SM.putAway(el, k < base - 1 || k > base + 2)); }
       const first = easeOut(clamp(w.arrive / 0.8));   // the first plate's work rises as the stop comes in
       /* the handover, over the cover: the new pictures bloom in over the old over its first part, and only then do the
          old ones break up, under them, so the work is never gone from the screen; the old words have left before the
@@ -317,7 +326,12 @@
         let x = 0;
         ra.forEach((r) => { spots.push(box(x, W / KA + G, h * r, h)); x += h * r + G; });
       }
-      const row = more.map(([src, full, w, h], k) => `<button class="s-piece${spots[k] ? "" : " spare"}" type="button" data-k="${k + 1}" data-bloom style="${spots[k] || ""};aspect-ratio:${w} / ${h}" aria-label="Open piece ${k + 2} of ${N} large"><img src="${src}" srcset="${src} 720w, ${full} 1600w" sizes="(max-width: 760px) 60vw, 24vw" width="${w}" height="${h}" alt="" loading="lazy"></button>`).join("");
+      /* on a wide screen a piece is often shown no larger than its 480 copy (scripts/moon/variants.py). A phone is given
+         the 720 one: iPhones over 400 wide took the 1600 instead, which holds five times the memory once it is decoded */
+      const touch = matchMedia("(pointer: coarse)").matches;
+      const pick = touch ? (src, full) => `srcset="${src} 720w, ${full} 1600w" sizes="(max-width: 600px) 230px, 24vw"`
+        : (src, full) => `srcset="${SM.small(src)} 480w, ${src} 720w, ${full} 1600w" sizes="(max-width: 760px) 92vw, (max-aspect-ratio: 1/1) 56vw, 24vw"`;
+      const row = more.map(([src, full, w, h], k) => `<button class="s-piece${spots[k] ? "" : " spare"}" type="button" data-k="${k + 1}" data-bloom style="${spots[k] || ""};aspect-ratio:${w} / ${h}" aria-label="Open piece ${k + 2} of ${N} large"><img src="${src}" ${pick(src, full)} width="${w}" height="${h}" alt="" loading="lazy"></button>`).join("");
       return {
         name: b.name, ground: b.ground, ink: b.ink, scene: b.slug,
         board: (i, n) => `<div class="r-board room">

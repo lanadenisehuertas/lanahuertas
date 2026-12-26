@@ -649,6 +649,7 @@
     // element stays empty, because each video given a source keeps a media player alive, and ten of them at once
     // were enough to make a phone close the page
     vids.forEach((x) => { if (!x) return; x.ok = true; x.f.append(x.v); x.v.addEventListener("error", () => { if (x.v.getAttribute("src")) { x.ok = false; x.v.remove(); } }); });
+    let late = 0;
     const start = (x) => { clearTimeout(x.off); if (!x.v.getAttribute("src")) x.v.src = x.v.dataset.src; x.v.currentTime = 0; x.v.play().then(() => playing === x && x.v.classList.add("on")).catch(() => {}); };
     // a loop that leaves fades out first (about-proto.css), then lets its file go
     const stop = (x) => { x.v.pause(); x.v.classList.remove("on"); clearTimeout(x.off); x.off = setTimeout(() => { if (playing !== x) { x.v.removeAttribute("src"); x.v.load(); } }, 450); };
@@ -658,20 +659,27 @@
     // page's read pass, before any scrub writes, and only while the films are near
     SM.measure(() => {
       // only while the films are on screen: a loop left playing a screen away still holds a media player (and on a
-      // phone, its memory) while the next rooms are drawn
+      // phone, its memory) while the next rooms are drawn. The room has to hold the middle of the window, as Products
+      // does (play, rooms.js), so the two never run a video at the same time
       const w = SM.where(filmsEl);
-      near = w.bottom > 0 && w.top < w.vh && !still();
+      near = w.bottom > w.vh / 2 && w.top < w.vh / 2 && !still() && !document.hidden;
       shown = near ? vids.find((y) => y && y.ok && getComputedStyle(y.f).visibility === "visible") || null : null;
     });
     const pick = () => {
-      if (!near) { if (playing) { const was = playing; playing = null; stop(was); } return; }
+      if (!near) { clearTimeout(late); if (playing) { const was = playing; playing = null; stop(was); } return; }
       const x = shown;
       if (x === undefined || x === playing) return;
       const was = playing;
       playing = x || null;
       if (was) stop(was);
-      if (playing) start(playing);
+      // on a touch screen the next loop waits until the last one has let its file go, so there is never more than one
+      clearTimeout(late);
+      if (playing && was && SM.lean()) late = setTimeout(() => playing === x && start(x), 480);
+      else if (playing) start(playing);
     };
     SM.scrub(pick);
+    // a page left for another tab lets its loop go too, and takes it up again when the reader is back (the page's next frame, moon.js)
+    // (a hidden page draws no frames, so it is let go here rather than in the next one)
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { near = false; pick(); } });
   });
 })();
