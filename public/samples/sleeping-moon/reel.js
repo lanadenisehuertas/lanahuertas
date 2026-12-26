@@ -100,7 +100,11 @@
       // a brand's scene takes over from the last one's with the same hard front of cells as the pictures, from under the work
       if (it.scene) { el._scene = $(".scene", el); el._scene._bc = [0.58, 0.72]; }
       el._st = { a: 1, f: 0, w: 1, g: 1, ga: 1, gn: 1, sky: null, lv: 0, en: 1 };
-      SM.pictures(el).forEach((bm) => bm.load().then(() => { bm.show = 1; bm.draw(); }).catch(() => {}));
+      const bms = SM.pictures(el);
+      // near or far as the plate is, not each by its own place: a phone's first brand waits tucked into its packet, where the
+      // row clips it out of sight, so it was let go while the reader was still a room away
+      SM.nearAs(el, bms);
+      bms.forEach((bm) => bm.load().then(() => { bm.show = 1; bm.draw(); }).catch(() => {}));
       it.setup?.(el, it, i);
       opts.onMake?.(el, i);
       paint(el);
