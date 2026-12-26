@@ -625,16 +625,11 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   const small = (src) => `/samples/sleeping-moon/art/w/${src.replace(/^\//, "").replace(/\.webp$/, "-480.webp")}`;
   /** Pictures just put on the page: each gets its preview behind it (pics.js), a soft blur of its own colours that is part
       of the page and so is there from the first frame, until its file is. Bitmaps draw their own first look, so only the
-      ones that open wide awake are given one. A brand's pieces are also offered at half size, for screens that show them
-      no larger. Call it before the plate is put on the page, so nothing is fetched twice. */
+      ones that open wide awake are given one. */
   const dress = (scope) => {
     if (typeof PICS === "undefined") return;
     $$("img, video", scope).forEach((el) => {
       const src = el.getAttribute(el.tagName === "IMG" ? "src" : "poster") || el.dataset.poster || "";
-      if (el.matches(".s-piece img:not([srcset])") && +el.getAttribute("width") > 480) {
-        el.sizes = "(max-width: 760px) 62vw, (max-aspect-ratio: 1/1) 62vw, (max-height: 500px) 62vw, 28vw";
-        el.srcset = `${small(src)} 480w, ${src} ${el.getAttribute("width")}w`;
-      }
       const look = PICS[src.replace(/^\/work\/|(-sm)?\.webp$/g, "")], pic = el.closest(".pic");
       if (!look || (pic && !pic.matches(".pk-win, .po-sheet"))) return;
       (pic || el).style.background = `url("data:image/bmp;base64,${PICS[""]}${look}") 0 0 / 100% 100%`;

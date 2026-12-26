@@ -322,7 +322,12 @@
         let x = 0;
         ra.forEach((r) => { spots.push(box(x, W / KA + G, h * r, h)); x += h * r + G; });
       }
-      const row = more.map(([src, full, w, h], k) => `<button class="s-piece${spots[k] ? "" : " spare"}" type="button" data-k="${k + 1}" data-bloom style="${spots[k] || ""};aspect-ratio:${w} / ${h}" aria-label="Open piece ${k + 2} of ${N} large"><img src="${src}" srcset="${src} 720w, ${full} 1600w" sizes="(max-width: 760px) 60vw, 24vw" width="${w}" height="${h}" alt="" loading="lazy"></button>`).join("");
+      /* on a wide screen a piece is often shown no larger than its 480 copy (scripts/moon/variants.py). A phone is given
+         the 720 one: iPhones over 400 wide took the 1600 instead, which holds five times the memory once it is decoded */
+      const touch = matchMedia("(pointer: coarse)").matches;
+      const pick = touch ? (src, full) => `srcset="${src} 720w, ${full} 1600w" sizes="(max-width: 600px) 230px, 24vw"`
+        : (src, full) => `srcset="${SM.small(src)} 480w, ${src} 720w, ${full} 1600w" sizes="(max-width: 760px) 92vw, (max-aspect-ratio: 1/1) 56vw, 24vw"`;
+      const row = more.map(([src, full, w, h], k) => `<button class="s-piece${spots[k] ? "" : " spare"}" type="button" data-k="${k + 1}" data-bloom style="${spots[k] || ""};aspect-ratio:${w} / ${h}" aria-label="Open piece ${k + 2} of ${N} large"><img src="${src}" ${pick(src, full)} width="${w}" height="${h}" alt="" loading="lazy"></button>`).join("");
       return {
         name: b.name, ground: b.ground, ink: b.ink, scene: b.slug,
         board: (i, n) => `<div class="r-board room">

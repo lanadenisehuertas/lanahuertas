@@ -57,7 +57,7 @@
           <svg class="po-line" aria-hidden="true"><path/></svg>
           ${P.map((p, i) => `<button class="po-hang" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" aria-label="${esc(p.t)}, ${i + 1} of ${n}">
             <img class="po-pin" src="art/px/pin.webp" width="120" height="434" alt="" loading="lazy">
-            <span class="pic box po-sheet" data-kind="photo" data-enter="manual" data-flat data-cell="2.4" style="aspect-ratio:${p.img[2]} / ${p.img[3]};--ar:${(p.img[2] / p.img[3]).toFixed(4)}"><img class="full" loading="lazy" src="${p.img[0]}" srcset="${p.img[0]} 720w, ${p.img[1]} 1280w" sizes="(max-width: 760px) 60vw, 40vw" width="${p.img[2]}" height="${p.img[3]}" alt=""></span>
+            <span class="pic box po-sheet" data-kind="photo" data-enter="manual" data-flat data-cell="2.4" style="aspect-ratio:${p.img[2]} / ${p.img[3]};--ar:${(p.img[2] / p.img[3]).toFixed(4)}"><img class="full" loading="lazy" src="${p.img[0]}" srcset="${p.img[0]} 720w, ${p.img[1]} 1280w" sizes="(pointer: coarse) and (max-width: 600px) 230px, (max-width: 760px) 60vw, 40vw" width="${p.img[2]}" height="${p.img[3]}" alt=""></span>
           </button>`).join("")}
         </div>
       </div>
@@ -373,8 +373,8 @@
     let near = false;
     new IntersectionObserver((es) => { near = es[es.length - 1].isIntersecting; play(); }, { rootMargin: "100% 0px" }).observe(products);
     let close = false;
-    // a film or a recording runs only while this room holds the middle of the window, which no two rooms can do at once:
-    // where Films and Products meet, a phone would otherwise run a video for each (about-proto.js keeps the same line)
+    // a film or a recording runs only while this room holds the middle of the window, which no two rooms can do at once,
+    // so a phone never runs a video for each of two rooms, whatever order they stand in (about-proto.js does the same for Films)
     new IntersectionObserver((es) => { close = es[es.length - 1].isIntersecting && !document.hidden; play(); }, { rootMargin: "-50% 0px" }).observe(products);
     document.addEventListener("visibilitychange", () => { const r = products.getBoundingClientRect(); close = !document.hidden && r.top < innerHeight / 2 && r.bottom > innerHeight / 2; play(); });
     const play = () => $$(".reel-plate", products).forEach((pl) => {
