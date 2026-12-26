@@ -451,7 +451,7 @@
        as on the case-study page. Its tabs are the film of the app in use, the landing page (where there is a recording
        of it) and each of its screens; one shows at a time, in the same frame, and a screen opens large on a tap */
     const SMALL = new Set(["psyclick", "design-research-check"]);   // apps whose screens also come as small copies (name-sm.webp)
-    const shotName = (src) => { const b = src.split("/").pop().replace(/\.webp$/, "").replace(/^(app|shot)-/, ""); return /debt/.test(b) ? "home" : b.replace(/-/g, " "); };
+    const shotName = (src) => { const b = src.split("/").pop().replace(/(-\d{8})?\.webp$/, "").replace(/^(app|shot)-/, ""); return /debt/.test(b) ? "home" : b.replace(/-/g, " "); };
     const title = (s) => s.charAt(0).toUpperCase() + s.slice(1);
     const shotList = (p) => p.shots.map(([src, w, h]) => ({ src, w, h, alt: `${p.t}, the ${shotName(src)} screen`, cap: `${p.t}, ${shotName(src)}` }));
     /* a recording of an app's landing page, scrolled from top to bottom */
