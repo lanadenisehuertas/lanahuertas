@@ -1206,12 +1206,12 @@ const DATA = {
    "cta": "Open the preview",
    "shots": [
     [
-     "/work/us-here/today-20261225.webp",
+     "/work/us-here/today-20261227.webp",
      500,
      1082
     ],
     [
-     "/work/us-here/days-20261225.webp",
+     "/work/us-here/days-20261227.webp",
      500,
      1082
     ],
@@ -1226,7 +1226,7 @@ const DATA = {
      1082
     ],
     [
-     "/work/us-here/us-20261226.webp",
+     "/work/us-here/us-20261227.webp",
      500,
      1082
     ]
@@ -1284,7 +1284,7 @@ const DATA = {
    "year": "2026",
    "kind": "phone",
    "p": "A private money tracker for one person: what is left in each bank account and e-wallet, and where the money went. Bank alert texts and emails keep the balances up to date, so it never asks for a bank login.",
-   "more": "A private money tracker for one person, as a web app and an iPhone widget. It shows what is left in each bank account, e-wallet and card, and where the money went this month. Balances follow the bank's own alert texts and emails, so it never asks for a bank login; when it is not sure what an alert means, it puts it in Review instead of guessing. The phone gets a notification when money moves. Money is counted in whole centavos everywhere. These screens use made-up data.",
+   "more": "A private money tracker for one person, as a web app and an iPhone widget. It shows what is left in each bank account, e-wallet and card, and where the money went this month. Balances follow the bank's own alert texts and emails, so it never asks for a bank login; when it is not sure what an alert means, it puts it in Review instead of guessing. A plan shows what is left to spend and what to pay. The phone gets a notification when money moves. Money is counted in whole centavos everywhere. These screens use made-up data.",
    "role": "Design and full-stack",
    "stack": [
     "Next.js",
@@ -1294,7 +1294,12 @@ const DATA = {
    ],
    "shots": [
     [
-     "/work/money-tracker/home.webp",
+     "/work/money-tracker/home-20261227.webp",
+     500,
+     1084
+    ],
+    [
+     "/work/money-tracker/plan-20261227.webp",
      500,
      1084
     ],
