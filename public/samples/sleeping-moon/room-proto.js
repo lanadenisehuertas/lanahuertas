@@ -427,7 +427,7 @@
        the screen's where the circle is seen whole (about 400px wide at three to one); two a cell (600px) blurred the
        phases' square cells and the thin rings */
     sharp = $(".rm-sharp", circle); soft = $(".rm-soft", circle); cctx = SM.spell.hires(sharp, N, N, 3.5, SM.COLUMN.matches ? 4 : Infinity); lastSpell = -1; softFor = -1;
-    echo = $(".rm-echo", host); echoG = echo.getContext("2d"); echoOn = false;
+    echo = $(".rm-echo", host); echoG = SM.pen(echo); echoOn = false;
     glassEl = $(".rm-glass", host);
     roleCh = $$(".rm-c", host); roleN = -1;
     els = {}; $$(".rm-it", host).forEach((el) => (els[el.dataset.id] = el));
@@ -718,7 +718,7 @@
     if (softFor === lastSpell) return;
     softFor = lastSpell;
     soft.width = Math.round(sharp.width / 2); soft.height = Math.round(sharp.height / 2);
-    const g = soft.getContext("2d");
+    const g = SM.pen(soft);
     // as blurred as the circle ever was by its speed (3px of its own size), at the copy's half resolution
     if ("filter" in g) g.filter = `blur(${((3 * soft.width) / (set.ring.r * 3)).toFixed(2)}px)`;
     g.drawImage(sharp, 0, 0, soft.width, soft.height);
@@ -993,7 +993,8 @@
     const w = SM.where(hero);
     document.body.classList.toggle("past", w.bottom < SM.vh * 0.5 || (!SM.COLUMN.matches && hero.classList.contains("risen") && w.top < 0));
   };
-  addEventListener("scroll", past, { passive: true });
+  // (in the page's own frame, after its read pass: as a listener of its own it ran first, and had the page styled for it)
+  SM.scrub(past);
   // the moon's stop marks itself risen a moment after the scroll that raised it, so look again when it does
   new MutationObserver(past).observe(hero, { attributes: true, attributeFilter: ["class"] });
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", past) : past();

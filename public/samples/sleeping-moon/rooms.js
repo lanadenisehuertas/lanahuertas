@@ -234,7 +234,7 @@
     const reheight = pin(films, () => n * STEP + 1);
     // on a phone the timeline is moved by swipe, its arrows and its clips, not by the scroll; a film rests a little way in (SM.pager)
     const pg = SM.pager(films, n, 0.3);
-    let cur = -1, seg = [];
+    let cur = -1, seg = [], ready = -1;
     const caption = (i) => {
       cur = i;
       const f = F[i];
@@ -288,9 +288,12 @@
       // moonlight cells (SM.bloom), over about a fifth of a screen. Only that one steps through its stages: the rest are
       // under it or not there
       const cover = base < n - 1 ? clamp((frac - 0.6) / 0.36) : 0;
+      if (ready !== base) { ready = base; frames.forEach((f, k) => SM.readyPics(f, Math.abs(k - base) < 2)); }
       frames.forEach((f, k) => {
         const c = k === base ? 1 : k === base + 1 ? cover : 0;
         SM.bloom(f, c, k !== base + 1);
+        // the frame on show has a layer of its own, so its push-in is the graphics chip's work and it is not painted again
+        const wc = c > 0 ? "transform" : ""; if (f._wc !== wc) f.style.willChange = f._wc = wc;
         if (c <= 0) return;
         const p = k === base ? frac : 0;
         f.style.transform = `scale(${(1.02 + p * 0.07).toFixed(4)})`;
@@ -377,6 +380,8 @@
     // so a phone never runs a video for each of two rooms, whatever order they stand in (about-proto.js does the same for Films)
     new IntersectionObserver((es) => { close = es[es.length - 1].isIntersecting && !document.hidden; play(); }, { rootMargin: "-50% 0px" }).observe(products);
     document.addEventListener("visibilitychange", () => { const r = products.getBoundingClientRect(); close = !document.hidden && r.top < innerHeight / 2 && r.bottom > innerHeight / 2; play(); });
+    let resting = 0;
+    const atRest = () => { clearTimeout(resting); resting = setTimeout(() => (SM.scrolling() ? atRest() : play()), 120); };
     const play = () => $$(".reel-plate", products).forEach((pl) => {
       // paged (phones too), the plates lie on top of one another, so every plate counts as seen: only the current one
       // plays. Each film a phone plays holds a decoder, and several at once are enough to close the page
@@ -386,6 +391,9 @@
           one keeps a media player alive (a phone closes a page that holds many) */
       const run = (v, go) => {
         if (!v) return;
+        // starting a film, and letting one go, each hold the browser up for a moment (a decoder is made or put away), so
+        // both wait until the page has come to rest; until then the still shows, or the film stands where it stopped
+        if (SM.scrolling() && (go ? v.paused : v.getAttribute("src"))) { if (!go && !v.paused) v.pause(); atRest(); return; }
         if (go && !v.getAttribute("src")) { v.muted = true; v.src = (hand.matches && LIGHT[v.dataset.src]) || v.dataset.src; }
         if (go && v.paused) v.play().catch(() => {});
         else if (!go && v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); }

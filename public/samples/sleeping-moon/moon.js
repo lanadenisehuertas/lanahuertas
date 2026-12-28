@@ -35,6 +35,10 @@ const SM = (() => {
   // an old copy of the setting, cleared once the page has long been open: the first touch of storage waits on the disk
   setTimeout(() => { try { localStorage.removeItem("quiet"); } catch (e) {} }, 8000);
   const quiet = () => root.classList.contains("quiet");
+  /* A phone that has no memory left for another canvas answers with no drawing context at all. blank stands in for one:
+     it takes every call and draws nothing, so the page goes on without that drawing instead of stopping on it */
+  const blank = new Proxy(function () {}, { get: () => blank, set: () => true, apply: () => blank });
+  const pen = (canvas, how) => canvas.getContext("2d", how) || blank;
   /* the window's size, kept between resizes: reading innerWidth or innerHeight after a style has been written makes the
      browser restyle and lay out the page on the spot, and the scroll asks for them many times a frame */
   let VW = innerWidth, VH = innerHeight;
@@ -54,8 +58,8 @@ const SM = (() => {
       thresholds within a narrow band, a hard edge with a row of loose cells ahead of it */
   const WF = 0.16;
   const ramp = (p, t) => { const q = (p * (1 + WF) - t) / WF; return q <= 0 ? 0 : q >= 1 ? 1 : q; };
-  /* a scatter of stars, a few of which twinkle: those that twinkle in step share one of three layers (.tg-0 to .tg-2 in
-     magic-proto.css) and the layer is dimmed and lit by a timer (blink, below). group(i) gives the layer of the i-th star counting from 1, or -1 for a steady one; a twinkling star
+  /* a scatter of stars, a few of which twinkle: those that twinkle in step share one of three groups (.tg-0 to .tg-2 in
+     magic-proto.css) and the group is dimmed and lit by a timer (blink, below). group(i) gives the group of the i-th star counting from 1, or -1 for a steady one; a twinkling star
      stands at 0.9, as bright as the twinkle's peak, and its layer dims it */
   const twinkle = (list, group, html) => {
     const layers = [[], [], []], steady = [];
@@ -176,7 +180,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       seen = best === 0;
       const job = queued[at], [bm, done, fail] = job;
       const off = () => queued.splice(queued.indexOf(job), 1);
-      try { job.it = job.it || bm.steps(); if (job.it.next().done) { off(); done(); } } catch (e) { off(); fail(e); }
+      try { job.it = job.it || bm.steps(); if (job.it.next().done) { off(); done(); } } catch (e) { off(); bm.pic.classList.add("plain"); fail(e); }
       if (performance.now() - t0 > budget) break;
     }
     // while what is on the screen still waits, the next part follows in the next task rather than in the next quiet moment
@@ -202,7 +206,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       this.full = $(".full", pic);
       this.canvas = $(".bm", pic) || pic.appendChild(Object.assign(document.createElement("canvas"), { className: "bm" }));
       this.canvas.setAttribute("aria-hidden", "true");
-      this.ctx = this.canvas.getContext("2d");
+      this.ctx = pen(this.canvas);
       this.kind = pic.dataset.kind || "paint";   // paint: shape from the image's alpha · photo: the whole box · line: engraving · moon: a disc
       this.bits = this.kind === "paint" || this.kind === "line";   // drawn objects sleep as 1-bit bitmaps
       this.canvas.classList.toggle("bits", this.bits);
@@ -228,8 +232,10 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       // (a load the picture let go of while it was under way, letGo, puts nothing back: its images are closed at once)
       const p = this.loading = Promise.race([nearOnce(this.pic), comingUp(this)]).then(() => Promise.all(srcs.map((s, k) => (k ? loadImage(s, null) : back ? loadImage(back, null) : loadImage(s, this.full))))).then((ims) => {
         if (this.loading !== p) { ims.forEach((im) => im.close && im.close()); return; }
-        this.imgs = ims; return buildSoon(this);
+        this.imgs = ims; this.pic.classList.remove("plain"); return buildSoon(this);
       });
+      // a file that did not come is not held against the picture: the next time it is wanted, it is asked for again
+      p.catch(() => { if (this.loading === p) this.loading = null; });
       return p;
     }
     /** On a phone, a picture far from the window (far, below) lets go of all it can have again: its decoded images,
@@ -262,7 +268,8 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
         cells worked out from what was read */
     pixels(img, cols, rows) {
       const off = document.createElement("canvas"); off.width = cols; off.height = rows;
-      const o = off.getContext("2d", { willReadFrequently: true });
+      const o = pen(off, { willReadFrequently: true });
+      if (o === blank) throw new Error("no canvas");   // the picture is then shown as it is (.plain)
       o.imageSmoothingQuality = "high";
       if (this.pic.classList.contains("box")) {  // cover the box, as object-fit does
         const pos = (getComputedStyle(this.pic).getPropertyValue("--pos") || "50% 50%").match(/[\d.]+/g) || [50, 50];
@@ -341,6 +348,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       if (!this.imgs) return;
       const { w, h, left, top } = this.measure();
       if (!w || !h) return;
+      if (this.ctx === blank && (this.ctx = pen(this.canvas)) === blank) throw new Error("no canvas");
       const gen = (this.gen = (this.gen || 0) + 1);
       const cs = getComputedStyle(this.pic);
       this.ink = rgb(cs.getPropertyValue("--ink") || "#b9a2ff");
@@ -981,8 +989,8 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   const bloomCell = () => Math.max(14, Math.round(u() * 1.15));
   /* a grid: every cell's place in the order (0 first to 1 last), and whether it may stray ahead of the rim */
   const grids = new Map(), warmQueue = [];
-  const gridFor = (cols, rows, cx, cy) => {
-    const key = `${cols}x${rows}@${cx.toFixed(2)},${cy.toFixed(2)}`;
+  const gridFor = (cols, rows, cx, cy, cut) => {
+    const key = `${cols}x${rows}@${cx.toFixed(2)},${cy.toFixed(2)}${cut ? "c" : ""}`;
     let g = grids.get(key);
     if (g) { grids.delete(key); grids.set(key, g); return g; }   // kept in the order last used
     const n = cols * rows, o = new Float32Array(n), loose = new Uint8Array(n), spark = new Float32Array(n), ox = cx * cols, oy = cy * rows;
@@ -1001,7 +1009,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       spark[i] = bloomHash(x, y, 11);   // each cell's own chance of sparkling at the front, so the sparkles are a scatter of single cells
     }
     for (let i = 0; i < n; i++) o[i] = ((o[i] - lo) / Math.max(1e-6, hi - lo)) * 0.9999;
-    g = { key, cols, rows, o, loose, spark, lv: new Map() };
+    g = { key, cols, rows, o, loose, spark, cut, lv: new Map() };
     grids.set(key, g);
     // only the grids last used keep their steps: the oldest let go of theirs
     if (grids.size > 24) { const old = grids.keys().next().value; grids.get(old).lv.clear(); grids.delete(old); }
@@ -1047,7 +1055,8 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     for (let i = 0; i < n; i++) { const k = (ks[i] = kind(i)); if (k) shown++; if (k > 1) lit++; }
     let rim = null;
     if (lit) { rim = new Int32Array(lit); for (let i = 0, k = 0; i < n; i++) if (ks[i] > 1) rim[k++] = i * 2 + (ks[i] === 3 ? 1 : 0); }
-    st = { mask: shown ? bmpUrl(cols, rows, (i) => ks[i]) : "hide", rim };
+    // a scene is cut on its own canvas (cutScene), which takes the cells as they are
+    st = { mask: !shown ? "hide" : g.cut ? ks : bmpUrl(cols, rows, (i) => ks[i]), rim };
     g.lv.set(S, st);
     return st;
   };
@@ -1067,12 +1076,140 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     if (warmQueue.length) warmSoon();
   };
   /* each picture's grid follows its size; the centre is the picture's own */
-  const bloomRO = new ResizeObserver((es) => es.forEach((e) => {
+  const bloomRO = new ResizeObserver((es) => es.map((e) => {
+    // every picture's position is asked for before any is written, so the page is styled once for all of them
+    if (e.target._bpos == null) e.target._bpos = getComputedStyle(e.target).position;
+    return e;
+  }).forEach((e) => {
     const el = e.target, bs = e.borderBoxSize?.[0], w = bs ? bs.inlineSize : e.contentRect.width, h = bs ? bs.blockSize : e.contentRect.height;
-    if (el._bpos == null) { el._bpos = getComputedStyle(el).position; if (el._bpos === "static") el.style.position = "relative"; }
+    if (el._bpos === "static") { el._bpos = "relative"; el.style.position = "relative"; }
     sizeBloom(el, w, h);
   }));
+  /* A brand's scene covers the window, and cutting it with a mask, or only growing it a little, made the browser paint
+     the whole window again at every step. In a reel it is drawn instead on a canvas of its own art's size (360 by 225, or
+     130 by 281 upright), with the fall of its ground colour toward the words drawn in; the cells are cut out there, and
+     the graphics chip only shows that small picture large, its pixels hard, as the picture was. A cell is a whole number
+     of the art's pixels, and the centre is a place in the part of the art the window shows (it is cropped from the left
+     and the top: object-position in reel.css). If the phone refuses the canvas, the picture is cut by a mask as before */
+  const cutScene = (el, ground) => {
+    const img = $(".full", el), cv = document.createElement("canvas"), x = pen(cv);
+    if (x === blank) return;
+    cv.className = "full cut"; cv.setAttribute("aria-hidden", "true");
+    const c = el._cut = { cv, x, base: document.createElement("canvas"), cells: document.createElement("canvas"), g: null, at: null, w: 0, h: 0 };
+    c.size = () => {
+      const W = img.naturalWidth, H = img.naturalHeight;
+      if (!W || !c.w || !c.h) return;
+      const k = Math.max(c.w / W, c.h / H), vw = c.w / k, vh = c.h / k, px = Math.max(2, Math.round(bloomCell() / k));
+      const key = [W, H, px, Math.round(vw), Math.round(vh), img.currentSrc].join();
+      if (c.key === key) return;
+      c.key = key;
+      cv.width = c.base.width = W; cv.height = c.base.height = H;
+      const b = pen(c.base), [r, g, bl] = rgba(ground), at = (o) => `rgb(${r} ${g} ${bl} / ${o})`, f = b.createLinearGradient?.(W - vw, 0, W, 0);
+      b.drawImage(img, 0, 0);
+      if (f && b !== blank) { f.addColorStop(0, at(0.7)); f.addColorStop(0.26, at(0.5)); f.addColorStop(0.48, at(0)); b.fillStyle = f; b.fillRect(0, 0, W, H); }
+      const cols = Math.max(3, Math.ceil(vw / px)), rows = Math.max(3, Math.ceil(vh / px));
+      c.px = px; c.ox = W - cols * px; c.oy = H - rows * px;
+      c.g = gridFor(cols, rows, el._bc[0], el._bc[1], true);
+      c.cells.width = cols; c.cells.height = rows; c.img = pen(c.cells).createImageData?.(cols, rows); c.at = null;
+      if (!cv.isConnected) img.after(cv);
+      el.classList.add("drawn");
+      if (el._bs != null) paintBloom(el, el._bs, true);
+    };
+    img.addEventListener("load", c.size);
+    c.size();
+  };
+  const paintCut = (el, S) => {
+    const c = el._cut, { x, cv, g } = c;
+    if (c.at === S) return;
+    c.at = S;
+    const whole = S === BLOOM, st = whole ? null : bloomStep(g, S);
+    x.globalCompositeOperation = "source-over"; x.imageSmoothingEnabled = false;
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.drawImage(c.base, 0, 0);
+    if (whole) return;
+    const d = c.img.data, ks = st.mask;
+    for (let i = 0; i < ks.length; i++) d[i * 4 + 3] = ks[i] ? 255 : 0;
+    pen(c.cells).putImageData(c.img, 0, 0);
+    x.globalCompositeOperation = "destination-in";
+    x.drawImage(c.cells, c.ox, c.oy, g.cols * c.px, g.rows * c.px);
+    x.globalCompositeOperation = "source-over";
+    if (!st.rim) return;
+    // the sparkles, each the middle third of its cell
+    const s = Math.max(1, Math.round(c.px / 3)), o = Math.floor((c.px - s) / 2);
+    for (let gold = 0; gold < 2; gold++) {
+      x.fillStyle = gold ? "rgb(255 241 201 / 0.96)" : "rgb(201 182 255 / 0.9)";
+      for (const r of st.rim) if ((r & 1) === gold) { const i = r >> 1; x.fillRect(c.ox + (i % g.cols) * c.px + o, c.oy + ((i / g.cols) | 0) * c.px + o, s, s); }
+    }
+  };
+  /* On a wide screen a work's picture (one image filling its box) is cut the same way: a copy of it at the size it is
+     shown is made ahead, away from the page's own thread, and each step draws that copy and takes the cells out of it.
+     A mask made the graphics chip draw every picture in the handover twice, on a surface of its own, in every frame.
+     Until the copy is ready, and on phones and tablets, which would have to hold the copies in memory, the mask does it.
+     readyPics(el, on) makes the copies of everything in el that blooms, or lets them go */
+  const PC = !TOUCH.matches && !COLUMN.matches && typeof createImageBitmap === "function";
+  const readyPics = (root, on) => {
+    if (!PC || !root) return;
+    for (const el of root._pcs || (root._pcs = [...(root.matches("[data-bloom]") ? [root] : []), ...$$("[data-bloom]", root)].filter((e) => $("img", e)))) {
+      const p = el._pc || (el._pc = { w: 0, h: 0, img: $("img", el), bit: null, key: "", on: false });
+      if (!el._bw) { el._bw = true; bloomRO.observe(el); }
+      p.on = on;
+      if (on) copyPic(el); else dropPic(el);
+    }
+  };
+  const dropPic = (el) => {
+    const p = el._pc;
+    p.key = ""; p.bit?.close(); p.bit = null;
+    if (p.cv) { p.cv.width = p.cv.height = 0; p.cv.remove(); p.cv = null; el.classList.remove("cutting"); if (el._bs != null) paintBloom(el, el._bs, true); }
+  };
+  const copyPic = (el) => {
+    const p = el._pc, { img } = p;
+    if (!p.on || !p.w || !p.h) return;
+    if (!img.complete || !img.naturalWidth) { if (!p.wait) { p.wait = true; img.addEventListener("load", () => copyPic(el)); } return; }
+    const d = Math.min(devicePixelRatio || 1, 2), W = Math.round(p.w * d), H = Math.round(p.h * d), key = `${W}x${H} ${img.currentSrc}`;
+    if (p.key === key) return;
+    p.key = key;
+    // the size at which the image covers its box (object-fit: cover, from the middle). It is made from the file, which
+    // the browser already holds, and not from the image on the page: that one would be decoded on the page's own thread
+    const k = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+    fetch(img.currentSrc, { cache: "force-cache" }).then((r) => (r.ok ? r.blob() : Promise.reject())).then((f) => (p.key === key ? createImageBitmap(f, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" }) : null)).then((bit) => {
+      if (!bit) return;
+      if (p.key !== key) return bit.close();
+      p.bit?.close(); p.bit = bit; p.W = W; p.H = H; p.dx = Math.round((W - w) / 2); p.dy = Math.round((H - h) / 2);
+    }).catch(() => {});
+  };
+  /** draw step S of el's picture on its canvas; false when that cannot be done yet, and the mask has to do it */
+  const paintPic = (el, S) => {
+    const p = el._pc, { bit, W, H } = p, b = el._bg;
+    if (!bit || !b) return false;
+    if (!p.cv) {
+      p.cv = Object.assign(document.createElement("canvas"), { className: "cutc" }); p.cv.setAttribute("aria-hidden", "true");
+      p.cells = document.createElement("canvas"); p.x = pen(p.cv); p.y = pen(p.cells);
+      if (p.x === blank || p.y === blank) { p.on = false; p.cv = null; p.bit.close(); p.bit = null; return false; }
+      el.append(p.cv);
+    }
+    const g = p.g = gridFor(b.cols, b.rows, el._bc[0], el._bc[1], true), st = bloomStep(g, S), { cv, cells, x, y } = p;
+    if (st.mask === "hide") return false;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    if (cells.width !== g.cols || cells.height !== g.rows || !p.data) { cells.width = g.cols; cells.height = g.rows; p.data = y.createImageData(g.cols, g.rows); }
+    const d = p.data.data, ks = st.mask;
+    for (let i = 0; i < ks.length; i++) d[i * 4 + 3] = ks[i] ? 255 : 0;
+    y.putImageData(p.data, 0, 0);
+    x.imageSmoothingEnabled = false;
+    x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, W, H); x.drawImage(bit, p.dx, p.dy);
+    x.globalCompositeOperation = "destination-in"; x.drawImage(cells, 0, 0, W, H);
+    x.globalCompositeOperation = "source-over";
+    if (st.rim) {
+      const cw = W / g.cols, ch = H / g.rows;
+      for (let gold = 0; gold < 2; gold++) {
+        x.fillStyle = gold ? "rgb(255 241 201 / 0.96)" : "rgb(201 182 255 / 0.9)";
+        for (const r of st.rim) if ((r & 1) === gold) { const i = r >> 1; x.fillRect(Math.round(((i % g.cols) + 1 / 3) * cw), Math.round((((i / g.cols) | 0) + 1 / 3) * ch), Math.round(cw / 3), Math.round(ch / 3)); }
+      }
+    }
+    return true;
+  };
   const sizeBloom = (el, w, h) => {
+    if (el._pc) { el._pc.w = w; el._pc.h = h; copyPic(el); }
+    if (el._cut) { el._cut.w = w; el._cut.h = h; el._cut.size(); return; }
     const cell = bloomCell(), cols = Math.max(3, Math.round(w / cell)), rows = Math.max(3, Math.round(h / cell));
     if (!w || !h) { el._bg = null; return; }
     if (el._bg && el._bg.cols === cols && el._bg.rows === rows) return;
@@ -1089,13 +1226,21 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     if (S <= 0 || S >= 2 * BLOOM) vis = false;
     else if (S !== BLOOM) {
       // until the picture's size is known it simply cuts over at the middle of its coming or going
-      if (!el._bg) vis = S < BLOOM ? S >= BLOOM / 2 : S < BLOOM * 1.5;
-      else { const s = bloomStep(el._bg, S); if (s.mask === "hide") vis = false; else { mask = s.mask; rim = s.rim; } }
+      if (el._cut?.g) vis = bloomStep(el._cut.g, S).mask !== "hide";
+      else if (!el._bg) vis = S < BLOOM ? S >= BLOOM / 2 : S < BLOOM * 1.5;
+      else if (!el._pc?.bit) { const s = bloomStep(el._bg, S); if (s.mask === "hide") vis = false; else { mask = s.mask; rim = s.rim; } }
+      else vis = bloomStep(gridFor(el._bg.cols, el._bg.rows, el._bc[0], el._bc[1], true), S).mask !== "hide";
     }
     // a shown picture takes its visibility from what holds it, not "visible": a plate the reel has hidden must hide its
     // pictures too, even one left part way through its bloom when a fast fling went by
     const v = vis ? "" : "hidden";
     if (el._bv !== v) { el._bv = v; st.visibility = v; }
+    if (el._cut) { if (vis && el._cut.g) paintCut(el, S); return; }
+    if (el._pc) {
+      const cut = vis && S !== BLOOM && !!el._bg && paintPic(el, S);
+      if (cut) { mask = "none"; rim = null; }
+      if (el._pc.cut !== cut) { el._pc.cut = cut; el.classList.toggle("cutting", cut); }
+    }
     if (el._bk !== mask || again) {
       el._bk = mask;
       st.webkitMaskImage = st.maskImage = mask;
@@ -1117,7 +1262,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
         if (rim) {
           const g = el._bg, W = g.cols * 3, H = g.rows * 3;
           if (gl.width !== W || gl.height !== H) { gl.width = W; gl.height = H; }
-          const x = gl.getContext("2d");
+          const x = pen(gl);
           x.clearRect(0, 0, W, H);
           // each sparkle is the middle pixel of its cell's three by three, so it is a third of a cell across
           for (let gold = 0; gold < 2; gold++) {
@@ -1286,7 +1431,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       // the tile is drawn in plain memory rather than on the graphics card (willReadFrequently), because it is read
       // straight back out as an image: reading a card's canvas waits for everything the card has queued, which on the
       // first frames, while the room is being drawn, held the page still for a long moment
-      const x = c.getContext("2d", { willReadFrequently: true }); x.fillStyle = "#000";
+      const x = pen(c, { willReadFrequently: true }); x.fillStyle = "#000";
       const loose = (k, r) => { let h = (k * 374761393 + r * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
       for (let k = 0; k < W; k++) {
         const top = Math.round(lift[k]);
@@ -1385,12 +1530,12 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     if (!iris) { iris = document.createElement("canvas"); iris.className = "iris"; iris.setAttribute("aria-hidden", "true"); document.body.append(iris); }
     const dpr = Math.min(2, devicePixelRatio || 1), W = VW, H = VH;
     iris.width = Math.round(W * dpr); iris.height = Math.round(H * dpr);
-    const c = iris.getContext("2d");
+    const c = pen(iris);
     const ground = colourOf(el, "ground"), ink = colourOf(el, "ink");
     // the stop's numeral and name, drawn once; they show only where the iris has closed
     const lm = (el.dataset.label || "").match(/^([IVX]+)\s+(.+)$/), [num, name] = lm ? [lm[1], lm[2]] : ["", el.dataset.name || el.getAttribute("aria-label") || ""];
     const card = document.createElement("canvas"); card.width = iris.width; card.height = iris.height;
-    const k = card.getContext("2d"), big = Math.min(u() * 13, W * 0.16) * dpr;
+    const k = pen(card), big = Math.min(u() * 13, W * 0.16) * dpr;
     k.fillStyle = ink; k.textAlign = "center"; k.textBaseline = "alphabetic";
     k.font = `400 ${big}px Redaction, Georgia, serif`; k.fillText(name, card.width / 2, card.height / 2 + big * 0.32);
     k.font = `400 ${20 * dpr}px "Redaction 35", Redaction, serif`; k.fillText(num, card.width / 2, card.height / 2 - big * 0.62);
@@ -1641,7 +1786,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /* work that can wait until the page has opened (a room's first plates): one piece in each idle moment, after the load.
      SM.built is kept once it is all done; a room the reader reaches first does its own at once */
   const waiting = [];
-  const whenIdle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1500 }) : (fn) => setTimeout(fn, 60);
+  const whenIdle = window.requestIdleCallback ? (fn, most = 1500) => requestIdleCallback(fn, { timeout: most }) : (fn) => setTimeout(fn, 60);
   /* the same, but never in the middle of a scroll: a piece of this work can take longer than a frame on a slow phone, so
      it waits for the page to come to rest, two seconds at the most */
   const whenCalm = (fn, tries = 0) => whenIdle(() => (scrolling() && tries < 8 ? setTimeout(() => whenCalm(fn, tries + 1), 250) : fn()));
@@ -1657,7 +1802,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   listeners.push((stop) => { if (stop && !stop.classList.contains("hero")) wentOn(); });
   const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
     .then(() => opened).then(() => new Promise((done) => {
-      const next = () => { const fn = waiting.shift(); if (!fn) return done(); Promise.resolve(fn()).then(() => whenCalm(next)); };
+      const next = () => { const fn = waiting.shift(); if (!fn) return done(); new Promise((r) => r(fn())).catch((e) => console.error(e)).then(() => whenCalm(next)); };
       whenCalm(next);
     }));
   /* scripts that can wait too: those marked data-late in the page (About and Contact, the last two stops) are fetched
@@ -1665,10 +1810,18 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
      About or Contact. lateReady is kept once their stops are standing */
   const lates = $$("script[data-late]");
   let lateRun = null;
-  const runLate = () => (lateRun ||= lates.reduce((p, s) => p.then(() => new Promise((r) => {
-    const n = document.createElement("script"); n.src = s.dataset.src; n.onload = n.onerror = () => { $$(".type").forEach(type); r(); };
+  /* one that does not come is asked for three times more, each time after a longer wait: a phone's line is often gone for
+     a moment. If it never comes, its stop says so and gives the plain pages, rather than standing empty */
+  const fetchLate = (src, tries = 0) => new Promise((r) => {
+    const n = document.createElement("script"); n._late = true; n.src = src + (tries ? "?" + tries : "");
+    n.onload = r;
+    n.onerror = () => { n.remove(); tries < 3 ? setTimeout(() => fetchLate(src, tries + 1).then(r), [500, 2000, 5000][tries]) : r(); };
     document.body.append(n);
-  })), Promise.resolve()).then(lateDone));
+  });
+  const runLate = () => (lateRun ||= lates.reduce((p, s) => p.then(() => fetchLate(s.dataset.src)).then(() => $$(".type").forEach(type)), Promise.resolve()).then(() => {
+    ["m-about", "m-talk"].forEach((id) => { const m = document.getElementById(id); if (m && !m.firstElementChild) m.innerHTML = `<p class="lost">This part did not load. It is also in the <a href="/works">Full portfolio</a>, and my address is <a href="mailto:lanadenisehuertas@gmail.com">lanadenisehuertas@gmail.com</a>.</p>`; });
+    lateDone();
+  }));
   let lateDone = () => {};
   const lateReady = new Promise((r) => { lateDone = r; });
   const lateSoon = () => {
@@ -1681,5 +1834,5 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, pen, wake: kick, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, cutScene, readyPics, scrolling, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

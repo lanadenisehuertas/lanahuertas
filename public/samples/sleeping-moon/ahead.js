@@ -32,6 +32,7 @@
     }), 350);
   };
   // at the top of the page it waits for the first sign of reading on: a visitor who leaves from the room fetches no more
-  SM.onStop((stop) => scrollY > 0 && go(stop));
+  // (the place the page keeps, SM.y: asking the browser for it here, just after the stop had changed, styled the whole page)
+  SM.onStop((stop) => SM.y > 0 && go(stop));
   addEventListener("scroll", () => SM.built.then(() => SM.lateReady).then(() => go(SM.stop || stops[0])), { once: true, passive: true });
 })();

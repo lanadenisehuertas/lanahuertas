@@ -6,6 +6,9 @@
 <title>A brand by Lana Huertas</title>
 <meta name="description" content="A brand identity by Lana Huertas: the key visual, the pieces made for it and its palette.">
 <meta name="theme-color" content="#000000">
+<!-- build:inline guard.js -->
+<script>(()=>{const i=document.documentElement,a="/works",l=location.pathname==="/"||/magic-proto/.test(location.pathname),o=e=>{try{return sessionStorage.getItem(e)}catch{return null}},n=(e,t)=>{try{return t===null?sessionStorage.removeItem(e):sessionStorage.setItem(e,t),!0}catch{return!1}},s=e=>{!e.isConnected||!e.getAttribute("src")||e.complete&&e.naturalWidth||(e.src=e.getAttribute("src"))};let c=!1;const u=()=>{if(!c){if(c=!0,navigator.onLine===!1){addEventListener("online",()=>location.reload(),{once:!0});return}if(!o("tried")&&n("tried","1")){setTimeout(()=>location.reload(),500);return}n("tried",null),location.replace(a)}};if(addEventListener("error",e=>{const t=e.target;if(!(!t||!t.localName))if(t.localName==="img"){const r=t._tries=(t._tries||0)+1;r<3&&!/^(data|blob):/.test(t.getAttribute("src")||"data:")&&setTimeout(s,r*1500,t)}else(t.localName==="script"&&t.getAttribute("src")&&!t._late||t.localName==="link"&&t.rel==="stylesheet")&&u()},!0),addEventListener("online",()=>document.querySelectorAll("img").forEach(e=>{e.complete&&!e.naturalWidth&&(e._tries=0,s(e))})),addEventListener("DOMContentLoaded",()=>{if(typeof SM>"u"||l&&!(SM.rooms&&SM.roomReady&&SM.chart))return u();if(!l){n("tried",null);return}SM.onStop(t=>t&&n("at",t.id));const e=()=>{if(!i.classList.contains("loading")){n("tried",null);return}if(document.hidden){setTimeout(e,3e3);return}i.classList.remove("loading");const t=document.getElementById("veil");t&&t.remove()};setTimeout(e,12e3)}),l&&matchMedia("(pointer: coarse)").matches){if(o("open")){const t=(+o("fell")||0)+1,r=o("at");if(t>1){n("fell",null),n("open",null),location.replace(a);return}n("fell",String(t)),n("quiet","1");try{history.replaceState(null,"","#"+(r&&r!=="moon"?r:"products"))}catch{}}const e=()=>n("open",document.hidden?null:"1");e(),document.addEventListener("visibilitychange",e),addEventListener("pageshow",e),addEventListener("pagehide",()=>n("open",null)),setTimeout(()=>n("fell",null),12e4)}})();</script>
+<!-- /build -->
 <link rel="preload" href="/samples/sleeping-moon/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/samples/brand/fonts/Redaction35-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <!-- the smooth cut and its italic set the brand's name and tagline on the first screen; fetched early, so the text
@@ -13,7 +16,7 @@
 <link rel="preload" href="/samples/brand/fonts/Redaction-Italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/samples/brand/fonts/Redaction-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:css moon.css reel.css brand.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/f4626bd2.css">
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/9ceeb3cd.css">
 <!-- /build -->
 <script>
 /* Phones: the address bar slides away and back as you scroll, which changes innerHeight and fires "resize" on nearly
@@ -104,7 +107,7 @@ function kvSizes(a, h) {
 </main>
 
 <!-- build:js moon.js | brand.js -->
-<script src="/samples/sleeping-moon/dist/7c2d97a4.js"></script><script src="/samples/sleeping-moon/dist/7aac0a5a.js"></script>
+<script src="/samples/sleeping-moon/dist/67c24f2b.js"></script><script src="/samples/sleeping-moon/dist/7aac0a5a.js"></script>
 <!-- /build -->
 </body>
 </html>

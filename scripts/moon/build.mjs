@@ -52,6 +52,8 @@ function minify(code, loader) {
   const key = loader + code;
   if (done.has(key)) return done.get(key);   // two pages that load the same files
   const flags = [`--loader=${loader}`, "--minify", "--legal-comments=none", "--charset=utf8"];
+  // newer syntax is written out for phones a few years old, where one unknown operator stops a whole bundle
+  if (loader === "js") flags.push("--target=es2020");
   // ESBUILD_BIN names an esbuild of the same version already on disk, which saves npx's start for every bundle
   const bin = process.env.ESBUILD_BIN, opts = { input: code, encoding: "utf8", maxBuffer: 64 << 20 };
   const r = bin ? spawnSync(bin, flags, opts) : spawnSync("npx", ["-y", ESBUILD, ...flags], { ...opts, shell: process.platform === "win32" });
@@ -74,13 +76,15 @@ function bundle(kind, files) {
   return { name, bytes: Buffer.byteLength(out), from: parts.reduce((n, p) => n + Buffer.byteLength(p), 0) };
 }
 
-const BLOCK = /(<!-- build:(css|js|late) ([^>]*?) -->\r?\n)([^\r\n]*)(\r?\n<!-- \/build -->)/g;
+const BLOCK = /(<!-- build:(css|js|late|inline) ([^>]*?) -->\r?\n)([^\r\n]*)(\r?\n<!-- \/build -->)/g;
 const used = new Set();
 for (const page of PAGES) {
   const file = join(SITE, page);
   const html = readFileSync(file, "utf8");
   const next = html.replace(BLOCK, (m, open, kind, list, tag, close) => {
     // a list may be cut into parts with "|": each part becomes a bundle of its own, loaded by its own tag, in order
+    // a small script that has to stand in the page itself, ahead of every file (guard.js)
+    if (kind === "inline") return open + "<script>" + minify(readFileSync(join(SITE, list.trim()), "utf8"), "js").trim() + "</script>" + close;
     const tags = list.trim().split(/\s*\|\s*/).map((part) => {
       const files = part.split(/\s+/), b = bundle(kind === "late" ? "js" : kind, files);
       used.add(b.name);
