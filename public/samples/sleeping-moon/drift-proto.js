@@ -73,10 +73,14 @@
   if (SM.HOVER) addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; px = e.clientX; py = e.clientY; kick(); }, { passive: true });
   document.addEventListener("pointerleave", () => { px = py = -1e4; kick(); });
   const R = 280;
-  function frame() {
+  let at = 0;
+  function frame(now) {
     raf = 0;
-    if (SM.moving) return;   // the page's own frame is coming, and moves things from its scrub
-    if (step(nearNow())) kick();
+    if (SM.moving) { at = 0; return; }   // the page's own frame is coming, and moves things from its scrub
+    // the spring goes as far as the time since the last frame says, so it moves alike on a 60 and a 120 a second screen, and
+    // catches up after a slow frame
+    const dt = Math.min(4, Math.max(0.2, (now - (at || now - 16.7)) / 16.7)); at = now;
+    if (step(nearNow(), 1 - Math.pow(0.88, dt))) kick(); else at = 0;
   }
   /** what is showing and, for the pointer's pull, where it is: only reads the page */
   function nearNow() {
@@ -96,7 +100,7 @@
     return { near, pull };
   }
   /** move what nearNow found by the wind and the pull: only writes. Says whether anything is still settling */
-  function step({ near, pull }) {
+  function step({ near, pull }, k0) {
     vel *= 0.9;
     let busy = Math.abs(vel) > 0.05;
     for (const [it, r] of near) {
@@ -110,7 +114,7 @@
         }
       }
       // a soft spring back to rest
-      it.lx += (tx - it.lx) * 0.12; it.ly += (ty - it.ly) * 0.12; it.w += (tw - it.w) * 0.12;
+      it.lx += (tx - it.lx) * k0; it.ly += (ty - it.ly) * k0; it.w += (tw - it.w) * k0;
       if (Math.abs(tx - it.lx) + Math.abs(ty - it.ly) + Math.abs(tw - it.w) > 0.04) busy = true;
       const s = it.el.style, X = it.lx.toFixed(1), Y = it.ly.toFixed(1), Wd = it.w.toFixed(2);
       if (it.rot) { if (it._w !== Wd) { it._w = Wd; s.setProperty("--w", Wd + "deg"); } }

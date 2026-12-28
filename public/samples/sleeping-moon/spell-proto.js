@@ -35,7 +35,7 @@
   const hires = (cv, W, H, cell, most = Infinity) => {
     const k = Math.min(most, cell * Math.min(1.5, devicePixelRatio || 1));
     cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
-    const c = cv.getContext("2d");
+    const c = SM.pen(cv);
     c.setTransform(k, 0, 0, k, 0, 0);
     return c;
   };

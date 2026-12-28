@@ -4,8 +4,6 @@
    motion switch all of it off. */
 
 /* ---------- the veil: shown while the first screen's pictures and type arrive ---------- */
-@keyframes veil-failsafe { to { opacity: 0; visibility: hidden; } }
-.veil { animation: veil-failsafe 300ms linear 12s forwards; }
 .veil { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: calc(2.4 * var(--u)); background: #000; color: #b9a2ff; }
 /* the moon's place is held before its picture is drawn, so the word under it never moves */
 .veil-moon { width: max(96px, calc(9 * var(--u))); height: max(96px, calc(9 * var(--u))); }
@@ -15,6 +13,11 @@
 .veil-word { margin: 0; font-size: clamp(24px, calc(2.6 * var(--u)), 40px); line-height: 1; letter-spacing: 0.01em; white-space: nowrap; }
 .veil-word span { opacity: 0.35; }
 .veil-word span.lit { opacity: 1; color: #fff1c9; font-family: var(--display-awake); }
+/* on a slow line, a way to the work that does not wait for this page: it comes after seven seconds, over the word's own
+   place at the foot, so nothing above it moves */
+.veil-way { position: absolute; left: 24px; right: 24px; bottom: max(12vh, 64px); margin: 0; text-align: center; visibility: hidden; animation: veil-way 1ms linear 7s forwards; }
+.veil-way a { color: #fff1c9; }
+@keyframes veil-way { to { visibility: visible; } }
 .veil.out { animation: veil-out 280ms cubic-bezier(0.23, 1, 0.32, 1) both; pointer-events: none; }
 @keyframes veil-out { to { opacity: 0; visibility: hidden; } }
 .loading body { overflow: hidden; }
@@ -31,18 +34,12 @@
 
 /* ---------- the sky moves: stars twinkle, the field sways with the scroll and the pointer, a comet crosses as you scroll ---------- */
 .sky .field { will-change: transform; }
-/* the stars that twinkle in step share a layer, and a timer dims it and lights it again (blink, moon.js) */
-.tg { position: absolute; inset: 0; pointer-events: none; will-change: opacity; }
-.tg.dim { opacity: 0.222; }
-/* On a phone each group was a layer as big as its board, nearly all of it empty: with the sky, a stop's board and the
-   atlas, nine such layers at three times density came to some 95MB, which an iPhone tab keeps for as long as they
-   twinkle. There the stars of a group dim themselves instead (from 0.9, its peak, to 0.2, as the group took it) and
-   need no layer at all. Wide screens keep the three groups. */
-@media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .tg { will-change: auto; }
-  .tg.dim { opacity: 1; }
-  .tg.dim > * { opacity: 0.2 !important; }
-}
+/* the stars that twinkle in step share a group, and a timer dims it and lights it again (blink, moon.js) */
+.tg { position: absolute; inset: 0; pointer-events: none; }
+/* Each group was once a layer as big as its board, nearly all of it empty: six of them lay over the moon's room, and the
+   graphics chip blended every one into every frame (and on a phone they held some 95MB). The stars of a group dim
+   themselves instead (from 0.9, its peak, to 0.2, as the group took it) and need no layer at all */
+.tg.dim > * { opacity: 0.2 !important; }
 
 
 

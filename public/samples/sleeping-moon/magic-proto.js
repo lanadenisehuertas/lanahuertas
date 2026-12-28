@@ -45,13 +45,14 @@
       // come further apart, each frame goes as far as the frames it missed would have, so the veil is not held longer
       // than it needs to be (never less than a seventh, so on a faster screen it fills as it always has)
       const dt = last ? Math.min(100, now - last) : 16.7; last = now;
-      // (and twice as fast once everything is there: the page is ready, and only the moon is left to fill)
-      const pace = goal === 1 ? 0.7 : 0.86;
+      // (and three times as fast once everything is there: the page is ready, and only the moon is left to fill)
+      const pace = goal === 1 ? 0.55 : 0.86;
       shown += (goal - shown) * Math.max(1 - pace, 1 - Math.pow(pace, dt / 16.7));
       if (goal === 1 && shown > 0.985) shown = 1;
       const f = Math.round(shown * 12) / 12;
       if (f !== lastF) { lastF = f; moon.innerHTML = SM.moonSvg(Math.max(0.04, f)); letters.forEach((l, i) => l.classList.toggle("lit", i < Math.round(shown * letters.length))); }
-      if (shown === 1 && now - t0 > 700) { gone = true; setTimeout(lift, 160); return; }
+      // (a page that was ready at once, as on a second visit, shows the veil a quarter of a second, only so it does not flash)
+      if (shown === 1 && now - t0 > 250) { gone = true; setTimeout(lift, 60); return; }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -65,7 +66,9 @@
   let px = 0, py = 0, fx = 0, fy = 0, lean = 0;
   // the star field sways with the scroll and leans away from the pointer
   const sway = () => { const U = SM.u(), y = SM.y; if (field) field.style.transform = `translate3d(${(Math.cos(y / 1300) * 1.4 * U - fx * 1.6 * U).toFixed(1)}px, ${(Math.sin(y / 900) * 2 * U - fy * 1.2 * U).toFixed(1)}px, 0) scale(${(SM._fs || 1).toFixed(4)})`; };
-  const leanLoop = () => { fx += (px - fx) * 0.08; fy += (py - fy) * 0.08; sway(); lean = Math.abs(px - fx) + Math.abs(py - fy) > 0.002 ? requestAnimationFrame(leanLoop) : 0; };
+  // (by the time since the last frame, so the sky leans at one pace on any screen)
+  let leanAt = 0;
+  const leanLoop = (now) => { const k = 1 - Math.pow(0.92, Math.min(4, Math.max(0.2, (now - (leanAt || now - 16.7)) / 16.7))); leanAt = now; fx += (px - fx) * k; fy += (py - fy) * k; sway(); lean = Math.abs(px - fx) + Math.abs(py - fy) > 0.002 ? requestAnimationFrame(leanLoop) : (leanAt = 0); };
   if (SM.HOVER) addEventListener("pointermove", (e) => { if (e.pointerType === "touch" || still()) return; px = e.clientX / SM.vw - 0.5; py = e.clientY / SM.vh - 0.5; if (!lean) lean = requestAnimationFrame(leanLoop); }, { passive: true });
   SM.scrub(() => {
     if (still()) { if (field) field.style.transform = ""; return; }

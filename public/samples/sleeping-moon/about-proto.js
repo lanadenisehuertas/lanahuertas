@@ -29,8 +29,7 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       io.unobserve(e.target); e.target.classList.add("seen");
-      const r = $(".e-t", e.target).getBoundingClientRect();
-      setTimeout(() => SM.sparkle?.(r.left + 10, r.top + r.height / 2, 6), 300);
+      setTimeout(() => { const r = $(".e-t", e.target).getBoundingClientRect(); SM.sparkle?.(r.left + 10, r.top + r.height / 2, 6); }, 300);
     }), { rootMargin: "0px 0px -25% 0px" });
     $$(".yr-list > li.prize").forEach((li) => io.observe(li));
   });
@@ -158,19 +157,30 @@
       const lis = $$(".yr-list > li", yr), e0 = e;
       e += lis.length;
       const rec = { el: yr, items: null, key: "", top: 0, in: 0, h: 0 };
-      rec.build = () => { const from = items.length; write(yr, k, lis, e0); rec.items = items.slice(from); rec.items.forEach((it) => { it.yr = rec; it.raw = true; }); };
+      /* a year is split a piece at a time, its number and then each of its entries, in the quiet between frames while it is
+         still far off (soon); one the reader reaches before that is split whole, there and then (build) */
+      const parts = [() => add($(".yr-n", yr), k % 2 ? "pixel" : "odo", { w: k % 2 ? 0.5 : 0.6, span: 0.26 }), ...lis.map((li, j) => () => write(li, e0 + j))], made = [];
+      const one = () => {
+        const from = items.length;
+        parts.shift()();
+        items.slice(from).forEach((it) => { it.yr = rec; it.raw = true; made.push(it); });
+        if (!parts.length) { rec.items = made; SM.wake(); }
+      };
+      rec.build = () => { while (parts.length) one(); };
+      rec.soon = () => {
+        if (rec.going) return;
+        rec.going = true;
+        const go = () => { if (!parts.length) return; one(); if (parts.length) SM.whenIdle(go, 150); };
+        SM.whenIdle(go, 150);
+      };
       return rec;
     });
-    function write(yr, k, lis, e) {
-      add($(".yr-n", yr), k % 2 ? "pixel" : "odo", { w: k % 2 ? 0.5 : 0.6, span: 0.26 });
-      lis.forEach((li) => {
-        const t = $(".e-t", li), title = t?.textContent || "", mode = TITLES[e % TITLES.length];
-        const keys = Object.entries(KEYS).find(([s]) => title.startsWith(s))?.[1];
-        add(t, mode, { w: mode === "breathe" || mode === "rise" ? 0.45 : mode === "pixel" ? 0.4 : 0.3, word: mode === "breathe" || mode === "rise", span: 0.28, keys, spark: true });
-        add($(".e-w", li), "type", { w: 0.3, span: 0.18, pen: "caret" });
-        $$("ul li", li).forEach((b) => add(b, e % 2 ? "ink" : "type", { w: 0.3, span: 0.18, pen: e % 2 ? null : "caret" }));
-        e++;
-      });
+    function write(li, e) {
+      const t = $(".e-t", li), title = t?.textContent || "", mode = TITLES[e % TITLES.length];
+      const keys = Object.entries(KEYS).find(([s]) => title.startsWith(s))?.[1];
+      add(t, mode, { w: mode === "breathe" || mode === "rise" ? 0.45 : mode === "pixel" ? 0.4 : 0.3, word: mode === "breathe" || mode === "rise", span: 0.28, keys, spark: true });
+      add($(".e-w", li), "type", { w: 0.3, span: 0.18, pen: "caret" });
+      $$("ul li", li).forEach((b) => add(b, e % 2 ? "ink" : "type", { w: 0.3, span: 0.18, pen: e % 2 ? null : "caret" }));
     }
 
     /* where things are: each line's top in the page (or its anchor's, for the lines in the calendar's sticky corner,
@@ -226,17 +236,21 @@
         it.lx = false;
       }
     };
-    /* a year within two and a half screens of the window has its lines split, and one within a screen and a half has them
-       read, as places below the year's own top; read again only when the year, the window or the faces change size */
+    /* a year within four screens of the window has its lines split, and one within a screen and a half has them read,
+       as places below the year's own top; read again only when the year, the window or the faces change size */
     const nearYears = () => {
       if (!placed) return;
       const y = SM.y, H = SM.vh, by = (yr, n) => yr.top < y + (1 + n) * H && yr.top + yr.h > y - n * H;
-      for (const yr of years) if (!yr.items && by(yr, 2.5)) yr.build();
+      // one year is split or read in a frame, never several, and never both: reading a year just split would have the
+      // browser lay the page out on the spot. The next frame takes the next
+      let busy = false;
+      for (const yr of years) if (!yr.items && by(yr, 4)) { if (!by(yr, 0.7)) yr.soon(); else if (!busy) { yr.build(); busy = true; } }
       for (const yr of years) {
         if (!yr.items || !by(yr, 1.5)) continue;
         const key = [SM.vw, yr.h.toFixed(1), faces].join();
         if (yr.key === key) continue;
-        yr.key = key;
+        if (busy) { SM.wake(); return; }
+        busy = true; yr.key = key;
         const t = yr.el.getBoundingClientRect().top;
         for (const it of yr.items) { it.off = it.el.getBoundingClientRect().top - t; it.in = yr.in + it.off; it.top = yr.top + it.off; it.P = null; it.lx = it.raw = false; }
       }
@@ -649,29 +663,40 @@
     // element stays empty, because each video given a source keeps a media player alive, and ten of them at once
     // were enough to make a phone close the page
     vids.forEach((x) => { if (!x) return; x.ok = true; x.f.append(x.v); x.v.addEventListener("error", () => { if (x.v.getAttribute("src")) { x.ok = false; x.v.remove(); } }); });
+    let late = 0;
     const start = (x) => { clearTimeout(x.off); if (!x.v.getAttribute("src")) x.v.src = x.v.dataset.src; x.v.currentTime = 0; x.v.play().then(() => playing === x && x.v.classList.add("on")).catch(() => {}); };
-    // a loop that leaves fades out first (about-proto.css), then lets its file go
-    const stop = (x) => { x.v.pause(); x.v.classList.remove("on"); clearTimeout(x.off); x.off = setTimeout(() => { if (playing !== x) { x.v.removeAttribute("src"); x.v.load(); } }, 450); };
+    // a loop that leaves fades out first (about-proto.css), then lets its file go (a wide screen waits for the page to
+    // come to rest: putting a video away, like starting one, holds the browser up for a moment)
+    const stop = (x) => { x.v.pause(); x.v.classList.remove("on"); clearTimeout(x.off); const go = () => { if (playing === x) return; if (SM.scrolling() && !SM.lean()) { x.off = setTimeout(go, 200); return; } x.v.removeAttribute("src"); x.v.load(); }; x.off = setTimeout(go, 450); };
     let playing = null, shown, near = false;
     const filmsEl = $("#films");
     // the film under the playhead is the first frame the monitor shows in full; which one that is gets read in the
     // page's read pass, before any scrub writes, and only while the films are near
     SM.measure(() => {
       // only while the films are on screen: a loop left playing a screen away still holds a media player (and on a
-      // phone, its memory) while the next rooms are drawn
+      // phone, its memory) while the next rooms are drawn. The room has to hold the middle of the window, as Products
+      // does (play, rooms.js), so the two never run a video at the same time
       const w = SM.where(filmsEl);
-      near = w.bottom > 0 && w.top < w.vh && !still();
+      near = w.bottom > w.vh / 2 && w.top < w.vh / 2 && !still() && !document.hidden;
       shown = near ? vids.find((y) => y && y.ok && getComputedStyle(y.f).visibility === "visible") || null : null;
     });
     const pick = () => {
-      if (!near) { if (playing) { const was = playing; playing = null; stop(was); } return; }
+      if (!near) { clearTimeout(late); if (playing) { const was = playing; playing = null; stop(was); } return; }
       const x = shown;
       if (x === undefined || x === playing) return;
       const was = playing;
       playing = x || null;
       if (was) stop(was);
-      if (playing) start(playing);
+      // on a touch screen the next loop waits until the last one has let its file go, so there is never more than one
+      clearTimeout(late);
+      // and everywhere it waits for the page to come to rest, the frame pushing in with the scroll until then: making a
+      // decoder for each film flown past was the largest part of what made this room stutter
+      const rest = () => { if (playing !== x) return; if (SM.scrolling()) { late = setTimeout(rest, 120); return; } start(x); };
+      if (playing) late = setTimeout(rest, was && SM.lean() ? 480 : 60);
     };
     SM.scrub(pick);
+    // a page left for another tab lets its loop go too, and takes it up again when the reader is back (the page's next frame, moon.js)
+    // (a hidden page draws no frames, so it is let go here rather than in the next one)
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { near = false; pick(); } });
   });
 })();

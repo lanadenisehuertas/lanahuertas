@@ -108,13 +108,16 @@
     // nothing in here is measured while the whole stop is far from the window: the browser skips it then, and asking
     // where a line is would make it lay the stop out
     const about = mount.closest("main > section"), far = () => !!about && !SM.where(about).near;
+    // read before anything is written in the frame
+    SM.measure(() => { if (!far()) rise.forEach(placeOf); });
+    const placeOf = (el) => { if (el._gen !== SM.placedGen || el._w !== SM.vw) { el._gen = SM.placedGen; el._w = SM.vw; el._top = el.getBoundingClientRect().top + SM.y; } };
     SM.scrub(() => {
       if (far()) return;
       const vh = SM.vh;
       // each line's place in the page is measured once and again only when the page changes size (SM.placedGen),
       // so this does not lay the page out every frame
       rise.forEach((el) => {
-        if (el._gen !== SM.placedGen || el._w !== SM.vw) { el._gen = SM.placedGen; el._w = SM.vw; el._top = el.getBoundingClientRect().top + scrollY; }
+        placeOf(el);
         const r = { top: el._top - SM.y };
         if (r.top > vh * 1.6 && el._v === "0.000") return;
         const v = SM.smooth(Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.42)))), V = v.toFixed(3);

@@ -57,7 +57,7 @@
           <svg class="po-line" aria-hidden="true"><path/></svg>
           ${P.map((p, i) => `<button class="po-hang" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" aria-label="${esc(p.t)}, ${i + 1} of ${n}">
             <img class="po-pin" src="art/px/pin.webp" width="120" height="434" alt="" loading="lazy">
-            <span class="pic box po-sheet" data-kind="photo" data-enter="manual" data-flat data-cell="2.4" style="aspect-ratio:${p.img[2]} / ${p.img[3]};--ar:${(p.img[2] / p.img[3]).toFixed(4)}"><img class="full" loading="lazy" src="${p.img[0]}" srcset="${p.img[0]} 720w, ${p.img[1]} 1280w" sizes="(max-width: 760px) 60vw, 40vw" width="${p.img[2]}" height="${p.img[3]}" alt=""></span>
+            <span class="pic box po-sheet" data-kind="photo" data-enter="manual" data-flat data-cell="2.4" style="aspect-ratio:${p.img[2]} / ${p.img[3]};--ar:${(p.img[2] / p.img[3]).toFixed(4)}"><img class="full" loading="lazy" src="${p.img[0]}" srcset="${p.img[0]} 720w, ${p.img[1]} 1280w" sizes="(pointer: coarse) and (max-width: 600px) 230px, (max-width: 760px) 60vw, 40vw" width="${p.img[2]}" height="${p.img[3]}" alt=""></span>
           </button>`).join("")}
         </div>
       </div>
@@ -68,14 +68,37 @@
         ${SM.steps("poster")}
       </div>
     </div>`;
+    SM.dress(pm);
     const room = $(".po", pm), win = $(".po-win", pm), track = $(".po-track", pm), hangs = $$(".po-hang", pm), focus = $(".po-focus", pm), words = $(".po-text", pm), line = $(".po-line", pm);
     const bms = SM.pictures(pm).filter((b) => b.pic.classList.contains("po-sheet"));
-    SM.whenNear(pm, () => bms.forEach((b) => b.load().then(() => b.setShow(1)).catch(() => {})));
+    // every sheet is whole as soon as it is built; which of them are built is up to how near they are along the line
+    // (reachOf, below), and the line as a whole is near or far, not each sheet by its own place on it
+    bms.forEach((b) => b.setShow(1));
+    SM.nearAs(win, bms);
     // half a screen more than the line needs, so the last poster rests in place before the room moves on
     const reheight = pin(posters, () => (n - 1) * STEP + 1.5);
     // on a phone the line is moved by swipe, arrows and pegs, not by the scroll (SM.pager)
     const pg = SM.pager(posters, n);
-    let cur = -1, cx = [], focusX = 0;
+    let cur = -1, cx = [], focusX = 0, reach = 2.6, held = -1, geo = null, drawn = "";
+    /* The sheets within a place or two of the ones on show keep their pictures ready, so the next one is there before
+       the line moves; the rest let theirs go (Bitmap.putAway) and take them back as the line comes toward them */
+    const holdNear = (i) => { if (i === held) return; held = i; const far = Math.ceil(reach - 0.35) + 1; bms.forEach((b, k) => b.putAway(Math.abs(k - i) > far)); };
+    /* On a phone only the stretch of the line around the poster in the middle is drawn: the whole of it, nine screens
+       wide, made the layer it is drawn on that wide too. Its dots start afresh at every pin there, so a stretch drawn
+       anew has them in the same places */
+    const drawLine = (i) => {
+      if (!geo) return;
+      const { xs, y, sag, pad, H } = geo, N = xs.length - 1, small = SM.COLUMN.matches, m = Math.ceil(reach + 0.15);
+      const from = small ? Math.max(0, i - m + 1) : 0, to = small ? Math.min(N, i + m + 1) : N;
+      if (drawn === `${from} ${to}`) return;
+      drawn = `${from} ${to}`;
+      let d = "";
+      for (let k = from; k < to; k++) d += `${small || k === from ? `M${xs[k].toFixed(1)} ${y.toFixed(1)}` : ""} Q${((xs[k] + xs[k + 1]) / 2).toFixed(1)} ${(y + 2 * sag).toFixed(1)} ${xs[k + 1].toFixed(1)} ${y.toFixed(1)}`;
+      const W = xs[to] - xs[from];
+      line.setAttribute("viewBox", `${xs[from].toFixed(1)} 0 ${W.toFixed(1)} ${H.toFixed(0)}`);
+      line.style.cssText = `left:0;transform:translateX(${(xs[from] - pad).toFixed(1)}px);width:${W.toFixed(1)}px;height:${H}px`;
+      $("path", line).setAttribute("d", d);
+    };
     const caption = (i) => {
       cur = i;
       const p = P[i];
@@ -90,16 +113,26 @@
     /* asleep, a poster is a few flat lilac shapes (data-flat), never a fine dither over its whole size */
     /* the line: from before the first pin to after the last, sagging a little between pins */
     const layout = () => {
+      // the ones not drawn on a phone are measured with the rest (then put away again, below)
+      hangs.forEach((h) => h.classList.remove("off"));
+      const size = hangs.map((h) => [$(".po-sheet", h).offsetWidth, $(".po-sheet", h).offsetHeight]);
       cx = hangs.map((h) => h.offsetLeft + h.offsetWidth / 2);
       focusX = focus.offsetLeft;   // kept with the posters' places, so each frame reads nothing back from the page
       if (!cx.length || !hangs[0].offsetWidth) return;
       const U = SM.u(), y = $(".po-pin", hangs[0]).offsetTop + $(".po-pin", hangs[0]).offsetHeight * 0.3, pad = 60 * U, sag = 1.6 * U;
-      const W = track.scrollWidth + pad * 2, xs = [-pad, ...cx, cx[n - 1] + pad].map((x) => x + pad);
-      line.setAttribute("viewBox", `0 0 ${W.toFixed(0)} ${(y + sag * 2 + 4).toFixed(0)}`);
-      line.style.cssText = `left:${-pad}px;width:${W}px;height:${y + sag * 2 + 4}px`;
-      let d = `M${xs[0].toFixed(1)} ${y.toFixed(1)}`;
-      for (let k = 1; k < xs.length; k++) d += ` Q${((xs[k - 1] + xs[k]) / 2).toFixed(1)} ${(y + 2 * sag).toFixed(1)} ${xs[k].toFixed(1)} ${y.toFixed(1)}`;
-      $("path", line).setAttribute("d", d);
+      geo = { xs: [-pad, ...cx, cx[n - 1] + pad].map((x) => x + pad), y, sag, pad, H: y + sag * 2 + 4 };
+      // how many places from the middle a poster can hang and still show: on a phone, as many as its screen holds, and
+      // over half a place more, so that one coming in is drawn before its edge shows, however far apart the frames are
+      reach = 2.6;
+      if (SM.COLUMN.matches) {
+        const wide = Math.max(...hangs.map((h) => h.offsetWidth)), step = Math.min(...cx.slice(1).map((x, k) => x - cx[k]));
+        reach = Math.max(1, (win.offsetWidth / 2 + wide / 2) / step) + 0.6;
+      }
+      drawn = ""; held = -1;
+      hangs.forEach((h, k) => { h._far = null; h.style.setProperty("--iw", `${size[k][0]}px`); h.style.setProperty("--ih", `${size[k][1]}px`); });
+      // measured while the room is far away, update does not come until the reader does: they are put away here already
+      if (SM.COLUMN.matches) hangs.forEach((h, k) => h.classList.toggle("off", Math.abs(k - Math.max(0, cur)) > reach));
+      drawLine(Math.max(0, cur)); holdNear(Math.max(0, cur));
     };
     const update = () => {
       const w = SM.where(posters);
@@ -115,8 +148,9 @@
       track.style.transform = `translate3d(${(focusX - (cx[base] + (nx - cx[base]) * e)).toFixed(1)}px, 0, 0)`;
       hangs.forEach((h, k) => {
         const d = k - qe, ad = Math.abs(d);
-        if (ad > 2.6 && h._far) return;
-        h._far = ad > 2.6;
+        if (ad > reach && h._far) return;
+        // (on a phone the ones past the edge of the screen are not drawn at all)
+        if (h._far !== ad > reach) { h._far = ad > reach; h.classList.toggle("off", h._far && SM.COLUMN.matches); }
         const s = 1 - Math.min(1, ad) * 0.12, r = Math.max(-1, Math.min(1, d)) * 3.4;
         // a poster is wholly awake (no dither left) while the line rests on it, and only falls asleep once it moves away
         const wake = 1 - SM.smooth(clamp((ad - 0.3) / 0.55));
@@ -129,6 +163,7 @@
       const t = Math.abs(qe - Math.round(qe));
       SM.letters.drive(words, 1 - SM.smooth(clamp((t - 0.16) / 0.24)));
       const i = Math.round(qe);
+      drawLine(i); holdNear(i);
       if (i !== cur) caption(i);
     };
     SM.scrub(update);
@@ -193,12 +228,13 @@
         </div>
       </div>
     </div>`;
+    SM.dress(fm);
     const room = $(".fr", fm), frames = $$(".fr-frame", fm), clips = $$(".clip", fm), lanes = $(".lanes", fm), head = $(".playhead", fm), tc = $(".fr-tc .tc", fm), words = $(".fr-text", fm);
     const bms = SM.pictures(fm);
     const reheight = pin(films, () => n * STEP + 1);
     // on a phone the timeline is moved by swipe, its arrows and its clips, not by the scroll; a film rests a little way in (SM.pager)
     const pg = SM.pager(films, n, 0.3);
-    let cur = -1, seg = [];
+    let cur = -1, seg = [], ready = -1;
     const caption = (i) => {
       cur = i;
       const f = F[i];
@@ -252,9 +288,12 @@
       // moonlight cells (SM.bloom), over about a fifth of a screen. Only that one steps through its stages: the rest are
       // under it or not there
       const cover = base < n - 1 ? clamp((frac - 0.6) / 0.36) : 0;
+      if (ready !== base) { ready = base; frames.forEach((f, k) => SM.readyPics(f, Math.abs(k - base) < 2)); }
       frames.forEach((f, k) => {
         const c = k === base ? 1 : k === base + 1 ? cover : 0;
         SM.bloom(f, c, k !== base + 1);
+        // the frame on show has a layer of its own, so its push-in is the graphics chip's work and it is not painted again
+        const wc = c > 0 ? "transform" : ""; if (f._wc !== wc) f.style.willChange = f._wc = wc;
         if (c <= 0) return;
         const p = k === base ? frac : 0;
         f.style.transform = `scale(${(1.02 + p * 0.07).toFixed(4)})`;
@@ -318,14 +357,18 @@
         say: "Mark a period and the workouts follow it. Guided sets, meals and progress, all offline." },
       algebrawl: { shape: "desk", film: ["loops/algebrawl.mp4", "loops/algebrawl-poster.webp", 720, 450], alt: "Algebrawl's battle: a rival is chosen, Newton steps up, and the duel plays out under a pixel-art apple tree.",
         say: "Duel Gauss, Newton or Fibonacci. Each right answer lands a hit." },
-      "us-here": { shape: "phone", say: "A photo each, every day. Theirs shows once yours is in." },
-      "money-tracker": { shape: "phone", say: "What is left in every account, kept up to date by the bank's own alerts." },
+      "us-here": { shape: "phone", wait: true, say: "A photo each, every day. Theirs shows once yours is in." },
+      "money-tracker": { shape: "phone", wait: true, say: "What is left in every account, kept up to date by the bank's own alerts." },
     };
     const A = DATA.products.filter((p) => FILMS[p.id]), N = A.length, stage = $(".stage", products);
     const list3 = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0];
     const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
     const pauseIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10"/></svg>`, playIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2l9 5-9 5z"/></svg>`;
     let paused = false;
+    /* the two longest recordings also come 720 wide, at about two thirds of the bytes, for a phone, which shows them no
+       larger than a playing card */
+    const hand = matchMedia("(pointer: coarse) and (max-width: 600px)");
+    const LIGHT = Object.fromEntries(["psyclick-trailer-20261216", "drc-landing-20261223"].map((n) => [`loops/${n}.mp4`, `loops/${n}-720.mp4`]));
     /** the film plays on the current plate only, while its tab is the one open and it is not paused; quiet mode keeps
         the still. The landing page's recording plays only while its own tab is open */
     const seen = new IntersectionObserver((es) => { es.forEach((e) => (e.target._seen = e.isIntersecting)); play(); }, { rootMargin: "10% 0px" });
@@ -333,7 +376,12 @@
     let near = false;
     new IntersectionObserver((es) => { near = es[es.length - 1].isIntersecting; play(); }, { rootMargin: "100% 0px" }).observe(products);
     let close = false;
-    new IntersectionObserver((es) => { close = es[es.length - 1].isIntersecting; play(); }, { rootMargin: "15% 0px" }).observe(products);
+    // a film or a recording runs only while this room holds the middle of the window, which no two rooms can do at once,
+    // so a phone never runs a video for each of two rooms, whatever order they stand in (about-proto.js does the same for Films)
+    new IntersectionObserver((es) => { close = es[es.length - 1].isIntersecting && !document.hidden; play(); }, { rootMargin: "-50% 0px" }).observe(products);
+    document.addEventListener("visibilitychange", () => { const r = products.getBoundingClientRect(); close = !document.hidden && r.top < innerHeight / 2 && r.bottom > innerHeight / 2; play(); });
+    let resting = 0;
+    const atRest = () => { clearTimeout(resting); resting = setTimeout(() => (SM.scrolling() ? atRest() : play()), 120); };
     const play = () => $$(".reel-plate", products).forEach((pl) => {
       // paged (phones too), the plates lie on top of one another, so every plate counts as seen: only the current one
       // plays. Each film a phone plays holds a decoder, and several at once are enough to close the page
@@ -343,14 +391,17 @@
           one keeps a media player alive (a phone closes a page that holds many) */
       const run = (v, go) => {
         if (!v) return;
-        if (go && !v.getAttribute("src")) { v.muted = true; v.src = v.dataset.src; }
+        // starting a film, and letting one go, each hold the browser up for a moment (a decoder is made or put away), so
+        // both wait until the page has come to rest; until then the still shows, or the film stands where it stopped
+        if (SM.scrolling() && (go ? v.paused : v.getAttribute("src"))) { if (!go && !v.paused) v.pause(); atRest(); return; }
+        if (go && !v.getAttribute("src")) { v.muted = true; v.src = (hand.matches && LIGHT[v.dataset.src]) || v.dataset.src; }
         if (go && v.paused) v.play().catch(() => {});
         else if (!go && v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); }
       };
       // a plate without a film has no loop to run. The loop's still is fetched, like the loop, only once the room is near
       const film = $(".a-loop", pl);
       if (film && near && !film.poster) film.poster = film.dataset.poster;
-      run(film, on && tab === "film" && !paused && !SM.quiet());
+      run(film, on && close && tab === "film" && !paused && !SM.quiet());
       // the landing page's recording plays while its tab is open, and only then (it is fetched the first time it is wanted)
       const land = $(".a-land-v", pl);
       if (land && tab === "land" && !land.poster) land.poster = land.dataset.poster;   // behind a film, its still waits for its tab
@@ -462,6 +513,9 @@
     };
     const viewHtml = (p, f) => {
       const land = LAND[p.id], id = `a-${p.id}`;
+      // wait (FILMS): on a phone the app's screens behind the first are not fetched with the room (data-wait, fix-proto.js),
+      // but once one of its tabs is opened (pick, below). The files are no wider than a phone shows them, so they are not cut down
+      const wait = f.wait && SM.COLUMN.matches;
       const tabs = [...(f.film ? [["film", "Film"]] : []), ...(land ? [["land", "Landing page"]] : []), ...p.shots.map(([s], k) => [`s${k}`, title(shotName(s))])];
       // the first tab is the one open; the stage starts in its shape
       const open = tabs[0][0];
@@ -471,7 +525,7 @@
       const pane = (t, inner, ar) => `<div class="a-pan" role="tabpanel" id="${id}-p-${t}" aria-labelledby="${id}-t-${t}" data-tab="${t}" data-ar="${ar}"${t === open ? "" : " hidden"}>${inner}</div>`;
       const film = f.film ? pane("film", `<div class="a-pic" data-bloom="0.5 0.5"><video class="a-loop" muted loop playsinline preload="none" data-src="${f.film[0]}" data-poster="${f.film[1]}" width="${f.film[2]}" height="${f.film[3]}" aria-label="${esc(f.alt)}"></video></div>`, `${f.film[2]} / ${f.film[3]}`) : "";
       const landP = land ? pane("land", `<video class="a-land-v" muted loop playsinline preload="none" ${f.film ? "data-poster" : "poster"}="${land[1]}" data-src="${land[0]}" width="${land[2]}" height="${land[3]}" aria-label="The ${esc(p.t)} landing page, scrolled from top to bottom"></video>`, `${land[2]} / ${land[3]}`) : "";
-      const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"></button>`, `${sw} / ${sh}`)).join("");
+      const shots = p.shots.map(([s, sw, sh], k) => pane(`s${k}`, `<button class="a-shot" type="button" data-k="${k}" aria-label="Open the ${esc(shotName(s))} screen large"><img src="${SMALL.has(p.id) ? s.replace(/\.webp$/, "-sm.webp") : s}" width="${sw}" height="${sh}" alt="${esc(p.t)}, the ${esc(shotName(s))} screen" loading="lazy" decoding="async"${wait && `s${k}` !== open ? " data-wait" : ""}></button>`, `${sw} / ${sh}`)).join("");
       return `<figure class="a-film a-view">
             <div class="a-bar"><span class="a-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="a-tabs" role="tablist" aria-label="${esc(p.t)}: ${f.film ? `the film${land ? ", the landing page" : ""} and its screens` : "its landing page and screens"}">${tabs.map(tab).join("")}</div></div>
             <div class="a-stage" style="--ar: ${ar0}">${film}${landP}${shots}</div>
@@ -482,7 +536,7 @@
       const f = FILMS[p.id], shape = f.shape;
       const world = SM.world(p.ground, p.ink);
       return {
-        name: p.t, ground: world.ground, ink: world.ink, backdrop: p.backdrop,
+        name: p.t, ground: world.ground, ink: world.ink, backdrop: p.backdrop && SM.small(p.backdrop),   // drawn on a canvas a couple of hundred cells across, never shown itself
         board: () => `<div class="r-board app ${shape}" id="app-${p.id}" style="--a-ink:${world.ink}">
           <div class="r-glow" aria-hidden="true"></div>
           <div class="pk-text">
@@ -508,10 +562,23 @@
           $$(".a-shot", el).forEach((b) => b.addEventListener("click", () => SM.view(shotList(p), +b.dataset.k)));
           /* the tabs: a tap opens one; the arrow keys, Home and End move along them and open as they go */
           const tabs = $$(".a-tab", el), pans = $$(".a-pan", el), list = $(".a-tabs", el);
+          el._waits = !!$("img[data-wait]", el);
+          const fetchShot = (im) => { im.removeAttribute("data-wait"); im.loading = "eager"; };
+          let want = 0;
           const pick = (k, focus) => {
             tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === k)); t.tabIndex = j === k ? 0 : -1; });
-            pans.forEach((pn, j) => (pn.hidden = j !== k));
-            $(".a-stage", el).style.setProperty("--ar", pans[k].dataset.ar);
+            want = k;
+            const show = () => {
+              if (want !== k) return;   // another tab was opened meanwhile
+              pans.forEach((pn, j) => (pn.hidden = j !== k));
+              $(".a-stage", el).style.setProperty("--ar", pans[k].dataset.ar);
+            };
+            // a screen that waited is fetched now, and the one before it stays up until it can be drawn, so the frame is never
+            // empty. The app's other screens follow it: a reader who opens one tab mostly opens the next
+            const shot = $(".a-shot img", pans[k]), rest = $$("img[data-wait]", el).filter((im) => im !== shot);
+            if (shot && shot.hasAttribute("data-wait")) { shot.fetchPriority = "high"; fetchShot(shot); }
+            if (el._waits && shot && !(shot.complete && shot.naturalWidth)) shot.decode().catch(() => {}).then(() => { show(); rest.forEach(fetchShot); });
+            else { show(); rest.forEach(fetchShot); }
             el._tab = tabs[k].dataset.tab;
             if (focus) tabs[k].focus({ preventScroll: true });
             // the open tab is kept in view in its row (on a phone the row of tabs scrolls sideways)
@@ -531,7 +598,7 @@
           play();
         },
       };
-    }), { step: 0.9, stack: narrow, paged: "all", onChange: (i) => { play(); stage.style.setProperty("--ink", SM.world(A[i].ground, A[i].ink).ink); stage.style.setProperty("--ground", SM.world(A[i].ground, A[i].ink).ground); } });
+    }), { step: 0.9, stack: narrow, paged: true, onChange: (i) => { play(); stage.style.setProperty("--ink", SM.world(A[i].ground, A[i].ink).ink); stage.style.setProperty("--ground", SM.world(A[i].ground, A[i].ink).ground); } });
     $("#quiet")?.addEventListener("click", play);
 
   }
