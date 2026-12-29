@@ -12,11 +12,11 @@
 .veil-moon .l { fill: #b9a2ff; }
 .veil-word { margin: 0; font-size: clamp(24px, calc(2.6 * var(--u)), 40px); line-height: 1; letter-spacing: 0.01em; white-space: nowrap; }
 .veil-word span { opacity: 0.35; }
-.veil-word span.lit { opacity: 1; color: #fff1c9; font-family: var(--display-awake); }
+.veil-word span.lit { opacity: 1; color: #f1ede3; font-family: var(--display-awake); }
 /* on a slow line, a way to the work that does not wait for this page: it comes after seven seconds, over the word's own
    place at the foot, so nothing above it moves */
 .veil-way { position: absolute; left: 24px; right: 24px; bottom: max(12vh, 64px); margin: 0; text-align: center; visibility: hidden; animation: veil-way 1ms linear 7s forwards; }
-.veil-way a { color: #fff1c9; }
+.veil-way a { color: #f1ede3; }
 @keyframes veil-way { to { visibility: visible; } }
 .veil.out { animation: veil-out 280ms cubic-bezier(0.23, 1, 0.32, 1) both; pointer-events: none; }
 @keyframes veil-out { to { opacity: 0; visibility: hidden; } }
@@ -86,7 +86,7 @@ dialog.atlas[open] { animation: at-in 200ms linear both; }
 .at-what { margin: 0 0 6px; max-width: 34ch; font-size: 15px; line-height: 1.4; color: var(--text); opacity: 0.85; }
 /* a room with no list under it (About, Contact) keeps the same gap before the next room */
 .at-what:last-child { margin-bottom: calc(2 * var(--u)); }
-.at-room:hover, .at-room[aria-current="true"] { color: var(--mark); }
+.at-room:hover { color: var(--mark); }
 .at-map ul { list-style: none; margin: 2px 0 calc(2 * var(--u)); padding: 0; background: radial-gradient(circle, var(--rule) 1px, transparent 1.5px) 6px 0 / 3px 9px repeat-y; }
 .at-w { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 44px; padding: 0 0 0 2px; border: 0; background: none; color: var(--text); font: 400 17px/1.25 var(--body); text-align: left; cursor: pointer; }
 .at-w > i { flex: none; width: 6px; height: 6px; margin: 0 2px 0 3px; background: var(--c, #b9a2ff); }

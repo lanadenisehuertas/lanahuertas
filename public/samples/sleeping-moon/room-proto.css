@@ -28,7 +28,7 @@
    carries them later is not shown yet. Past the room the almanac's own title comes back */
 .issue b { font-weight: 400; }
 .issue .who, .issue .role, .t-in { display: none; }
-.in-intro .issue .who { display: inline; font: 400 26px/1 "Redaction", Georgia, serif; color: var(--mark); }
+.in-intro .issue .who { display: inline; font: 400 26px/1 "Redaction", Georgia, serif; color: var(--text); }
 .in-intro .issue .alm { display: none; }
 /* the job, close under the name, so the two read as one line of introduction */
 .in-intro .issue { position: relative; line-height: 1; }
@@ -124,7 +124,7 @@ img.rm-pl, img.rm-beam, .rm-hang img { display: block; max-width: none; }
 .rm-c { position: relative; visibility: hidden; }
 .rm-c::before { content: attr(data-c); position: absolute; left: 50%; top: 0; translate: -50% 0; visibility: visible;
   font-family: "Redaction 35", Georgia, serif; font-style: normal; color: var(--ink); }
-.rm-c.f::before { color: var(--mark); }
+.rm-c.f::before { color: var(--text); }
 .rm-c.w { visibility: visible; }
 .rm-c.w::before { visibility: hidden; }
 
@@ -138,7 +138,7 @@ img.rm-pl, img.rm-beam, .rm-hang img { display: block; max-width: none; }
 
 /* the room's name under each of the six, while it is pointed at or just after a tap; gone once they lift */
 .rm-nm { position: absolute; left: 50%; top: 100%; margin-top: 0.4em; translate: -50% 0; white-space: nowrap; pointer-events: none;
-  font: italic 400 22px / 1.2 "Redaction", Georgia, serif; color: var(--mark); text-shadow: 0 0 8px #000, 0 0 3px #000; opacity: 0; }
+  font: italic 400 22px / 1.2 "Redaction", Georgia, serif; color: var(--text); text-shadow: 0 0 8px #000, 0 0 3px #000; opacity: 0; }
 .rm-six:hover .rm-nm, .rm-six.named .rm-nm { opacity: 1; }
 /* once the six lift, their names are driven by the scroll (room-proto.js), one after another as each rises */
 .room-intro.lifted .rm-six:not(:hover) .rm-nm { opacity: 0; }

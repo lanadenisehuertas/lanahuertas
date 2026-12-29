@@ -8,7 +8,7 @@ after signing in). These answers cover what the site shows on each card.
 | Name | Lana Huertas |
 | Job title | UI/UX Designer (or UI/UX and Graphic Designer, if it is a free text field) |
 | Location | Manila, Philippines |
-| Portfolio link | https://portfolio-lanahuertas.vercel.app/ |
+| Portfolio link | https://lanahuertas.vercel.app/ |
 | Style tag | Interactive (second choice: Creative) |
 | Company | Eden Holdings Philippines (August to December 2026) |
 | Experience | 3 years (freelance since 2023) |
@@ -24,11 +24,11 @@ through: the moon rises, and each room wakes up as you reach it.
 
 ## Work to point to
 
-- PsyClick case study: https://portfolio-lanahuertas.vercel.app/psyclick
-- Eleven brands: https://portfolio-lanahuertas.vercel.app/#brands
+- PsyClick case study: https://lanahuertas.vercel.app/psyclick
+- Eleven brands: https://lanahuertas.vercel.app/#brands
 
 ## Before submitting
 
 1. Merge this branch, so the links above work.
-2. If you buy a domain, add it in Vercel and replace `portfolio-lanahuertas.vercel.app` in magic-proto.html,
+2. If you buy a domain, add it in Vercel and replace `lanahuertas.vercel.app` in magic-proto.html,
    psyclick.html, cv.html and this file, then run `node scripts/moon/build.mjs`.

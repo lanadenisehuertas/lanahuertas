@@ -41,7 +41,7 @@ main > .stop.about { display: block; padding: 0 0 32svh; }
 .mo-pic { width: calc(3.4 * var(--u)); min-width: 28px; }
 .mo-y { font: 400 16px/1 var(--lab); }
 .mo.on { translate: 0 -3px; }
-.mo[aria-current] { color: var(--mark); }
+.mo[aria-current] { color: var(--text); }
 .yrs { list-style: none; display: grid; gap: calc(9 * var(--u)); padding: calc(10 * var(--u)) 0 calc(14 * var(--u)); }
 /* every year keeps at least a stretch of scroll of its own, so a year with one entry holds the calendar as long as the
    reader needs to take it in, instead of rolling straight on to the next */
@@ -52,7 +52,7 @@ main > .stop.about { display: block; padding: 0 0 32svh; }
 .yr-n { font: 400 calc(6 * var(--u)) / 0.9 var(--display-awake); letter-spacing: -0.02em; color: var(--ink); }
 .yr-list { list-style: none; display: grid; gap: calc(3 * var(--u)); max-width: 62ch; }
 .e-t { font: 400 clamp(22px, calc(2.3 * var(--u)), 34px) / 1.18 var(--display-awake); color: var(--ink); }
-.e-w { margin-top: 8px; font: 400 16px/1.3 var(--lab); color: var(--mark); }
+.e-w { margin-top: 8px; font: 400 16px/1.3 var(--lab); color: var(--text); }
 .yr-list ul { list-style: none; display: grid; gap: 8px; margin-top: 12px; }
 .yr-list ul li { font-size: 17px; line-height: 1.5; color: var(--text); }
 
@@ -63,7 +63,7 @@ main > .stop.about { display: block; padding: 0 0 32svh; }
 /* the index as running text, the way an almanac sets it: each group a sentence, its name set in italic */
 .idx-text { columns: 2; column-gap: calc(4 * var(--u)); }
 .idx-text p { break-inside: avoid; margin-bottom: calc(1.4 * var(--u)); font-size: 17px; line-height: 1.55; color: var(--text); }
-.idx-text i { font: italic 400 1.15em/1 "Redaction", Georgia, serif; color: var(--mark); margin-right: 4px; }
+.idx-text i { font: italic 400 1.15em/1 "Redaction", Georgia, serif; color: var(--text); margin-right: 4px; }
 
 /* ---------- VI Contact: first light. The scene's places are set in dawn-proto.css; these are its parts ---------- */
 main > .stop.talk { display: block; padding: 0; overflow: hidden; }

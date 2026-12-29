@@ -54,7 +54,7 @@ main > .b-end { min-height: 0; padding-bottom: calc(var(--edge) + var(--band) + 
 .near { display: grid; justify-items: start; gap: 12px; transition: transform 160ms var(--enter); }
 .near .pic { height: calc(16 * var(--u)); min-height: 120px; width: auto; }
 .n-line { font: 400 clamp(22px, calc(2 * var(--u)), 30px) / 1.1 var(--display); color: var(--ink); }
-.n-line i { font-family: "Redaction", Georgia, serif; color: var(--mark); margin-right: 4px; }
+.n-line i { font-family: "Redaction", Georgia, serif; color: var(--text); margin-right: 4px; }
 .near:hover, .near.on { transform: translateY(-4px); }
 .near.on .n-line { font-family: var(--display-awake); color: var(--mark); }
 

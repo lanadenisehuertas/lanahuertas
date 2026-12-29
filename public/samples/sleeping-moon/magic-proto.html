@@ -9,15 +9,15 @@
 <!-- build:inline guard.js -->
 <script>(()=>{const i=document.documentElement,a="/works",l=location.pathname==="/"||/magic-proto/.test(location.pathname),o=e=>{try{return sessionStorage.getItem(e)}catch{return null}},n=(e,t)=>{try{return t===null?sessionStorage.removeItem(e):sessionStorage.setItem(e,t),!0}catch{return!1}},s=e=>{!e.isConnected||!e.getAttribute("src")||e.complete&&e.naturalWidth||(e.src=e.getAttribute("src"))};let c=!1;const u=()=>{if(!c){if(c=!0,navigator.onLine===!1){addEventListener("online",()=>location.reload(),{once:!0});return}if(!o("tried")&&n("tried","1")){setTimeout(()=>location.reload(),500);return}n("tried",null),location.replace(a)}};if(addEventListener("error",e=>{const t=e.target;if(!(!t||!t.localName))if(t.localName==="img"){const r=t._tries=(t._tries||0)+1;r<3&&!/^(data|blob):/.test(t.getAttribute("src")||"data:")&&setTimeout(s,r*1500,t)}else(t.localName==="script"&&t.getAttribute("src")&&!t._late||t.localName==="link"&&t.rel==="stylesheet")&&u()},!0),addEventListener("online",()=>document.querySelectorAll("img").forEach(e=>{e.complete&&!e.naturalWidth&&(e._tries=0,s(e))})),addEventListener("DOMContentLoaded",()=>{if(typeof SM>"u"||l&&!(SM.rooms&&SM.roomReady&&SM.chart))return u();if(!l){n("tried",null);return}SM.onStop(t=>t&&n("at",t.id));const e=()=>{if(!i.classList.contains("loading")){n("tried",null);return}if(document.hidden){setTimeout(e,3e3);return}i.classList.remove("loading");const t=document.getElementById("veil");t&&t.remove()};setTimeout(e,12e3)}),l&&matchMedia("(pointer: coarse)").matches){if(o("open")){const t=(+o("fell")||0)+1,r=o("at");if(t>1){n("fell",null),n("open",null),location.replace(a);return}n("fell",String(t)),n("quiet","1");try{history.replaceState(null,"","#"+(r&&r!=="moon"?r:"products"))}catch{}}const e=()=>n("open",document.hidden?null:"1");e(),document.addEventListener("visibilitychange",e),addEventListener("pageshow",e),addEventListener("pagehide",()=>n("open",null)),setTimeout(()=>n("fell",null),12e4)}})();</script>
 <!-- /build -->
-<link rel="canonical" href="https://portfolio-lanahuertas.vercel.app/">
+<link rel="canonical" href="https://lanahuertas.vercel.app/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://portfolio-lanahuertas.vercel.app/">
+<meta property="og:url" content="https://lanahuertas.vercel.app/">
 <meta property="og:title" content="Lana Huertas, UI/UX and graphic designer in Manila">
 <meta property="og:description" content="Lana Huertas designs brands, posters, films and product screens in Manila, and builds some of them in code.">
-<meta property="og:image" content="https://portfolio-lanahuertas.vercel.app/og.jpg">
+<meta property="og:image" content="https://lanahuertas.vercel.app/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/samples/sleeping-moon/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/samples/brand/fonts/Redaction35-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,7 +45,7 @@
 })();
 </script>
 <!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/08565e72.css">
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/3ed0863a.css">
 <!-- /build -->
 <script>
 /* Phones: the address bar slides away and back as you scroll, which changes innerHeight and fires "resize" on nearly
@@ -205,7 +205,7 @@
 </main>
 
 <!-- build:js data.js moon.js journey.js | pics.js reel.js rooms.js | spell-proto.js room-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | fix-proto.js desc-proto.js lean-proto.js ahead.js -->
-<script src="/samples/sleeping-moon/dist/bc002c25.js"></script><script src="/samples/sleeping-moon/dist/8b14b1c7.js"></script><script src="/samples/sleeping-moon/dist/f35a3832.js"></script><script src="/samples/sleeping-moon/dist/5906f826.js"></script><script src="/samples/sleeping-moon/dist/73c11e7d.js"></script>
+<script src="/samples/sleeping-moon/dist/9b90637a.js"></script><script src="/samples/sleeping-moon/dist/ec085ae5.js"></script><script src="/samples/sleeping-moon/dist/f35a3832.js"></script><script src="/samples/sleeping-moon/dist/5906f826.js"></script><script src="/samples/sleeping-moon/dist/73c11e7d.js"></script>
 <!-- /build -->
 <!-- these run after the page has opened (runLate, moon.js) -->
 <!-- build:late stops.js | dawn-proto.js | about-proto.js -->

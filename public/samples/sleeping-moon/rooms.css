@@ -50,7 +50,7 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 .fr-frame img { width: 100%; height: 100%; object-fit: cover; }
 /* the timecode counts with the scroll; each digit keeps its own width so the line never jitters */
 .fr-tc { display: flex; white-space: nowrap; justify-content: end; align-items: baseline; gap: 12px; font: 400 16px/1 var(--lab); color: var(--text); }
-.fr-tc .tc { font: 400 clamp(22px, calc(2 * var(--u)), 30px) / 1 "Redaction", Georgia, serif; color: var(--mark); font-variant-numeric: tabular-nums; min-width: 9.6ch; text-align: right; }
+.fr-tc .tc { font: 400 clamp(22px, calc(2 * var(--u)), 30px) / 1 "Redaction", Georgia, serif; color: var(--text); font-variant-numeric: tabular-nums; min-width: 9.6ch; text-align: right; }
 .fr-tl { left: calc(10 * var(--u)); right: calc(10 * var(--u)); top: calc(44 * var(--u)); display: grid; grid-template-columns: calc(3 * var(--u)) minmax(0, 1fr); column-gap: calc(0.8 * var(--u)); }
 .tl-g, .lanes { display: grid; grid-template-rows: calc(2.4 * var(--u)) calc(6.4 * var(--u)) calc(3.2 * var(--u)); row-gap: calc(0.6 * var(--u)); }
 .tl-g { align-items: center; font: 400 16px/1 var(--lab); color: var(--text); }
@@ -65,7 +65,7 @@ main > .stop.pinned { display: block; padding: 0; min-height: 0; }
 .clip { position: relative; flex: 1 1 0; min-width: 44px; height: 100%; text-align: left; }
 .clip-pic { --ink: #7f6bcf; width: 100%; height: 100%; }   /* asleep, the clips step back behind the monitor */
 /* a long clip carries its name, on a fall of night at its foot so it reads over the frame */
-.clip .c-t { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; font: 400 16px/1 var(--lab); color: var(--mark); white-space: nowrap; overflow: hidden;
+.clip .c-t { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; font: 400 16px/1 var(--lab); color: var(--text); white-space: nowrap; overflow: hidden;
   background: linear-gradient(transparent, rgb(0 0 0 / 0.86) 45%, #000); text-shadow: 0 1px 2px #000; opacity: 0; pointer-events: none; }
 .clip.named .c-t { opacity: 1; }
 .clip:hover .clip-pic, .clip.on .clip-pic { translate: 0 -3px; }
@@ -100,7 +100,7 @@ main > .stop.products { --a-ink: #b9a2ff; --text: #d9cfff; }
 .a-tab { flex: none; min-height: 32px; padding: 0 12px; border-radius: 999px; font: 400 14px/1 var(--lab); color: var(--text); opacity: 0.74;
   white-space: nowrap; transition: color 160ms, background-color 160ms, opacity 160ms; }
 .a-tab:hover { opacity: 1; color: var(--mark); }
-.a-tab[aria-selected="true"] { opacity: 1; color: var(--ground); background: var(--mark); }
+.a-tab[aria-selected="true"] { opacity: 1; color: var(--ground); background: var(--text); }
 .a-tab:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 .a-stage { position: relative; aspect-ratio: var(--ar, 16 / 10); overflow: hidden; border: 1px solid var(--rule); border-radius: 0 0 12px 12px;
   background: #07040f; box-shadow: 0 calc(1.6 * var(--u)) calc(4 * var(--u)) rgb(0 0 0 / 0.6); }
@@ -135,7 +135,7 @@ main > .stop.products { --a-ink: #b9a2ff; --text: #d9cfff; }
 .a-try { display: grid; gap: 12px; align-content: start; color: var(--text); }
 .a-try .label { color: var(--a-ink); }
 .t-read { font-size: 16px; line-height: 1.5; color: var(--text); max-width: 56ch; }
-.a-try input[type="text"] { width: 100%; min-height: 48px; padding: 0 2px; font: 400 20px/1.2 var(--body); color: var(--mark); background: none; border: 0;
+.a-try input[type="text"] { width: 100%; min-height: 48px; padding: 0 2px; font: 400 20px/1.2 var(--body); color: var(--text); background: none; border: 0;
   background-image: linear-gradient(var(--rule), var(--rule)); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; }
 .a-try input[type="text"]:focus-visible { outline: none; background-image: linear-gradient(var(--mark), var(--mark)); }
 .a-try input::placeholder { color: color-mix(in srgb, var(--text) 55%, transparent); }
@@ -149,19 +149,19 @@ main > .stop.products { --a-ink: #b9a2ff; --text: #d9cfff; }
 .al-hp { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; font: 400 16px/1 var(--lab); color: var(--a-ink); }
 .al-hp b { display: block; height: 8px; background: color-mix(in srgb, var(--a-ink) 22%, transparent); }
 .al-hp i { display: block; height: 100%; background: var(--a-ink); transform-origin: 0 50%; transition: transform 300ms var(--enter); }
-.al-q { font: 400 clamp(24px, calc(2.4 * var(--u)), 34px) / 1.1 "Redaction", Georgia, serif; color: var(--mark); }
+.al-q { font: 400 clamp(24px, calc(2.4 * var(--u)), 34px) / 1.1 "Redaction", Georgia, serif; color: var(--text); }
 .al-opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .al-opts button:not(.go) { min-width: 56px; min-height: 48px; padding: 0 14px; border-radius: 24px; background: color-mix(in srgb, var(--a-ink) 12%, transparent); font: 400 22px/1 "Redaction", Georgia, serif; color: var(--text); transition: transform 200ms var(--pop); }
 .al-opts button:not(.go):hover { transform: translateY(-3px); color: var(--mark); }
 .al-opts button:disabled { opacity: 0.35; }
 .dl-keep { font-size: 16px; color: var(--text); }
 .a-try input[type="range"] { width: 100%; height: 44px; accent-color: var(--a-ink); }
-.a-try output { color: var(--mark); }
+.a-try output { color: var(--text); }
 .dl-debts { list-style: none; display: grid; gap: 14px; }
 .dl-debts li { display: grid; gap: 6px; font-size: 16px; }
 .dl-debts b { display: block; height: 8px; background: color-mix(in srgb, var(--a-ink) 22%, transparent); }
 .dl-debts i { display: block; height: 100%; background: var(--a-ink); transform-origin: 0 50%; transition: transform 200ms var(--enter); }
-.dl-debts em { font: italic 400 18px/1.2 "Redaction", Georgia, serif; color: var(--mark); }
+.dl-debts em { font: italic 400 18px/1.2 "Redaction", Georgia, serif; color: var(--text); }
 
 
 /* ---------- phones and upright tablets ---------- */

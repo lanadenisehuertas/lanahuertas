@@ -342,7 +342,7 @@
         board: (i, n) => `<div class="r-board room">
           <div class="pk-text">
             <h3 class="pk-name display">${esc(b.name)}</h3>
-            <p class="pk-meta">${esc(b.org)}, ${esc(longDate(b.date))}</p>
+            <p class="pk-meta">${b.job ? esc(b.job) + "<br>" : ""}${esc(b.org)}, ${esc(longDate(b.date))}</p>
             <p class="say">${esc(b.brief)}</p>
             <p class="a-role">${esc(b.roles.map((r, k) => (k && /^[A-Z][a-z]/.test(r) ? r.charAt(0).toLowerCase() + r.slice(1) : r)).join(", "))}.</p>
             <a class="go" href="brand.html?b=${b.slug}">See all ${N} pieces</a>

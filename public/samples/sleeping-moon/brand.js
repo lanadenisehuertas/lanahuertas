@@ -40,7 +40,7 @@
     <div class="b-board${b.name.split(" ").some((w) => w.length > 9) ? " b-long" : ""}">
       <div class="b-text">
         <h1 class="pk-name b-name">${esc(b.name)}</h1>
-        <p class="pk-meta">${esc(b.org)}, ${esc(longDate(b.date))}</p>
+        <p class="pk-meta">${b.job ? esc(b.job) + "<br>" : ""}${esc(b.org)}, ${esc(longDate(b.date))}</p>
         <p class="say">${esc(b.brief)}</p>
         <p class="say">${esc(b.roles.map((r, k) => (k ? lower(r) : r)).join(", "))}. In ${and(b.tools)}.</p>
         <div class="swatches">${b.palette.map((c) => `<button class="swatch" type="button" style="--c:${c}" data-hex="${c}" aria-label="Copy ${c}"><i></i>${c.toLowerCase()}</button>`).join("")}</div>

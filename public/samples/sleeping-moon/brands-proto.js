@@ -44,7 +44,7 @@
         <div class="b-text b-head">
           <p class="b-num label"><span class="b-ph" aria-hidden="true">${phase(k)}</span><span aria-hidden="true"><i>${roman(k)}</i>of ${N}</span><span class="vh">Brand ${k + 1} of ${N}</span></p>
           <h2 class="pk-name b-name" id="bn-${b.slug}" tabindex="-1">${esc(b.name)}</h2>
-          <p class="pk-meta">${esc(b.org)}, ${esc(longDate(b.date))}</p>
+          <p class="pk-meta">${b.job ? esc(b.job) + "<br>" : ""}${esc(b.org)}, ${esc(longDate(b.date))}</p>
         </div>
         <div class="b-work">
           <button class="kv" type="button" data-k="${k}" data-i="0" style="--a:${(kW / kH).toFixed(4)}" aria-label="Open the ${esc(b.name)} key visual large">

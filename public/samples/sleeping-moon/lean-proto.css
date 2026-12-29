@@ -37,7 +37,7 @@
   .paged .steps, .paged .po-text .steps { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0; }
   .paged .steps .count { display: contents; }
   .paged .steps .tally { display: block; white-space: nowrap; }
-  .paged .steps .tally b { display: inline; font-weight: 400; color: var(--mark); }
+  .paged .steps .tally b { display: inline; font-weight: 400; color: var(--text); }
   .swiped .steps .tally b { display: none; }
   /* the arrows end the line, so here it is their right edge that lines up with the words */
   .pk-text .arws { margin: 0 -9px 0 0; }

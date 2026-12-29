@@ -707,6 +707,7 @@ const DATA = {
   {
    "slug": "pacfmc",
    "name": "PACFMC 2026",
+   "job": "Assistant graphic artist",
    "org": "Council for the Welfare of Children",
    "date": "Dec 2026",
    "brief": "The awarding ceremony of the Presidential Award for Child-Friendly Municipalities and Cities: key visual, IDs and lanyards, signage, program and leis.",

@@ -47,7 +47,7 @@
 .fx-odo .od-s b { font-weight: inherit; }
 /* key words (and the strong lines) ignite as they land: a flare of pale gold that settles to a soft glow */
 .fx .em .ch, .fx .ach .ch { --gl: calc(clamp(0, var(--f) * 2 - 1, 1) * max(0.3, 1 - (var(--f) - 0.88) * (var(--f) - 0.88) * 45));
-  color: var(--mark); text-shadow: 0 0 calc(var(--gl) * 0.45em) rgb(255 241 201 / calc(var(--gl) * 0.8)); }
+  text-shadow: 0 0 calc(var(--gl) * 0.45em) rgb(255 241 201 / calc(var(--gl) * 0.8)); }
 .fx-runes .em .ch { transform: translate(0, calc((1 - var(--f)) * (1 - var(--f)) * 0.32em)) scale(calc(1 + clamp(0, 1 - (var(--f) - 0.86) * (var(--f) - 0.86) * 60, 1) * 0.12)); }
 /* the pens: a caret for typing, a little pixel quill for the ink, moved by the scroll (about-proto.js) */
 .fx-pen { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; will-change: transform, opacity; }
@@ -73,7 +73,7 @@
 .fx .ch.z::before, .fx .ch.z::after { content: none; }
 
 /* prizes and honours: gold, in the smooth cut, with a pixel star before them */
-.yr-list li.prize .e-t { color: var(--mark); font-family: var(--display-awake); }
+.yr-list li.prize .e-t { color: var(--text); font-family: var(--display-awake); }
 .yr-list li.prize .e-t::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.32em; vertical-align: 0.04em; image-rendering: pixelated;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff1c9' d='M4 0h1v2h1v1h1v1h2v1H7v1H6v1H5v2H4V7H3V6H2V5H0V4h2V3h1V2h1z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .yr-list li.prize.seen .e-t::before { animation: prize 900ms steps(6) both; }
@@ -81,7 +81,7 @@
 /* roles where Lana led: brighter, in the smooth cut */
 .yr-list li.lead .e-t { color: #efe8ff; font-family: var(--display-awake); }
 /* the parts of a line worth catching at a glance */
-strong.ach { font-weight: 600; color: var(--mark); }
+strong.ach { font-weight: 600; color: var(--text); }
 
 /* the statement holds on screen for half a screen of scroll once it is written (wide screens; about-proto.js adds the
    wrapper and writes it as it comes up) */
@@ -117,13 +117,13 @@ strong.ach { font-weight: 600; color: var(--mark); }
 .tool:hover .glow, .tool:has(.woken) .glow { transition-duration: 200ms; }
 .tool:hover .glow, .tool.lit .glow, .tool:has(.woken) .glow { opacity: 1; }
 .tool-n { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; white-space: nowrap; font: 400 16px/1.2 var(--lab); color: var(--ink); }
-.tool:hover .tool-n, .tool.lit .tool-n, .tool:has(.woken) .tool-n { color: var(--mark); font-family: var(--display-awake); }
+.tool:hover .tool-n, .tool.lit .tool-n, .tool:has(.woken) .tool-n { color: var(--text); font-family: var(--display-awake); }
 /* a pixel sparkle on each star: turns with the scroll, flares when the star is pointed at */
 .tool .tw { position: absolute; right: -10px; top: -10px; width: 3px; height: 3px; background: var(--mark); animation: none;
   box-shadow: -3px 0 var(--mark), 3px 0 var(--mark), 0 -3px var(--mark), 0 3px var(--mark); transition: scale 180ms var(--pop); }
 .tool:hover .tw, .tool.lit .tw, .tool:has(.woken) .tw { scale: 2; }
 /* constellation names, set the way a star chart names them */
-.cn { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); margin: 0; font: italic 400 clamp(19px, calc(1.6 * var(--u)), 26px) / 1 "Redaction", Georgia, serif; color: var(--mark); }
+.cn { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); margin: 0; font: italic 400 clamp(19px, calc(1.6 * var(--u)), 26px) / 1 "Redaction", Georgia, serif; color: var(--text); }
 /* the list under the board no longer has its own heading: one column, the full width */
 .idx:not(:has(.idx-h)) { grid-template-columns: minmax(0, 1fr); padding-top: calc(3 * var(--u)); }
 /* "All the skills, in words": the list is folded away under one quiet button, whose little moon is a crescent while
@@ -139,7 +139,7 @@ strong.ach { font-weight: 600; color: var(--mark); }
 /* the list as a catalogue across the whole width: each kind of work named large in gold, its tools under it */
 .idx .idx-text { columns: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(4.4 * var(--u)) calc(4 * var(--u)); align-items: start; width: 100%; }
 .idx .idx-text p { margin: 0; font-size: 18px; line-height: 1.55; color: var(--text); text-wrap: pretty; }
-.idx .idx-text p i { display: block; margin: 0 0 calc(1 * var(--u)); font: italic 400 clamp(26px, calc(2.5 * var(--u)), 36px) / 1.05 "Redaction", Georgia, serif; color: var(--mark); white-space: nowrap; }
+.idx .idx-text p i { display: block; margin: 0 0 calc(1 * var(--u)); font: italic 400 clamp(26px, calc(2.5 * var(--u)), 36px) / 1.05 "Redaction", Georgia, serif; color: var(--text); white-space: nowrap; }
 /* seven kinds over four columns: the last one takes the space the row leaves */
 .idx .idx-text p:last-child:nth-child(4n + 3) { grid-column: span 2; }
 @media (max-width: 1100px) and (min-width: 761px) and (min-aspect-ratio: 1/1) { .idx .idx-text { grid-template-columns: repeat(3, minmax(0, 1fr)); } .idx .idx-text p:last-child:nth-child(n) { grid-column: auto; } }
@@ -174,7 +174,7 @@ strong.ach { font-weight: 600; color: var(--mark); }
 /* a label made wider than usual to find room (about-proto.js) sets the code group's two lines side by side */
 .tb-say { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); column-gap: 20px; align-items: start; }
 .tb-say p { display: grid; gap: 4px; margin: 0; }
-.tb-say i { font: italic 400 20px / 1.15 "Redaction", Georgia, serif; color: var(--mark); }
+.tb-say i { font: italic 400 20px / 1.15 "Redaction", Georgia, serif; color: var(--text); }
 .tb-say span { font: 400 16px / 1.45 var(--body); color: var(--text); text-wrap: pretty; }
 /* a constellation answers the pointer as a whole too: its name, a band along its lines and (for the design group) the
    figure its lines draw all hang its label (about-proto.js), and while the pointer is on it its lines brighten to gold
