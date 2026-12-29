@@ -45,7 +45,12 @@
   const IMG = { "frame-line": [2560, 1440], "frame-tall-line": [1296, 2400], window: [520, 863], "desk-line": [820, 677], "table-line": [500, 625],
     brands: [520, 336], posters: [267, 520], films: [520, 473], products: [264, 520], about: [396, 520], contact: [520, 434] };
   const SIX = ["products", "brands", "posters", "films", "about", "contact"];
-  const SRC = (k) => (SIX.includes(k) ? `art/px/c_${k}.webp` : `art/room/${k}.webp`);
+  /* A phone is given the tall room's three pictures at 972 of their 1296 columns (scripts/moon/pictures.py): about
+     the same to download, and 7MB each once decoded in place of 12. The room keeps the render's measures (set.res); only the files are
+     smaller. magic-proto.html asks for the same files ahead */
+  const PHONE = matchMedia("(pointer: coarse) and (max-width: 600px)");
+  const FILE = (k) => `art/room/${k}${PHONE.matches && /-tall(-rug)?-line$/.test(k) ? "-972" : ""}.webp`;
+  const SRC = (k) => (SIX.includes(k) ? `art/px/c_${k}.webp` : FILE(k));
   const DOORMAP = [4, 3, 2, 5, 0, 1];   // door k is born from the dial's place j, as in spell-proto.js
   /* what Lana does, in the room's two lines. It sleeps like everything else, in a 1-bit cut of the type (the finer of
      the two, so every word reads from the first frame), and wakes letter by letter into the smooth italic as the scroll
@@ -132,6 +137,9 @@
   /** the share of its size a layer showing a picture w CSS pixels wide is laid out at, so it holds no more than the
       picture's own px pixels at the screen's density (never more than its full size) */
   const lean = (w, px) => Math.min(1, px / (w * (devicePixelRatio || 1)));
+  /** the far sky (.rm-sky, room-proto.css) laid out lean too: one of the screen's own pixels to each of its picture's, and
+      scaled up by that much more, so a screen at three times density keeps a sheet of 6MB for it rather than one of 58MB */
+  const leanSky = () => { const w = Math.round(1600 * lean(1600, 1600)), k = 1600 / w; return k > 1 ? `width:${w}px;height:${(1000 / k).toFixed(2)}px;transform:translate3d(-800px,-500px,-3400px) scale(${(5 * k).toFixed(4)})` : ""; };
   /* Every plane is a bitmap picture, not live drawing. A 3D layer that holds drawing is redrawn by iPhone Safari at the
      size it takes on the screen, and as the camera pushes through the window the walls and the floor fill several
      screens: drawn at that size at three times density they came to well over a gigabyte, and the tab crashed just
@@ -239,7 +247,7 @@
       return { w, h, lw, lh, tf: `translate3d(${(c0.x - w / 2).toFixed(1)}px,${(c0.y - h / 2).toFixed(1)}px,${z}px)${q < 1 ? ` scale(${(1 / q).toFixed(4)})` : ""}` };
     };
     const wall = place2(back), furn = place2(set.near);
-    const src = (n) => `art/room/${n}${set.layers}${n === "far" ? "-rug" : ""}-line.webp`;
+    const src = (n) => FILE(`${n}${set.layers}${n === "far" ? "-rug" : ""}-line`);
     const mask = `-webkit-mask:url(${src("far")}) 0 0/100% 100% no-repeat;mask:url(${src("far")}) 0 0/100% 100% no-repeat`;
     return pane +
       `<img class="rm-pl rm-bb" src="${src("far")}" width="${RW}" height="${RH}" alt="" decoding="async" style="width:${wall.lw.toFixed(1)}px;height:${wall.lh.toFixed(1)}px;transform-origin:0 0;transform:${wall.tf}">` +
@@ -395,7 +403,7 @@
     const bs = r.r * 0.8;
     host.innerHTML = `<div class="rm-view" aria-hidden="true" style="width:${vw}px;height:${vh}px;perspective:${P}px">
         <div class="rm-world">
-          <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high">
+          <img class="rm-sky" src="art/room/sky-stars.webp" width="1600" height="1000" alt="" fetchpriority="high" style="${leanSky()}">
           <div class="rm-moon"><span class="pic moon" data-kind="moon" data-enter="manual" data-still><img class="full" src="art/moon-asleep.webp" width="640" height="640" alt="" fetchpriority="low"></span></div>
           ${set.blender ? blenderPlanes(set) : planes(set)}
           ${set.items.map(piece).join("")}
@@ -419,7 +427,7 @@
        the screen's where the circle is seen whole (about 400px wide at three to one); two a cell (600px) blurred the
        phases' square cells and the thin rings */
     sharp = $(".rm-sharp", circle); soft = $(".rm-soft", circle); cctx = SM.spell.hires(sharp, N, N, 3.5, SM.COLUMN.matches ? 4 : Infinity); lastSpell = -1; softFor = -1;
-    echo = $(".rm-echo", host); echoG = echo.getContext("2d"); echoOn = false;
+    echo = $(".rm-echo", host); echoG = SM.pen(echo); echoOn = false;
     glassEl = $(".rm-glass", host);
     roleCh = $$(".rm-c", host); roleN = -1;
     els = {}; $$(".rm-it", host).forEach((el) => (els[el.dataset.id] = el));
@@ -710,7 +718,7 @@
     if (softFor === lastSpell) return;
     softFor = lastSpell;
     soft.width = Math.round(sharp.width / 2); soft.height = Math.round(sharp.height / 2);
-    const g = soft.getContext("2d");
+    const g = SM.pen(soft);
     // as blurred as the circle ever was by its speed (3px of its own size), at the copy's half resolution
     if ("filter" in g) g.filter = `blur(${((3 * soft.width) / (set.ring.r * 3)).toFixed(2)}px)`;
     g.drawImage(sharp, 0, 0, soft.width, soft.height);
@@ -985,7 +993,8 @@
     const w = SM.where(hero);
     document.body.classList.toggle("past", w.bottom < SM.vh * 0.5 || (!SM.COLUMN.matches && hero.classList.contains("risen") && w.top < 0));
   };
-  addEventListener("scroll", past, { passive: true });
+  // (in the page's own frame, after its read pass: as a listener of its own it ran first, and had the page styled for it)
+  SM.scrub(past);
   // the moon's stop marks itself risen a moment after the scroll that raised it, so look again when it does
   new MutationObserver(past).observe(hero, { attributes: true, attributeFilter: ["class"] });
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", past) : past();

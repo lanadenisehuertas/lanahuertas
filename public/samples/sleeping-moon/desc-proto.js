@@ -65,15 +65,12 @@
     if (!p._near) { if (!p._waiting) { p._waiting = true; SM.whenNear(p, () => { p._near = true; fitFilm(p); }); } return; }
     p.style.display = "-webkit-box"; p.style.webkitBoxOrient = "vertical"; p.style.overflow = "hidden";
     const room = () => tl.offsetTop - 20 - (box.offsetTop + box.offsetHeight);
-    /* each try lays the whole page out, so the count is worked out from one line first: the room left under one line,
-       over the height of a line, says how many more fit (rounded up a little, then checked, stepping back if it was
-       one too many), which takes two layouts where trying 9, 8, 7 and so on could take nine */
+    /* each try lays the page out, so the count is worked out from one line: the room left under one line, over the height
+       of a line, says how many more fit */
     p.style.webkitLineClamp = "1";
     const r1 = room(), lh = p.getBoundingClientRect().height;
     if (r1 < 0) { p.style.display = "none"; return; }
-    for (let n = Math.min(9, 1 + Math.floor((r1 + 1) / Math.max(1, lh))); n >= 1; n--) { p.style.webkitLineClamp = String(n); if (n === 1 || room() >= 0) return; }
-    // on a very short screen not even one line fits: the description gives way, keeping its place for the name
-    p.style.display = "none";
+    p.style.webkitLineClamp = String(Math.min(9, 1 + Math.floor((r1 + 1) / Math.max(1, lh))));
   };
   addEventListener("resize", () => { const p = $(".fr-d"); if (p) fitFilm(p); });
   const byTitle = (list) => (t) => { const it = list.find((x) => x.t === t); return (it && DESC[it.id]) || ""; };

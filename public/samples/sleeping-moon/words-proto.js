@@ -99,9 +99,12 @@
     const e = el.getBoundingClientRect();
     for (const c of el._ch) { const r = c.getBoundingClientRect(); c._cx = r.left + r.width / 2 - e.left; c._cy = r.top + r.height / 2 - (c._y || 0) - e.top; c._h = r.height; }
   };
-  function frame() {
+  let at = 0;
+  function frame(now) {
     raf = 0;
     let busy = false;
+    // by the time since the last frame, so the letters rise at one pace on any screen
+    const k0 = 1 - Math.pow(0.75, Math.min(4, Math.max(0.2, (now - (at || now - 16.7)) / 16.7))); at = now;
     // letters of headings within reach of the pointer, plus any still settling: first every read, then every write
     const live = near.filter((el) => el.isConnected && el._ch);
     const boxes = live.map((el) => { placeLetters(el); return el.getBoundingClientRect(); });
@@ -110,7 +113,7 @@
       for (const c of el._ch) {
         const d = Math.hypot(e.left + c._cx - px, e.top + c._cy - py), k = clamp(1 - d / R, 0, 1);
         const target = -k * k * Math.min(10, c._h * 0.14);
-        c._y = (c._y || 0) + (target - (c._y || 0)) * 0.25;
+        c._y = (c._y || 0) + (target - (c._y || 0)) * k0;
         if (Math.abs(target - c._y) > 0.05) busy = true; else c._y = target;
         const t = Math.abs(c._y) < 0.05 ? "" : `0 ${c._y.toFixed(2)}px`, wk = d < R * 0.5;
         if (c._t !== t) { c._t = t; c.style.translate = t; }
@@ -118,7 +121,7 @@
       }
     });
     near = near.filter((el) => el._ch?.some((c) => c._y) || el._hot);
-    if (busy) kick();
+    if (busy) kick(); else at = 0;
   }
 
   if (SM.HOVER) {

@@ -233,6 +233,8 @@ dialog.viewer[open] { display: grid; grid-template-rows: 1fr auto; }
    comets, the pointer's trail, the pointer's lean and the film loops. The 1-bit drawings, the room, every scene the
    scroll drives and every reply to a hover or a click stay exactly as they are, so the design is the same */
 .js .pic.plain .full { opacity: 1; }
+/* a stop whose script never came (runLate, moon.js) */
+.lost { padding: 30vh 24px; max-width: 30em; margin: 0 auto; text-align: center; }
 
 /* ---------- phones and upright tablets: one column ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {

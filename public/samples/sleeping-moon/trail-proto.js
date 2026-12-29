@@ -29,7 +29,7 @@
   let sprites = [];
   function sprite(colour, kind) {
     const S = 64, h = S / 2, c = document.createElement("canvas"); c.width = c.height = S;
-    const x = c.getContext("2d"), g = x.createRadialGradient(h, h, 0, h, h, h);
+    const x = SM.pen(c), g = x.createRadialGradient(h, h, 0, h, h, h);
     if (kind === 0) { g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.22, "rgba(255,255,255,0.9)"); g.addColorStop(0.5, "rgba(255,255,255,0.22)"); g.addColorStop(1, "rgba(255,255,255,0)"); }
     else { g.addColorStop(0, "rgba(255,255,255,0.5)"); g.addColorStop(0.4, "rgba(255,255,255,0.12)"); g.addColorStop(1, "rgba(255,255,255,0)"); }
     x.fillStyle = g; x.fillRect(0, 0, S, S);
@@ -48,7 +48,7 @@
     cv = document.createElement("canvas");
     cv.className = "trail"; cv.setAttribute("aria-hidden", "true");
     document.body.append(cv);
-    ctx = cv.getContext("2d");
+    ctx = SM.pen(cv);
     size(); recolour();
   };
   // each stop that is reached gives the motes its own colours
