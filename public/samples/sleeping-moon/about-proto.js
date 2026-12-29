@@ -17,7 +17,7 @@
   const PRIZE = /runner-up|high honors|Certiport|Project Management Ready/i;
   const LEAD = /\bhead\b|\bintern\b|\bfreelance\b/i;
   const STRONG = ["Elite Scholar and DOST Scholar", "Co-founded it and built its identity", "Led a 10-member editing team", "Design system and UI libraries"];
-  const KEY_WORDS = ["pictures", "remember"];
+  const KEY_WORDS = ["pictures", "remember"];   // set in the smooth cut, in the colour of the rest of the line
   when(() => $(".yrs"), () => {
     $$(".yr-list > li").forEach((li) => {
       const t = $(".e-t", li)?.textContent || "";
@@ -25,13 +25,6 @@
       else if (LEAD.test(t)) li.classList.add("lead");
       $$("li", li).forEach((b) => { if (STRONG.includes(b.textContent.trim())) b.innerHTML = `<strong class="ach">${b.innerHTML}</strong>`; });
     });
-    // a prize's star turns over once, with a little stardust, the first time it comes into view
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target); e.target.classList.add("seen");
-      setTimeout(() => { const r = $(".e-t", e.target).getBoundingClientRect(); SM.sparkle?.(r.left + 10, r.top + r.height / 2, 6); }, 300);
-    }), { rootMargin: "0px 0px -25% 0px" });
-    $$(".yr-list > li.prize").forEach((li) => io.observe(li));
   });
   // the statement's key words are marked as its letters are split, by the writing below
 
@@ -127,12 +120,10 @@
         runes: mode === "runes", px: mode === "runes" || mode === "pixel", P: null });
     };
     const holdEl = $(".me-hold");
-    add($(".me-say .display:not(.kick)"), "runes", { w: 0.38, hold: true, span: 0.28, keys: KEY_WORDS, spark: true });
-    add($(".me-say .display.kick"), "ink", { w: 0.26, hold: true, span: 0.28, pen: "quill", spark: true });
+    add($(".me-say .display"), "runes", { w: 0.38, hold: true, span: 0.28, keys: KEY_WORDS, spark: true });
     add($(".me-roles"), "type", { w: 0.3, hold: true, span: 0.25, pen: "caret" });
     const cal = $(".cal");
     add($(".cal-h"), "runes", { w: 0.35, anc: cal, span: 0.28 });
-    add($(".cal-key"), "type", { w: 0.3, anc: cal, span: 0.28, lag: 0.3, pen: "caret" });
     add($(".idx-h"), "pixel", { w: 0.5, span: 0.28 });
     const TITLES = ["runes", "breathe", "pixel", "rise"];
     /* the years hold most of About's words, some four thousand letters. Each year's are split and read on their own, as
@@ -302,12 +293,12 @@
           if (it.px) { const s = F < 0.5 ? "70" : "35"; if (c._s !== s) { c._s = s; c.dataset.s = s; } }
         }
         if (!it.pen) continue;
-        // the caret sits after the last letter typed; the quill's nib on the letter being inked, as far across it as
+        // the caret sits after the last letter typed, and goes once the line is whole; the quill's nib on the letter being inked, as far across it as
         // the ink has come
         const c = ch[Math.max(0, front)];
         if (c._x === undefined) continue;
         let x, py, o;
-        if (it.mode === "type") { x = front >= 0 ? c._x + c._ww : c._x; py = c._y + c._h / 2; o = P <= 0 ? 0 : P < 1 ? 1 : Math.max(0, 1 - (P - 1) / 0.3); }
+        if (it.mode === "type") { x = front >= 0 ? c._x + c._ww : c._x; py = c._y + c._h / 2; o = P <= 0 ? 0 : P < 1 ? 1 : 0; }
         else { x = c._x + c._ww * Math.min(1, (c._f || 0) / 0.35); py = c._y + c._h * 0.8; o = Math.min(1, Math.max(0, P / 0.04)) * Math.min(1, Math.max(0, (1.1 - P) / 0.16)); }
         const T = `translate3d(${x.toFixed(1)}px, ${py.toFixed(1)}px, 0)`, O = o.toFixed(2);
         if (it.pen._t !== T) { it.pen._t = T; it.pen.style.transform = T; }
@@ -385,7 +376,6 @@
       `<svg class="tb-hits" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">` +
       `<polygon data-g="0" points="${[0, 1, 2, 3].map((k) => `${TOOLS[k][5]},${TOOLS[k][6]}`).join(" ")}"/>` +
       LINES.map(([a, b]) => `<line data-g="${TOOLS[a][11]}" x1="${TOOLS[a][5]}" y1="${TOOLS[a][6]}" x2="${TOOLS[b][5]}" y2="${TOOLS[b][6]}"/>`).join("") + `</svg>` +
-      `<p class="tb-hint">${SM.HOVER ? "Point at a star or a constellation" : "Tap a star"} to read its skills.</p>` +
       GROUPS.map(([g, depth, x, y, px, py], gi) => `<div class="grp" data-depth="${depth}"><p class="cn" aria-hidden="true" style="--x:${x};--y:${y};--px:${px};--py:${py}">${g}</p>` +
         TOOLS.map((t, k) => (t[11] === gi ? toolHtml(t, k) : "")).join("") + "</div>").join("");
     idx.before(tb);
@@ -457,7 +447,7 @@
       // words weigh four times what pictures do, so when the label must cover something it covers a little of a
       // picture rather than words
       const word = (el) => [...rel(el), 4];
-      const avoid = [word(head), word(hint)];
+      const avoid = [word(head)];
       // a constellation woken as a whole hangs its label from its name
       let me = k < 0 ? rel(cns[g]) : null, nm = me;
       tiles.forEach((el, n) => {
@@ -484,8 +474,8 @@
         // the constellation's own extent: its name, its stars and their names
         const own = [rel(cns[g]), ...$$(".tool", grp).flatMap((el) => [rel($(".pic", el)), rel($(".tool-n", el))])];
         const gt = Math.min(...own.map((q) => q[1])), gb = Math.max(...own.map((q) => q[3])), x0 = Math.round((W - w) / 2), sp = 18;
-        // (never over the board's heading and its hint, at the top of the board)
-        const fits = (y) => y >= Math.max(T, rel(hint)[3]) + 8 && y + h <= Bt - 8;
+        // (never over the board's heading, at the top of the board)
+        const fits = (y) => y >= Math.max(T, rel(head)[3]) + 8 && y + h <= Bt - 8;
         // under it, else over it; when neither fits in the window but there is room under it above the button,
         // under it, and the page glides up just far enough to show the card whole; else whichever side has more
         // room, kept in the window
@@ -559,7 +549,7 @@
     });
     /* the constellation the pointer is on glows: its lines brighten and its stars catch a little of their own light,
        for as long as the pointer stays (a short transition, about-proto.css) */
-    const hint = $(".tb-hint", tb), cns = $$(".cn", tb), lineG = LINES.map(([a]) => TOOLS[a][11]);
+    const cns = $$(".cn", tb), lineG = LINES.map(([a]) => TOOLS[a][11]);
     const glowGroup = (g) => {
       grps.forEach((x, n) => x.classList.toggle("hot", n === g));
       ls.forEach((l, j) => l.classList.toggle("hot", lineG[j] === g));

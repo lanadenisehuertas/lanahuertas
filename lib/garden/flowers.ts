@@ -66,8 +66,7 @@ export function flowerSvg(kind: Kind, color: ColorKey, seed: string, stem?: numb
   return { svg: `<svg viewBox="0 0 7 ${H}" shape-rendering="crispEdges" aria-hidden="true">${r.join("")}</svg>`, w: 7, h: H };
 }
 
-/** Lana's and Peanut's flowers, so the garden is never bare on a fresh deploy. */
+/** Lana's flower, so the garden is never bare on a fresh deploy. */
 export const SEEDS: Flower[] = [
   { id: "seed-lana", name: "Lana", note: "Welcome to my garden. Thank you for staying to the end ✿", kind: "lotus", color: "pink", t: Date.UTC(2026, 10, 1) },
-  { id: "seed-peanut", name: "Peanut", note: "meow (she says hi)", kind: "heart", color: "peach", t: Date.UTC(2026, 10, 1) },
 ];

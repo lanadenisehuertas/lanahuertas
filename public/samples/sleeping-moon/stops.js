@@ -17,7 +17,7 @@
   if ($("#m-about")) {
     const mount = $("#m-about");
     // the statement in the almanac's voice (Lana chose it 2026-11-17)
-    const headline = "I make the pictures people remember a brand by: posters, key visuals, films and apps.", kicker = "Tell me what yours should wake up as.";
+    const headline = "I make the pictures people remember a brand by: posters, key visuals, films and apps.";
     /* each entry in keywords: what and where, when, and a few points; the facts from the live About */
     const YEARS = [
       ["2026", [
@@ -67,7 +67,6 @@
       </div>
       <div class="me-say">
         <p class="display">${headline}</p>
-        <p class="display kick">${kicker}</p>
         <p class="me-roles">UI/UX, graphics, video and code. Manila.</p>
       </div>
     </div>
@@ -76,7 +75,6 @@
       <div class="cal-sky">
         <div class="cal-intro">
           <h3 class="cal-h" id="cal-h">Year by year</h3>
-          <p class="cal-key">One moon a year, full by now.</p>
         </div>
         <div class="cal-pin">
           <span class="pic cal-moon" data-kind="moon" data-enter="manual" data-phase="${phase(0).toFixed(3)}"><img class="full" src="art/moon-plain.webp" srcset="art/w/samples/sleeping-moon/art/moon-plain-320.webp 320w, art/moon-plain.webp 640w" sizes="(pointer: coarse) and (max-width: 600px) 100px, 640px" width="640" height="640" alt="" loading="lazy"></span>
@@ -97,7 +95,7 @@
 
     <section class="idx" aria-labelledby="idx-h">
       <h3 class="idx-h" id="idx-h">What I work with</h3>
-      <button class="go idx-more" type="button" aria-expanded="false" aria-controls="idx-fold"><span>All the skills, in words</span><i class="idx-moon" aria-hidden="true"></i></button>
+      <button class="go idx-more" type="button" aria-expanded="false" aria-controls="idx-fold"><span>List of skills</span><i class="idx-moon" aria-hidden="true"></i></button>
       <div class="idx-fold" id="idx-fold" hidden><div class="idx-text">${SKILLS.map(([g, line]) => `<p><i>${g}<span class="idx-stop">:</span></i> ${esc(line)}</p>`).join("")}</div></div>
     </section>`;
     SM.pictures(mount);
@@ -175,7 +173,6 @@
   if ($("#m-talk")) {
     const mount = $("#m-talk");
     const ADDR = "lanadenisehuertas@gmail.com";
-    const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
     // the six door objects come back at dawn, three on each side of the sun, each a link back to its room; the
     // letter's own object goes to the address
     const SIX = [["brands", "Brands", 420, 271], ["posters", "Posters", 216, 420], ["films", "Films", 420, 382], ["products", "Products", 213, 420], ["about", "About", 320, 420], ["contact", "Write to me", 420, 351]];
@@ -185,8 +182,8 @@
         <h2 class="t-big">Write to me</h2>
         <p class="t-mail" id="t-mail"><a class="t-addr" href="mailto:${ADDR}">${ADDR}</a><button class="go" type="button" id="t-copy">Copy the address</button></p>
         <nav class="t-links" aria-label="Elsewhere">
-          <a class="go" href="https://www.linkedin.com/in/lana-denise-huertas/" target="_blank" rel="noopener">LinkedIn ${ext}<span class="vh"> (opens a new tab)</span></a>
-          <a class="go" href="https://github.com/lanadenisehuertas/" target="_blank" rel="noopener">GitHub ${ext}<span class="vh"> (opens a new tab)</span></a>
+          <a class="go" href="https://www.linkedin.com/in/lana-denise-huertas/" target="_blank" rel="noopener">LinkedIn<span class="vh"> (opens a new tab)</span></a>
+          <a class="go" href="https://github.com/lanadenisehuertas/" target="_blank" rel="noopener">GitHub<span class="vh"> (opens a new tab)</span></a>
           <a class="go" href="/works">Full portfolio</a>
           <a class="go" href="/cv">CV</a>
         </nav>
@@ -201,7 +198,7 @@
         <canvas class="t-hills" aria-hidden="true"></canvas>
         <nav class="t-six" aria-label="The rooms, awake">${SIX.map(sixA).join("")}</nav>
       </div>
-      <p class="t-back"><a class="go" href="#moon" id="t-top">Back to the moon</a></p>
+      <p class="t-back"><a class="go" href="#moon" id="t-top">Back to top</a></p>
     </div>`;
     /* the letter rises out of the envelope as the dawn comes up the window, and sinks back if you scroll back */
     const env = $("#env"), talk = $("#talk");

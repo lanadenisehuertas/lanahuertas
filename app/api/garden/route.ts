@@ -16,7 +16,7 @@ export async function GET() {
   if (!live()) return json({ live: false, moderated: moderated(), flowers: SEEDS });
   try {
     const got = (await list(KEY.flowers)).map((x) => x.f);
-    // Lana's and Peanut's stay planted at the far end
+    // Lana's stays planted at the far end
     const flowers = [...got, ...SEEDS.filter((s) => !got.some((g) => g.id === s.id))];
     return json({ live: true, moderated: moderated(), flowers }, 200, { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=300" });
   } catch {

@@ -18,7 +18,6 @@
   const [kSrc, , kW, kH] = b.imgs[0];
   const rest = b.imgs.slice(1);
   const list = b.imgs.map(([, full, w, h], i) => ({ src: full, w, h, alt: `${b.name}, piece ${i + 1}`, cap: b.name }));
-  const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, c, t) => "#" + hex(a).map((v, i) => Math.round(v + (hex(c)[i] - v) * t).toString(16).padStart(2, "0")).join("");
 
@@ -44,7 +43,7 @@
         <p class="say">${esc(b.brief)}</p>
         <p class="say">${esc(b.roles.map((r, k) => (k ? lower(r) : r)).join(", "))}. In ${and(b.tools)}.</p>
         <div class="swatches">${b.palette.map((c) => `<button class="swatch" type="button" style="--c:${c}" data-hex="${c}" aria-label="Copy ${c}"><i></i>${c.toLowerCase()}</button>`).join("")}</div>
-        ${b.href ? `<a class="go" href="${b.href}" target="_blank" rel="noopener">See the campaign post ${ext}<span class="vh"> (opens a new tab)</span></a>` : ""}
+        ${b.href ? `<a class="go" href="${b.href}" target="_blank" rel="noopener">See the campaign post<span class="vh"> (opens a new tab)</span></a>` : ""}
       </div>
       <div class="b-work">
         <button class="kv" type="button" id="kv" style="--a:${(kW / kH).toFixed(4)}" aria-label="Open the ${esc(b.name)} key visual large">

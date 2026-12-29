@@ -202,12 +202,11 @@
     const secs = F.map((f) => { const [m, s] = f.d.split(":").map(Number); return m * 60 + s; });
     const starts = secs.map((_, i) => secs.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[n - 1] + secs[n - 1];
     const tcs = (t) => { const s = Math.floor(t), f = Math.min(23, Math.floor((t - s) * 24)); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f)}`; };
-    const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
     fm.innerHTML = `<div class="fr">
       <div class="pk-text fr-text">
         <h3 class="pk-name fr-t"></h3>
         <p class="pk-meta fr-role"></p>
-        <a class="go" id="fr-watch" target="_blank" rel="noopener">Watch it ${ext}</a>
+        <a class="go" id="fr-watch" target="_blank" rel="noopener">Watch it</a>
         ${SM.steps("film")}
       </div>
       <div class="fr-mon">
@@ -215,7 +214,7 @@
         <p class="fr-tc" aria-hidden="true"><b class="tc"></b></p>
       </div>
       <div class="fr-tl">
-        <div class="tl-g" aria-hidden="true"><span></span><span>V1</span><span>A1</span></div>
+        <div class="tl-g" aria-hidden="true"></div>
         <div class="lanes">
           <div class="ruler" aria-hidden="true"></div>
           <div class="track" role="group" aria-label="The eleven films on a timeline. Arrow keys move the playhead from one to the next.">${F.map((f, i) => `<button class="clip" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" style="flex-grow:${secs[i]}" aria-label="${esc(f.t)}, ${f.d}">
@@ -357,7 +356,6 @@
     };
     const A = DATA.products.filter((p) => FILMS[p.id]), N = A.length, stage = $(".stage", products);
     const list3 = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0];
-    const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
     const pauseIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10"/></svg>`, playIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2l9 5-9 5z"/></svg>`;
     let paused = false;
     /* the two longest recordings also come 720 wide, at about two thirds of the bytes, for a phone, which shows them no
@@ -541,7 +539,7 @@
             <p class="a-role">${esc(p.role)}. ${esc(list3(p.stack.filter((t) => !p.role.toLowerCase().includes(t.toLowerCase()))))}.</p>
             <div class="acts">
               ${p.study ? `<a class="go" href="${p.study}">Read the case study</a>` : p.more ? `<button class="go cs" type="button" aria-expanded="false" aria-controls="say-${p.id}">Read more</button>` : ""}
-              ${p.href ? `<a class="go live" href="${p.href}" target="_blank" rel="noopener">${esc(p.cta)} ${ext}<span class="vh"> (opens a new tab)</span></a>` : ""}
+              ${p.href ? `<a class="go live" href="${p.href}" target="_blank" rel="noopener">${esc(p.cta)}<span class="vh"> (opens a new tab)</span></a>` : ""}
             </div>
             ${SM.steps("app")}
           </div>

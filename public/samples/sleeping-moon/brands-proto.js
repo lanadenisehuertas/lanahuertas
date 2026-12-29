@@ -14,7 +14,6 @@
   const and = (a) => a.map(esc).join(", ").replace(/, ([^,]*)$/, " and $1");
   const lower = (s) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);   // keeps acronyms such as DP whole
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, c, t) => "#" + hex(a).map((v, i) => Math.round(v + (hex(c)[i] - v) * t).toString(16).padStart(2, "0")).join("");
   const B = DATA.brands, N = B.length;
@@ -54,7 +53,7 @@
           <p class="say">${esc(b.brief)}</p>
           <p class="say">${esc(b.roles.map((r, j) => (j ? lower(r) : r)).join(", "))}. In ${and(b.tools)}.</p>
           <div class="swatches">${b.palette.map((c) => `<button class="swatch" type="button" style="--c:${c}" data-hex="${c}" aria-label="Copy ${c}"><i></i>${c.toLowerCase()}</button>`).join("")}</div>
-          ${b.href ? `<a class="go" href="${b.href}" target="_blank" rel="noopener">See the campaign post ${ext}<span class="vh"> (opens a new tab)</span></a>` : ""}
+          ${b.href ? `<a class="go" href="${b.href}" target="_blank" rel="noopener">See the campaign post<span class="vh"> (opens a new tab)</span></a>` : ""}
         </div>
         ${rest.length ? `<div class="b-rest">
           <p class="b-rest-h label">${rest.length === 1 ? "One more piece" : `${cap(WORDS[rest.length - 1] || String(rest.length))} more pieces`} from ${esc(b.name)}</p>

@@ -5,7 +5,6 @@
   const { $, $$ } = SM, end = $("#talk"), board = $("#talk .dawnboard"), letter = $("#talk .letter");
   if (!board || !letter) return;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const arrow = `<svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 7h23M18.5 1.5L24 7l-5.5 5.5"/></svg>`;
   const KINDS = { star: "A star", crescent: "A crescent moon", half: "A half moon", full: "A full moon" };
   // each colour a visitor picks, as it shows in the morning sky: deep enough to read on the dawn (3:1 and up), never red
   const COLS = { lilac: "#5b3fc4", gold: "#8a5d00", pink: "#a3367f", sky: "#1f5c9e", peach: "#96541a", mint: "#1d7651" };
@@ -20,7 +19,7 @@
       <label class="fld"><span class="lr"><span class="l">Email</span><span class="err" id="w-err-email"></span></span><input name="email" type="email" autocomplete="email" maxlength="120" required aria-describedby="w-err-email"></label></div>
       <label class="fld"><span class="lr"><span class="l">Message</span><span class="err" id="w-err-message"></span></span><textarea name="message" rows="2" maxlength="2000" required aria-describedby="w-err-message"></textarea></label>
       <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="send-row"><button class="btn" type="submit">Send ${arrow}</button></div>
+      <div class="send-row"><button class="btn" type="submit">Send</button></div>
       <p class="w-done" role="status"></p>
     </form>
     <form class="vs-make" hidden novalidate aria-label="Leave a star or a moon">
@@ -37,7 +36,7 @@
     <div class="ls">
       <h2 class="end-h" id="vs-h">Stars from visitors</h2>
       <p class="end-line vs-line" aria-live="polite">Only mine so far.</p>
-      <button class="btn vs-open" type="button">Leave a star ${arrow}</button>
+      <button class="btn vs-open" type="button">Leave a star</button>
     </div>
     <div class="vs-skybox" role="group" aria-labelledby="vs-h">
       <div class="vs-sky l"></div><div class="vs-sky r"></div>
