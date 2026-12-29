@@ -67,7 +67,7 @@
       </div>
       <div class="me-say">
         <p class="display">${headline}</p>
-        <p class="me-roles">UI/UX, graphics, video and code. Manila.</p>
+        <p class="me-roles">UI/UX, graphics, video and code. Manila, PH.</p>
       </div>
     </div>
 

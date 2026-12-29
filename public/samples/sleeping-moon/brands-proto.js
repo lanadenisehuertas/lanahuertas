@@ -46,8 +46,8 @@
           <p class="pk-meta">${b.job ? esc(b.job) + "<br>" : ""}${esc(b.org)}, ${esc(longDate(b.date))}</p>
         </div>
         <div class="b-work">
-          <button class="kv" type="button" data-k="${k}" data-i="0" style="--a:${(kW / kH).toFixed(4)}" aria-label="Open the ${esc(b.name)} key visual large">
-            <span class="pic" data-kind="photo" data-main><img class="full" src="${kSrc}" srcset="${srcsetOf(kSrc, kW)}" sizes="${first ? "" : "auto, "}${kvSizes(kW / kH, 46)}" width="${kW}" height="${kH}" alt="${esc(b.name)}, the key visual" ${first ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}></span></button>
+          <button class="kv" type="button" data-k="${k}" data-i="0" style="--a:${(kW / kH).toFixed(4)}" aria-label="Open the ${esc(b.name)} ${b.job ? "picture" : "key visual"} large">
+            <span class="pic" data-kind="photo" data-main><img class="full" src="${kSrc}" srcset="${srcsetOf(kSrc, kW)}" sizes="${first ? "" : "auto, "}${kvSizes(kW / kH, 46)}" width="${kW}" height="${kH}" alt="${esc(b.name)}${b.job ? "" : ", the key visual"}" ${first ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}></span></button>
         </div>
         <div class="b-text b-info">
           <p class="say">${esc(b.brief)}</p>

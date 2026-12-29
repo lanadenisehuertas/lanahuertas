@@ -16,19 +16,22 @@
 .fx .ch::before, .fx .ch::after { position: absolute; left: 0; top: 0; pointer-events: none; -webkit-text-fill-color: currentColor; }
 /* the line's own text stands in for a letter that is still a rune or a pixel: its fill fades in last */
 .fx-runes .ch, .fx-pixel .ch { -webkit-text-fill-color: color-mix(in srgb, currentColor calc(clamp(0, (var(--f) - 0.62) * 3, 1) * 100%), transparent); }
-/* runes, then the pixel cut, then the smooth face: a rune flickers up in gold (about-proto.js turns it over with the
-   scroll), the letter sets in the coarse 70 cut and then the 35, and resolves; it rises a little as it comes */
+/* a rune, then the pixel cut, then the smooth face, each fading into the next; the letter rises a little as it comes */
 .fx-runes .ch { transform: translate(0, calc((1 - var(--f)) * (1 - var(--f)) * 0.32em)); }
 .fx-runes .ch:not(.rn)::after { content: attr(data-g); left: 50%; translate: -50% 0; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", var(--body);
-  font-style: normal; color: var(--wg); text-shadow: 0 0 0.3em rgb(255 241 201 / 0.7); opacity: clamp(0, min(var(--f) * 9, (0.44 - var(--f)) * 6), 1); }
-.fx-runes .ch::before, .fx-pixel .ch::before { content: attr(data-c); font-family: "Redaction 70", "Redaction", Georgia, serif; font-style: normal;
-  color: color-mix(in srgb, var(--wg) 70%, currentColor); opacity: clamp(0, min((var(--f) - 0.2) * 6, (0.9 - var(--f)) * 4.5), 1); }
-.fx-runes .ch[data-s="35"]::before, .fx-pixel .ch[data-s="35"]::before { font-family: "Redaction 35", "Redaction", Georgia, serif; color: color-mix(in srgb, var(--wg) 35%, currentColor); }
-/* a word's hover decode (words-proto.js) still works on a written title */
-.fx .ch.rn { -webkit-text-fill-color: transparent; }
-/* the pixel cut, condensing: the letters start spread wide and a size up, in the coarse cut */
+  font-style: normal; color: var(--wg); text-shadow: 0 0 0.3em rgb(255 241 201 / 0.7); opacity: clamp(0, min(var(--f) * 4, (0.5 - var(--f)) * 4), 1); }
+.fx-runes .ch::before, .fx-pixel .ch::before { content: attr(data-c); font-family: "Redaction 35", "Redaction", Georgia, serif; font-style: normal;
+  color: color-mix(in srgb, var(--wg) 35%, currentColor); opacity: clamp(0, min((var(--f) - 0.25) * 4, (0.95 - var(--f)) * 3), 1); }
+/* the pixel cut, condensing: the letters start spread wide and a size up, in the coarse cut, which fades into the finer one and then the smooth face */
 .fx-pixel .ch { transform: translate(calc(var(--i) * (1 - var(--f)) * (1 - var(--f)) * 0.4em), 0) scale(calc(1 + (1 - var(--f)) * 0.3)); }
-.fx-pixel .ch::before { opacity: clamp(0, min(var(--f) * 5, (0.92 - var(--f)) * 4), 1); }
+.fx-pixel .ch::before { font-family: "Redaction 70", "Redaction", Georgia, serif; opacity: clamp(0, min(var(--f) * 4, (0.6 - var(--f)) * 4), 1); }
+.fx-pixel .ch:not(.rn)::after { content: attr(data-c); font-family: "Redaction 35", "Redaction", Georgia, serif; font-style: normal; color: color-mix(in srgb, var(--wg) 35%, currentColor);
+  opacity: clamp(0, min((var(--f) - 0.3) * 4, (0.95 - var(--f)) * 3), 1); }
+/* a phone draws the one pixel cut only, and no glow while the letters are still moving */
+@media (max-width: 760px), (pointer: coarse) {
+  .fx-pixel .ch:not(.rn)::after { content: none; }
+  .fx .em .ch:not(.d), .fx .ach .ch:not(.d) { text-shadow: none; }
+}
 /* a breath drawn in: each word comes in with its letters set wide apart, warm, and its spacing closes up */
 .fx-breathe .ch { opacity: clamp(0, var(--f) * 1.8, 1); transform: translate(calc(var(--i) * (1 - var(--f)) * (1 - var(--f)) * 0.45em), 0);
   -webkit-text-fill-color: color-mix(in srgb, var(--wg) calc(clamp(0, 1 - var(--f), 1) * 90%), currentColor); }
@@ -39,8 +42,8 @@
 .fx-ink .ch { --w: clamp(0, var(--f) / 0.35, 1); --wet: clamp(0, (1 - var(--f)) / 0.65, 1);
   clip-path: inset(-0.4em calc((1 - var(--w)) * (100% + 0.5em) - 0.25em) -0.4em -0.25em);
   -webkit-text-fill-color: color-mix(in srgb, #fff calc(var(--wet) * 75%), currentColor); text-shadow: 0 0 calc(var(--wet) * 0.4em) rgb(255 241 201 / calc(var(--wet) * 0.9)); }
-/* typed: a letter appears at once, gold while fresh, cooling to the line's colour behind the caret */
-.fx-type .ch { opacity: clamp(0, var(--f) * 50, 1); -webkit-text-fill-color: color-mix(in srgb, var(--wg) calc(clamp(0, 1 - var(--f), 1) * 100%), currentColor); }
+/* the small lines: letters fade in one after another, rising a little */
+.fx-type .ch { opacity: var(--f); transform: translate(0, calc((1 - var(--f)) * (1 - var(--f)) * 0.3em)); }
 /* the odometer: the digit in the line keeps its place and the strip of digits over it rolls up to it */
 .fx-odo .ch { -webkit-text-fill-color: transparent; clip-path: inset(0 -0.3em); opacity: clamp(0, var(--f) * 5, 1); }
 .fx-odo .od-s { position: absolute; left: 0; top: 0; display: grid; transform: translate(0, calc(var(--f) * var(--k) * -1lh)); -webkit-text-fill-color: currentColor; }
@@ -50,13 +53,6 @@
   text-shadow: 0 0 calc(var(--gl) * 0.45em) rgb(255 241 201 / calc(var(--gl) * 0.8)); }
 .fx .em .ch.d, .fx .ach .ch.d { text-shadow: none; }
 .fx-runes .em .ch { transform: translate(0, calc((1 - var(--f)) * (1 - var(--f)) * 0.32em)) scale(calc(1 + clamp(0, 1 - (var(--f) - 0.86) * (var(--f) - 0.86) * 60, 1) * 0.12)); }
-/* the pens: a caret for typing, a little pixel quill for the ink, moved by the scroll (about-proto.js) */
-.fx-pen { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; will-change: transform, opacity; }
-.fx-caret { width: 0.5em; height: 1.2em; margin-top: -0.6em; background: currentColor; }
-.fx-quill { width: 30px; height: 30px; margin: -30px 0 0 -1px; image-rendering: pixelated;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff1c9' d='M13 0h2v1H13zM11 1h2v1H11zM14 1h1v1H14zM10 2h2v1H10zM13 2h2v1H13zM9 3h2v1H9zM12 3h2v1H12zM8 4h2v1H8zM11 4h3v1H11zM7 5h2v1H7zM10 5h3v1H10zM6 6h2v1H6zM9 6h3v1H9zM5 7h2v1H5zM8 7h3v1H8zM5 8h1v1H5zM7 8h3v1H7zM4 9h5v1H4zM4 10h4v1H4zM3 11h3v1H3zM2 12h3v1H2zM1 13h2v1H1zM0 14h2v1H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
-/* moonlight at the nib */
-.fx-quill::after { content: ""; position: absolute; left: -3px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px rgb(255 241 201 / 0.7); }
 /* the statement's lines and the years come in by their letters alone, so the whole-line rise (stops.js) is set aside */
 .me-say > p.fx, .tb .idx-h.fx, .idx-h.fx { opacity: 1; transform: none; }
 .cal .yr { opacity: 1; transform: none; }

@@ -191,7 +191,7 @@
   }
 
   /* ================================================================ III Films: the edit
-     An editor's timeline. The eleven films lie end to end on V1, each as long as it runs, with the sound under them on
+     An editor's timeline. The films lie end to end on V1, each as long as it runs, with the sound under them on
      A1 and a ruler of minutes above. The stop is pinned; scrolling plays the timeline: the playhead runs along it,
      the timecode counts, and the frame of the film under the playhead fills the monitor, pushing in slowly as the
      film runs. At each cut the next film's frame blooms in over it in moonlight cells.
@@ -216,7 +216,7 @@
       <div class="fr-tl">
         <div class="lanes">
           <div class="ruler" aria-hidden="true"></div>
-          <div class="track" role="group" aria-label="The eleven films on a timeline. Arrow keys move the playhead from one to the next.">${F.map((f, i) => `<button class="clip" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" style="flex-grow:${secs[i]}" aria-label="${esc(f.t)}, ${f.d}">
+          <div class="track" role="group" aria-label="The ${F.length} films on a timeline. Arrow keys move the playhead from one to the next.">${F.map((f, i) => `<button class="clip" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" style="flex-grow:${secs[i]}" aria-label="${esc(f.t)}, ${f.d}">
             <span class="pic box clip-pic" data-kind="photo" data-cell="1.6"><img class="full" src="${f.img[0]}" width="${f.img[1]}" height="${f.img[2]}" alt="" loading="lazy"></span><span class="c-t" aria-hidden="true">${esc(f.t)}</span></button>`).join("")}</div>
           <svg class="wave" aria-hidden="true"></svg>
           <span class="playhead" aria-hidden="true"></span>
