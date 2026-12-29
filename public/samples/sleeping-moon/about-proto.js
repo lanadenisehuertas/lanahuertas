@@ -35,19 +35,6 @@
   });
   // the statement's key words are marked as its letters are split, by the writing below
 
-  /* ---------------------------------------------------------------- Peanut, Lana's orange cat, sits by the mirror
-     Asleep in lilac like everything else, Peanut wakes into orange when pointed at (or as the scroll brings the mirror
-     in, on touch screens), with a line under the statement. */
-  when(() => $(".me .mirror"), () => {
-    const m = $(".me .mirror");
-    m.insertAdjacentHTML("beforeend", `<span class="pic peanut" data-kind="paint"><img class="full" src="art/peanut.webp" width="332" height="640" alt="Peanut, Lana's orange tabby cat, sitting with eyes half closed, a gold crescent charm on her collar" loading="lazy"></span>`);
-    $(".me-roles")?.insertAdjacentHTML("afterend", `<p class="me-cat">And Peanut, my orange cat, who supervises.</p>`);
-    SM.pictures(m).filter((b) => b.pic.classList.contains("peanut")).forEach((b) => {
-      SM.whenNear(m, () => b.load().then(() => b.setShow(1)).catch(() => {}));
-      if (!SM.HOVER) new IntersectionObserver(([e]) => b.setFloor(e.isIntersecting ? 1 : 0), { threshold: 0.6 }).observe(b.pic);
-    });
-  });
-
   /* ---------------------------------------------------------------- the statement holds while it is written
      Wide screens: the mirror and the statement stay on screen for about a screen more of scroll, and the
      statement writes itself through that hold (words-proto.js reads the hold's progress). */
@@ -65,7 +52,7 @@
      - the statement: each letter flickers up as a rune, sets in the coarse pixel cut (70, then 35) and resolves into
        the smooth face; its key words ignite in pale gold as they land;
      - its kicker is written in by a moonlit quill, the ink wet and bright behind the nib, drying to gold;
-     - the roles are typed, with a caret; Peanut's line tumbles in letter by letter, as if batted into place;
+     - the roles are typed, with a caret;
      - year by year: the year numbers roll like an odometer or condense out of the pixel cut, in turn; the titles take
        turns between the runes, a breath of letter-spacing drawn in, the pixel cut and words rising one by one, and
        each lights its key word; the dates are typed; the lines are typed or inked, entry by entry.
@@ -77,7 +64,7 @@
      whose number changed. Quiet mode sets every letter whole. */
   // the lines are split into letters only once About is within a screen of the window: splitting them all as the page
   // opened made thousands of letters at once and held a phone's first seconds (the letters start whole, so nothing shows)
-  when(() => $(".me-cat") && $(".yrs .yr-n"), () => SM.whenNear($("#about"), () => {
+  when(() => $(".me-roles") && $(".yrs .yr-n"), () => SM.whenNear($("#about"), () => {
     // moon phases and plain stars only: some runes are used as hate symbols, so none are drawn
     const RUNES = ["☾", "☽", "✶", "✧", "⋆", "◐", "◑", "◇", "✦", "○", "◒", "◓"];
     // each title's key word, the one that catches the light as it lands
@@ -86,7 +73,7 @@
       "Regional Science": ["high", "honors"], "Editing head": ["CybeRS"], "Multimedia editor": ["Multimedia"], "First graphics": ["First"] };
     const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
     const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-    // a fixed little random, so a letter's rune and tumble are the same on every visit
+    // a fixed little random, so a letter's rune is the same on every visit
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -143,7 +130,6 @@
     add($(".me-say .display:not(.kick)"), "runes", { w: 0.38, hold: true, span: 0.28, keys: KEY_WORDS, spark: true });
     add($(".me-say .display.kick"), "ink", { w: 0.26, hold: true, span: 0.28, pen: "quill", spark: true });
     add($(".me-roles"), "type", { w: 0.3, hold: true, span: 0.25, pen: "caret" });
-    add($(".me-cat"), "tumble", { w: 0.35, hold: true, span: 0.25 });
     const cal = $(".cal");
     add($(".cal-h"), "runes", { w: 0.35, anc: cal, span: 0.28 });
     add($(".cal-key"), "type", { w: 0.3, anc: cal, span: 0.28, lag: 0.3, pen: "caret" });
