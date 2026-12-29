@@ -201,6 +201,9 @@ main > .stop.products { --a-ink: #b9a2ff; --text: #d9cfff; }
   main > .stop.products.paged { height: auto !important; }
   .products.paged .stage { display: grid; }
   .products.paged .stage { align-items: start; }
+  .products.paged .reel-plate { min-height: 100svh; }
+  /* the app's colour goes down to the window's edge, and falls to the night before the next room */
+  .products.paged .stage::after { content: ""; position: absolute; inset: auto 0 0; z-index: 5; height: 56px; background: linear-gradient(transparent, #03060e); pointer-events: none; }
   .products.paged .reel-plate { grid-area: 1 / 1; align-self: start; }
   /* an app that is not on show stands over the one that is, so the room is only as tall as the app on show */
   .products.paged .reel-plate:not(.now) { position: absolute; inset: 0 0 auto; }

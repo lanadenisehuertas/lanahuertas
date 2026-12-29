@@ -36,9 +36,13 @@
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
   .in-intro .t-in { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
   .t-in:hover { color: var(--mark); }
-  /* the route is not shown yet, so it gives up its place in the masthead too */
-  .in-intro .mast { grid-template-columns: 1fr auto; }
+  /* the route is not shown yet, so the name stands in its place, over the window, like the title of the picture */
   .in-intro .centre { display: none; }
+  .in-intro .issue { grid-column: 2; }
+  .in-intro .issue .role { left: 50%; translate: -50% 0; }
+  /* the room fills the window to its lower edge */
+  .in-intro .foot { visibility: hidden; }
+  .in-intro .tools { grid-column: 3; grid-row: 1; }
 }
 /* a narrow desktop: past the room, the almanac's title gives its place to the route */
 @media (max-width: 1100px) and (min-width: 761px) and (min-aspect-ratio: 1/1) {
@@ -145,8 +149,15 @@ img.rm-pl, img.rm-beam, .rm-hang img { display: block; max-width: none; }
 /* the two sit close, as a pair; each still takes a press on its whole row, and a finger gets a little more */
 .rm-ways .go { min-height: 26px; background-position: 0 calc(100% - 1px); }
 @media (pointer: coarse) { .rm-ways .go { min-height: 32px; background-position: 0 calc(100% - 4px); } }
-/* a wide screen has a foot, and its shade reaches above it: the pair stands clear of that */
-@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) { .rm-ways { bottom: calc(1.6 * var(--band) + 6px); } }
+/* on a wide screen the way past stands in the middle, under the rug, on the same line as the name and the window */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  .rm-ways { right: auto; left: 50%; translate: -50% 0; bottom: 14px; }
+  /* its words stand clear of the floorboards, and the dotted cue stops above them */
+  .rm-skip { text-shadow: 0 0 3px #0a0618, 0 0 6px #0a0618, 0 0 10px #0a0618; }
+  .rm-cue { height: calc(3.6 * var(--u)); }
+  /* the masthead has the Full portfolio already */
+  .rm-all { display: none; }
+}
 /* a button dressed as the link beside it (.go, moon.css) */
 .rm-all { border: 0; cursor: pointer; }
 

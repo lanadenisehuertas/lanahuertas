@@ -349,7 +349,6 @@
   if (!sec) { sec = document.createElement("section"); sec.className = "room-intro"; sec.setAttribute("aria-label", "Intro"); ($(".cast-ph") || hero).before(sec); }
   const host = document.createElement("div"); host.className = "rm-stage";
   sec.append(host);
-  const liveEl = $("#live"), REST = liveEl ? liveEl.textContent : hero.dataset.hint;
 
   const N = 300, RC = 100;
   const awake = new Set();
@@ -732,9 +731,6 @@
     // the room is not a stop, so a jump to it from Contact would leave the bands in the dawn's dark ink, on the night
     if (on && SM.stop) SM.setStop(document.getElementById("moon"));
   };
-  const HINT = SM.HOVER ? "Point at a thing to colour it in. Click to open it." : "Tap a thing to open it, or scroll.";
-  // once the six lift, the footer says what the board will go on to say, so it never calls them asleep while they fly
-  const RISE = "Keep scrolling. The work is just below.";
   const draw = () => {
     const r = set.ring, speed = Math.min(1, Math.abs(v) * 1.6);   // how fast the scroll is carrying things, for motion blur
     const f = sm(B.land[0], B.land[1], p);
@@ -877,9 +873,6 @@
     op(skip, 1 - sm(B.push[0], B.push[0] + 0.35, p), false);
     const sv = p > B.push[0] + 0.35 ? "hidden" : "";
     if (skip._v !== sv) { skip._v = sv; skip.style.visibility = sv; }
-    const hh = p < B.lift - 0.1 ? HINT : RISE;
-    if (hero.dataset.hint !== hh) hero.dataset.hint = hh;
-    if (liveEl && liveEl.textContent !== hh && p < B.land[1]) liveEl.textContent = hh;
   };
 
   /* ------------------------------------------------------------------ the scroll */
@@ -903,7 +896,7 @@
   }
   const run = () => {
     if (!SM.where(sec).h) {   // the section's height as the scroll keeps it, so no layout each frame
-      if (spoke) { spoke = false; hero.dataset.hint = REST; SM.say(); document.body.classList.remove("in-room"); inRoom = false; }
+      if (spoke) { spoke = false; document.body.classList.remove("in-room"); inRoom = false; }
       showing(false); inView = false; cover(false); return;
     }
     if (!ready) return;

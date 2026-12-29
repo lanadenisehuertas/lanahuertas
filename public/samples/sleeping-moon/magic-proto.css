@@ -67,12 +67,6 @@
 
 
 /* ---------- the star chart ---------- */
-.chart-btn, .nextstop { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; white-space: nowrap; }
-.chart-btn:hover, .nextstop:hover { color: var(--mark); }
-.chart-btn kbd { font: inherit; color: var(--text); }
-.foot { grid-template-columns: 1fr auto auto; column-gap: calc(2 * var(--u)); }
-.nextstop[hidden] { display: none; }
-.nextstop svg { width: 18px; height: 18px; } .nextstop svg path { fill: none; stroke: currentColor; stroke-width: 1.4; }
 .route .chart-link { display: none; }
 
 dialog.atlas { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; overflow: auto;
@@ -102,19 +96,14 @@ dialog.atlas[open] { animation: at-in 200ms linear both; }
 .at-peek img { width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; }
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .chart-btn { display: none; }
   .route .chart-link { display: inline-flex; }
   .at-map { grid-template-columns: 1fr 1fr; gap: 0 16px; }
   .at-top p { flex-basis: 100%; order: 3; }
   dialog.atlas { padding: calc(var(--band) + 16px) 20px 40px; }
   .at-peek { display: none; }
   .pl-cue { height: 56px; }
-  .nextstop span.long { display: none; }
-  /* the foot is hidden on phones; only the way on comes back, low on the right, and only while there is one */
-  .foot { display: grid; grid-template-columns: 1fr auto; pointer-events: none; }
-  .foot > p { display: none; }
-  .foot .nextstop { grid-column: 2; pointer-events: auto; font: italic 400 19px/1 "Redaction", Georgia, serif; color: var(--mark); }
-  .foot:has(.nextstop[hidden]) { display: none; }
+  /* the foot is a shade at the lower edge of a wide window; a phone has none */
+  .foot { display: none; }
 }
 .quiet .pl-cue i { animation: none; }
 /* ---------- fit: the chrome never wraps, and nothing important sits under the bands ---------- */

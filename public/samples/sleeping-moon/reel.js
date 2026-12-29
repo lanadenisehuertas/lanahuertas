@@ -130,8 +130,6 @@
       cur = i;
       const el = plates[i];
       el.classList.add("now"); el.inert = false;
-      stop.dataset.hint = cur < n - 1 ? `Next: ${items[cur + 1].name}` : `${items[cur].name} is the last one.`;
-      if (SM.stop === stop) SM.say();
       opts.onChange?.(i, el);
     };
     /* the fall of ground over a plate's backdrop, toward the words, in the colour c (#rrggbb) */

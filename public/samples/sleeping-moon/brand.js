@@ -36,7 +36,7 @@
   };
 
   $("#page").innerHTML = `
-  <section class="stop b-stop" id="spec" data-label="Brands" data-hint="${rest.length ? `${rest.length} more ${rest.length === 1 ? "piece" : "pieces"} below.` : "Two more brands below, either side of this one."}">
+  <section class="stop b-stop" id="spec" data-label="Brands">
     <div class="b-board${b.name.split(" ").some((w) => w.length > 9) ? " b-long" : ""}">
       <div class="b-text">
         <h1 class="pk-name b-name">${esc(b.name)}</h1>
@@ -52,14 +52,14 @@
       </div>
     </div>
   </section>
-  ${rest.length ? `<section class="stop b-stop" id="sheet" data-label="Brands" data-hint="Open any piece to see it large." aria-labelledby="sheet-h">
+  ${rest.length ? `<section class="stop b-stop" id="sheet" data-label="Brands" aria-labelledby="sheet-h">
     <h2 class="vh" id="sheet-h">More pieces from ${esc(b.name)}</h2>
     <div class="b-board b-sheet">
       <div class="b-wall">${rest.map(([src, , w, h], i) => `<button class="piece" type="button" data-i="${i + 1}" style="aspect-ratio:${w} / ${h}" aria-label="Open piece ${i + 2} of ${b.imgs.length} large">
         <img src="${src}" srcset="${srcsetOf(src, w)}" sizes="auto, (max-width: 760px) 46vw, (max-aspect-ratio: 1/1) 46vw, 24vw" width="${w}" height="${h}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
     </div>
   </section>` : ""}
-  <section class="stop b-stop b-end" id="onward" data-label="Brands" data-hint="Two more brands, either side of this one." aria-labelledby="onward-h">
+  <section class="stop b-stop b-end" id="onward" data-label="Brands" aria-labelledby="onward-h">
     <h2 class="vh" id="onward-h">The brands either side</h2>
     <div class="b-board b-onward">
       <div class="b-text"><a class="go" href="/#brands">All eleven brands</a></div>
@@ -85,8 +85,9 @@
   $$(".piece").forEach((p) => p.addEventListener("click", () => SM.view(list, +p.dataset.i)));
   $$(".near").forEach((a) => SM.wakeable(a, { line: a.dataset.line }));
   $$(".swatch").forEach((s) => s.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(s.dataset.hex); SM.say(`Copied ${s.dataset.hex}`); } catch (e) { SM.say(s.dataset.hex); }
-    setTimeout(() => SM.say(), 1800);
+    const name = s.lastChild;   // the colour's code, under its square: it says so itself once it is copied
+    try { await navigator.clipboard.writeText(s.dataset.hex); name.data = "Copied"; SM.say(`Copied ${s.dataset.hex}`); } catch (e) { SM.say(s.dataset.hex); }
+    clearTimeout(s._t); s._t = setTimeout(() => { name.data = s.dataset.hex.toLowerCase(); SM.say(); }, 1800);
   }));
   SM.start();
 })();

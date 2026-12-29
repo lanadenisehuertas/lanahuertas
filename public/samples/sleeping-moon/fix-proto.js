@@ -69,7 +69,7 @@
     // the dialog gives focus back to the link that opened it, which is hidden once the menu has closed
     const a = document.activeElement;
     if (a && a !== document.body && usable(a)) return;
-    [$(".chart-btn"), menu].find((b) => b && usable(b))?.focus({ preventScroll: true });
+    if (menu && usable(menu)) menu.focus({ preventScroll: true });
   }));
 
   /* ---------------------------------------------------------------- form errors, spoken once */

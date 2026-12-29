@@ -45,7 +45,7 @@
 })();
 </script>
 <!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/0a61df4b.css">
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/fde98157.css">
 <!-- /build -->
 <script>
 /* Phones: the address bar slides away and back as you scroll, which changes innerHeight and fires "resize" on nearly
@@ -98,13 +98,12 @@
       </nav>
     </div>
     <div class="tools">
-      <a class="t-in" href="#talk" id="t-talk">Contact</a><a class="t-in" href="/cv">CV</a>
+      <a class="t-in" href="/works">Full portfolio</a><a class="t-in" href="#talk" id="t-talk">Contact</a><a class="t-in" href="/cv">CV</a>
       <button class="menu-btn" type="button" id="menu" aria-expanded="false">Menu</button>
-      <button class="switch" type="button" role="switch" aria-checked="false" id="quiet" aria-label="Less motion" title="Stops the drifting pieces and moving pictures"><span aria-hidden="true">Less motion</span><i></i></button>
+      <button class="switch" type="button" role="switch" aria-checked="false" id="quiet" aria-label="Less motion"><span aria-hidden="true">Less motion</span><i></i></button>
     </div>
   </header>
   <footer class="foot">
-    <p class="live" id="live">Point at a drawing to colour it in. Click to open it.</p>
   </footer>
 </div>
 
@@ -116,7 +115,7 @@
   <!-- the room the page opens in (room-proto.js builds it); its place is held from the first paint so nothing moves -->
   <section class="room-intro" aria-label="Intro"></section>
   <section class="cast-ph" aria-hidden="true"></section>
-  <section class="stop hero" id="moon" data-name="The moon" data-land="end" data-hint="Point at a drawing to colour it in. Click to open it.">
+  <section class="stop hero" id="moon" data-name="The moon" data-land="end">
     <div class="hero-pin">
     <div class="board" id="board">
       <div class="stars" aria-hidden="true"></div>
@@ -138,27 +137,27 @@
       </div>
 
       <nav class="doors" id="doors" aria-label="Lana's work">
-        <a class="door" href="#products" data-stop="products" data-door="Products" data-line="Apps and tools I designed and built." style="--dx: -34.8; --cy: 12.2">
+        <a class="door" href="#products" data-stop="products" data-door="Products" style="--dx: -34.8; --cy: 12.2">
           <span class="pic" data-enter="manual"><img class="full" src="art/px/c_products.webp" width="264" height="520" alt="" fetchpriority="low"></span>
           <span class="label">Products</span>
         </a>
-        <a class="door" href="#brands" data-stop="brands" data-door="Brands" data-line="Eleven brands, each with a page of its own." style="--dx: -34.8; --cy: 25.4">
+        <a class="door" href="#brands" data-stop="brands" data-door="Brands" style="--dx: -34.8; --cy: 25.4">
           <span class="pic" data-enter="manual"><img class="full" src="art/px/c_brands.webp" width="520" height="336" alt="" fetchpriority="low"></span>
           <span class="label">Brands</span>
         </a>
-        <a class="door" href="#posters" data-stop="posters" data-door="Posters" data-line="Nine posters." style="--dx: -34.8; --cy: 38.6">
+        <a class="door" href="#posters" data-stop="posters" data-door="Posters" style="--dx: -34.8; --cy: 38.6">
           <span class="pic" data-enter="manual"><img class="full" src="art/px/c_posters.webp" width="267" height="520" alt="" fetchpriority="low"></span>
           <span class="label">Posters</span>
         </a>
-        <a class="door" href="#films" data-stop="films" data-door="Films" data-line="Eleven films and edits." style="--dx: 34.8; --cy: 12.2">
+        <a class="door" href="#films" data-stop="films" data-door="Films" style="--dx: 34.8; --cy: 12.2">
           <span class="pic" data-enter="manual"><img class="full" src="art/px/c_films.webp" width="520" height="473" alt="" fetchpriority="low"></span>
           <span class="label">Films</span>
         </a>
-        <a class="door" href="#about" data-stop="about" data-door="About" data-line="Who I am and where I have worked." style="--dx: 34.8; --cy: 25.4">
+        <a class="door" href="#about" data-stop="about" data-door="About" style="--dx: 34.8; --cy: 25.4">
           <span class="pic" data-enter="manual"><img class="full" src="art/px/c_about.webp" width="396" height="520" alt="" fetchpriority="low"></span>
           <span class="label">About</span>
         </a>
-        <a class="door" href="#talk" data-stop="talk" data-door="Contact" data-line="Write to me. I reply within two days." style="--dx: 34.8; --cy: 38.6">
+        <a class="door" href="#talk" data-stop="talk" data-door="Contact" style="--dx: 34.8; --cy: 38.6">
           <span class="pic" data-enter="manual"><img class="full" src="art/px/c_contact.webp" width="520" height="434" alt="" fetchpriority="low"></span>
           <span class="label">Contact</span>
         </a>
@@ -176,41 +175,41 @@
   </section>
 
   <!-- Products come first: the work Lana is hired for (rooms.js) -->
-  <section class="stop reel products" id="products" data-label="Products" data-hint="Apps and tools I designed and built." aria-labelledby="products-h">
+  <section class="stop reel products" id="products" data-label="Products" aria-labelledby="products-h">
     <h2 class="vh" id="products-h">Products</h2>
     <div class="stage"></div>
   </section>
 
   <!-- I Brands: a reel, one brand at a time (reel.js) -->
-  <section class="stop reel" id="brands" tabindex="-1" data-label="Brands" data-hint="Eleven brands." aria-label="Brands">
+  <section class="stop reel" id="brands" tabindex="-1" data-label="Brands" aria-label="Brands">
     <h2 class="vh">Brands</h2>
     <div class="stage"></div>
   </section>
 
   <!-- II Posters, III Films and IV Products are rooms (rooms.js): the line, the timeline, the phone -->
-  <section class="stop pinned posters-room" id="posters" data-label="Posters" data-hint="Nine posters." aria-labelledby="posters-h">
+  <section class="stop pinned posters-room" id="posters" data-label="Posters" aria-labelledby="posters-h">
     <h2 class="vh" id="posters-h">Posters</h2>
     <div class="stage" id="m-posters"></div>
   </section>
-  <section class="stop pinned films-room" id="films" data-label="Films" data-hint="Eleven films, about half an hour in all." aria-labelledby="films-h">
+  <section class="stop pinned films-room" id="films" data-label="Films" aria-labelledby="films-h">
     <h2 class="vh" id="films-h">Films</h2>
     <div class="stage" id="m-films"></div>
   </section>
-  <section class="stop about" id="about" data-label="About" data-hint="Lana Huertas, Manila." aria-labelledby="about-h">
+  <section class="stop about" id="about" data-label="About" aria-labelledby="about-h">
     <h2 class="vh" id="about-h">About</h2>
     <div id="m-about"></div>
   </section>
-  <section class="stop dawn talk" id="talk" data-sky="dawn" data-label="Contact" data-hint="">
+  <section class="stop dawn talk" id="talk" data-sky="dawn" data-label="Contact">
     <div id="m-talk"></div>
   </section>
 </main>
 
 <!-- build:js data.js moon.js journey.js | pics.js reel.js rooms.js | spell-proto.js room-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | fix-proto.js desc-proto.js lean-proto.js ahead.js -->
-<script src="/samples/sleeping-moon/dist/e9da3469.js"></script><script src="/samples/sleeping-moon/dist/075f1432.js"></script><script src="/samples/sleeping-moon/dist/1aaff6b2.js"></script><script src="/samples/sleeping-moon/dist/a453f2f7.js"></script><script src="/samples/sleeping-moon/dist/dfd48c44.js"></script>
+<script src="/samples/sleeping-moon/dist/bc002c25.js"></script><script src="/samples/sleeping-moon/dist/8b14b1c7.js"></script><script src="/samples/sleeping-moon/dist/f35a3832.js"></script><script src="/samples/sleeping-moon/dist/5906f826.js"></script><script src="/samples/sleeping-moon/dist/73c11e7d.js"></script>
 <!-- /build -->
 <!-- these run after the page has opened (runLate, moon.js) -->
 <!-- build:late stops.js | dawn-proto.js | about-proto.js -->
-<link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/933117a3.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/933117a3.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/09d14397.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/09d14397.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/db9b0b5d.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/db9b0b5d.js"></script>
+<link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/933117a3.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/933117a3.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/d3b36a1a.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/d3b36a1a.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/db9b0b5d.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/db9b0b5d.js"></script>
 <!-- /build -->
 </body>
 </html>

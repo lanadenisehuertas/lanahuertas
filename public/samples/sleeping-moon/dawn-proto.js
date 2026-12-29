@@ -11,9 +11,6 @@
   const COLS = { lilac: "#5b3fc4", gold: "#8a5d00", pink: "#a3367f", sky: "#1f5c9e", peach: "#96541a", mint: "#1d7651" };
   const NAMES = { lilac: "Lilac", gold: "Gold", pink: "Pink", sky: "Sky blue", peach: "Peach", mint: "Mint" };
 
-  // the ending says nothing in the foot: the scene speaks for itself, and the foot line stays empty
-  end.dataset.hint = "";
-
   /* The letter is the form. It opens the way a letter does, to the one it is written to, and its fields are the
      letter's lines. */
   letter.innerHTML = `

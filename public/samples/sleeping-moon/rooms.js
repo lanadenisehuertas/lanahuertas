@@ -106,9 +106,6 @@
       $(".po-m", pm).textContent = meta(p);
       SM.setSteps(words, i, n);
       hangs.forEach((h, k) => { h.tabIndex = k === i ? 0 : -1; h.setAttribute("aria-current", String(k === i)); h.setAttribute("aria-label", `${P[k].t}, ${k + 1} of ${n}${k === i ? ". Open it large" : ". Bring it to the middle"}`); });
-      // the pegs are the room's pager (each a button with its poster's name), so the foot says nothing more here
-      posters.dataset.hint = "";
-      if (SM.stop === posters) SM.say();
     };
     /* asleep, a poster is a few flat lilac shapes (data-flat), never a fine dither over its whole size */
     /* the line: from before the first pin to after the last, sagging a little between pins */
@@ -215,7 +212,7 @@
       </div>
       <div class="fr-mon">
         <div class="fr-screen" aria-hidden="true">${F.map((f, i) => `<span class="fr-frame" data-i="${i}"><img src="${f.img[0]}" width="${f.img[1]}" height="${f.img[2]}" alt="" loading="lazy"></span>`).join("")}</div>
-        <p class="fr-tc" aria-hidden="true"><b class="tc"></b><span>of ${tcs(total)}</span></p>
+        <p class="fr-tc" aria-hidden="true"><b class="tc"></b></p>
       </div>
       <div class="fr-tl">
         <div class="tl-g" aria-hidden="true"><span></span><span>V1</span><span>A1</span></div>
@@ -239,12 +236,10 @@
       cur = i;
       const f = F[i];
       $(".fr-t", fm).textContent = f.t;
-      $(".fr-role", fm).textContent = `${f.role}, ${f.d} long`;
+      $(".fr-role", fm).textContent = `${f.role}, ${f.d}`;
       SM.setSteps(fm, i, n);
       const w = $("#fr-watch"); w.href = f.url; w.setAttribute("aria-label", `Watch it: ${f.t}, on Google Drive (opens in a new tab)`);   // the name starts with the words the link shows, so speaking them finds it
       clips.forEach((c, k) => { c.tabIndex = k === i ? 0 : -1; c.setAttribute("aria-current", String(k === i)); });
-      films.dataset.hint = i < n - 1 ? `Next: ${F[i + 1].t}` : `${f.t} is the last one.`;
-      if (SM.stop === films) SM.say();
     };
     /* the ruler, the clip names and the waveform follow the clips as laid out (short clips are stretched to stay
        tappable, so time runs a little faster through them) */
@@ -542,7 +537,6 @@
           <div class="pk-text">
             <h3 class="pk-name">${esc(p.t)}</h3>
             <p class="pk-meta">${esc(p.year)}</p>
-            <p class="pk-tag">${esc(p.tag)}</p>
             <p class="say" id="say-${p.id}">${esc(f.say)}</p>
             <p class="a-role">${esc(p.role)}. ${esc(list3(p.stack.filter((t) => !p.role.toLowerCase().includes(t.toLowerCase()))))}.</p>
             <div class="acts">

@@ -101,14 +101,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .route svg .d { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .route svg .l { fill: var(--ink); }
 .tools { justify-self: end; display: flex; align-items: center; gap: 10px; }
-.switch { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
+/* the switch is its moon; its words are its name for a screen reader, and come up below it under a pointer or the Tab key */
+.switch { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; }
+.switch span { position: absolute; right: 0; top: 100%; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 140ms linear; }
+.switch:is(:hover, :focus-visible) span { opacity: 1; }
 /* quiet mode: a small moon that is full when quiet is on, a thin crescent when off */
 /* the crescent is drawn in currentColor, not in var(--ink): the band's ink changes with the scroll, and a shadow whose
    colour changed would start its own transition every frame; currentColor keeps the transition for the moon's shape */
 .switch i { position: relative; width: 16px; height: 16px; border-radius: 50%; color: var(--ink); box-shadow: inset -4px 2px 0 0 currentColor; transition: box-shadow 200ms var(--enter); }
 .switch[aria-checked="true"] i { box-shadow: inset 0 0 0 8px currentColor; }
 .menu-btn { display: none; }
-.live { color: var(--text); }
 
 /* ---------- stops and plates ---------- */
 .stop { position: relative; min-height: 100svh; display: grid; place-items: center; padding: calc(var(--edge) + var(--band)) 0; isolation: isolate; }
