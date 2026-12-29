@@ -214,7 +214,6 @@
         <p class="fr-tc" aria-hidden="true"><b class="tc"></b></p>
       </div>
       <div class="fr-tl">
-        <div class="tl-g" aria-hidden="true"></div>
         <div class="lanes">
           <div class="ruler" aria-hidden="true"></div>
           <div class="track" role="group" aria-label="The eleven films on a timeline. Arrow keys move the playhead from one to the next.">${F.map((f, i) => `<button class="clip" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" style="flex-grow:${secs[i]}" aria-label="${esc(f.t)}, ${f.d}">

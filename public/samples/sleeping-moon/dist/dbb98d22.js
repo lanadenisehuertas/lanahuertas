@@ -54,7 +54,6 @@ const PICS={"":"Qk1mAAAAAAAAADYAAAAoAAAABAAAAAQAAAABABgAAAAAADAAAAAAAAAAAAAAAAAA
         <p class="fr-tc" aria-hidden="true"><b class="tc"></b></p>
       </div>
       <div class="fr-tl">
-        <div class="tl-g" aria-hidden="true"></div>
         <div class="lanes">
           <div class="ruler" aria-hidden="true"></div>
           <div class="track" role="group" aria-label="The eleven films on a timeline. Arrow keys move the playhead from one to the next.">${L.map((a,r)=>`<button class="clip" type="button" data-i="${r}" tabindex="${r?-1:0}" style="flex-grow:${G[r]}" aria-label="${j(a.t)}, ${a.d}">
