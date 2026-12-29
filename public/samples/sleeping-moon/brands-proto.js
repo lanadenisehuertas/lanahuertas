@@ -14,7 +14,6 @@
   const and = (a) => a.map(esc).join(", ").replace(/, ([^,]*)$/, " and $1");
   const lower = (s) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);   // keeps acronyms such as DP whole
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, c, t) => "#" + hex(a).map((v, i) => Math.round(v + (hex(c)[i] - v) * t).toString(16).padStart(2, "0")).join("");
   const B = DATA.brands, N = B.length;
@@ -39,12 +38,12 @@
   const brand = (b, k) => {
     const [kSrc, , kW, kH] = b.imgs[0], rest = b.imgs.slice(1), first = k === opening;
     return `<article class="b-one" id="${b.slug}" data-k="${k}" data-label="${esc(b.name)}" data-ground="${b.ground}" data-ink="${b.ink}" aria-labelledby="bn-${b.slug}">
-    <section class="stop b-stop" data-label="Brands" data-hint="${rest.length ? "Open any piece to see it large." : `${esc(b.name)}, ${k + 1} of ${N}.`}">
+    <section class="stop b-stop" data-label="Brands">
       <div class="b-board b-spread${b.name.split(" ").some((w) => w.length > 9) ? " b-long" : ""}">
         <div class="b-text b-head">
           <p class="b-num label"><span class="b-ph" aria-hidden="true">${phase(k)}</span><span aria-hidden="true"><i>${roman(k)}</i>of ${N}</span><span class="vh">Brand ${k + 1} of ${N}</span></p>
           <h2 class="pk-name b-name" id="bn-${b.slug}" tabindex="-1">${esc(b.name)}</h2>
-          <p class="pk-meta">${esc(b.org)}, ${esc(longDate(b.date))}</p>
+          <p class="pk-meta">${b.job ? esc(b.job) + "<br>" : ""}${esc(b.org)}, ${esc(longDate(b.date))}</p>
         </div>
         <div class="b-work">
           <button class="kv" type="button" data-k="${k}" data-i="0" style="--a:${(kW / kH).toFixed(4)}" aria-label="Open the ${esc(b.name)} key visual large">
@@ -54,7 +53,7 @@
           <p class="say">${esc(b.brief)}</p>
           <p class="say">${esc(b.roles.map((r, j) => (j ? lower(r) : r)).join(", "))}. In ${and(b.tools)}.</p>
           <div class="swatches">${b.palette.map((c) => `<button class="swatch" type="button" style="--c:${c}" data-hex="${c}" aria-label="Copy ${c}"><i></i>${c.toLowerCase()}</button>`).join("")}</div>
-          ${b.href ? `<a class="go" href="${b.href}" target="_blank" rel="noopener">See the campaign post ${ext}<span class="vh"> (opens a new tab)</span></a>` : ""}
+          ${b.href ? `<a class="go" href="${b.href}" target="_blank" rel="noopener">See the campaign post<span class="vh"> (opens a new tab)</span></a>` : ""}
         </div>
         ${rest.length ? `<div class="b-rest">
           <p class="b-rest-h label">${rest.length === 1 ? "One more piece" : `${cap(WORDS[rest.length - 1] || String(rest.length))} more pieces`} from ${esc(b.name)}</p>
@@ -72,7 +71,7 @@
     <ul>${B.map((b, k) => `<li><a href="#${b.slug}" data-k="${k}">${esc(b.name)}</a></li>`).join("")}</ul>
   </nav>
   ${B.map(brand).join("")}
-  <section class="stop b-stop b-end" data-label="Brands" data-hint="" aria-label="The end of the brands">
+  <section class="stop b-stop b-end" data-label="Brands" aria-label="The end of the brands">
     <div class="b-board b-onward"><div class="b-text">
       <a class="go" href="/#brands">Back to the Brands room</a>
       <a class="go" href="/#posters">On to the posters</a>
@@ -241,8 +240,9 @@
   const lists = B.map((b) => b.imgs.map(([, full, w, h], i) => ({ src: full, w, h, alt: `${b.name}, piece ${i + 1}`, cap: b.name })));
   $$(".kv, .piece").forEach((p) => p.addEventListener("click", () => SM.view(lists[+p.dataset.k], +p.dataset.i)));
   $$(".swatch").forEach((s) => s.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(s.dataset.hex); SM.say(`Copied ${s.dataset.hex}`); } catch (e) { SM.say(s.dataset.hex); }
-    setTimeout(() => SM.say(), 1800);
+    const name = s.lastChild;   // the colour's code, under its square: it says so itself once it is copied
+    try { await navigator.clipboard.writeText(s.dataset.hex); name.data = "Copied"; SM.say(`Copied ${s.dataset.hex}`); } catch (e) { SM.say(s.dataset.hex); }
+    clearTimeout(s._t); s._t = setTimeout(() => { name.data = s.dataset.hex.toLowerCase(); SM.say(); }, 1800);
   }));
 
   /* open at the brand named in the address, and go to one named later (an edited address, the back button) */

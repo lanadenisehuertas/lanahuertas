@@ -4,7 +4,6 @@
   const still = () => SM.quiet();   // quiet mode stills the page: the visitor's switch, on from the start under reduced motion (moon.js)
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  const arrow = `<svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 7h23M18.5 1.5L24 7l-5.5 5.5"/></svg>`;
 
   /* ================================================================ the veil
      It measures real work: the type faces and the first screen's pictures. The moon fills and the words light up as
@@ -168,31 +167,14 @@
     if (it?.im) { peekImg.src = it.im[0]; peek.classList.add("on"); } else peek.classList.remove("on");
   };
   atlas.addEventListener("pointerover", showPeek); atlas.addEventListener("focusin", showPeek);
-  // ways in: the masthead and the phone menu
-  const tools = $(".tools");
-  // the way in is named for what it holds ("All work"); the chart it opens says it is the star chart
-  tools?.insertAdjacentHTML("afterbegin", `<button class="chart-btn" type="button" aria-haspopup="dialog" aria-label="Index: every piece on this site, in one list">Index</button>`);
+  // the way in is the phone menu; a wide masthead has the Full portfolio, which holds the same works
   $(".route")?.insertAdjacentHTML("beforeend", `<a class="chart-link" href="#" role="button">Index</a>`);
-  $$(".chart-btn, .chart-link").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openChart(); }));
+  $$(".chart-link").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openChart(); }));
   // Contact, while the room is open, travels there like the route's own link does later
   $("#t-talk")?.addEventListener("click", (e) => { e.preventDefault(); SM.travel("talk", { x: e.clientX, y: e.clientY }); });
   // the room's "See all work" (room-proto.js) opens it too
   SM.chart = openChart;
 
-  /* the way out of a long room: the next stop, always in the foot */
-  const stops = $$("main > .stop"), foot = $(".foot");
-  if (foot) {
-    foot.insertAdjacentHTML("beforeend", `<button class="nextstop" type="button" id="nextstop" hidden></button>`);
-    const btn = $("#nextstop");
-    const set = () => {
-      const k = stops.indexOf(SM.stop), n = k > 0 ? stops[k + 1] : null;
-      btn.hidden = !n; btn._sp = false;
-      // the words are spaced by the button's gap, so the name it is read by is given whole
-      if (n) { const nm = (n.dataset.label || "").replace(/^[IVX]+\s+/, "").trim(); btn.dataset.to = n.id; btn.setAttribute("aria-label", `Skip to ${nm}`); btn.innerHTML = `<span class="long">Skip to</span>${nm}${arrow}`; }
-    };
-    SM.onStop?.(set); set();
-    btn.addEventListener("click", (e) => SM.travel(btn.dataset.to, { x: e.clientX, y: e.clientY }));
-  }
   /* ================================================================ the name catches the light
      Pointing at the big name wakes the letters under the pointer: the nearest switch into the coarse 1-bit cut of the
      type, catch the moonlight and lift; their neighbours lift a little; and all of them spring back once the pointer

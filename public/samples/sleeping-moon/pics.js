@@ -127,7 +127,6 @@ const PICS = {
  "loops/algebrawl-poster": "ExIcFhknGh0sGBkfHy1CM1Z7HjNOFyc7UWFtVoq3HC1MExglKTA9JzpXGCU6FRgg",
  "loops/bloom-4-poster": "jIeKfnV1f4iQhYOE5OLz39jq5ePr4t3vxd2uv9ybvt2byOOtxNbHxOC81OfC2+na",
  "loops/bloom-landing-20261223-poster": "26C5xcTgzNDomtG3yZjElYDOppTZlXrSjGfLhGK3lW3cqHn7mG/ekGnTn4PWsYz6",
- "loops/debt-poster": "6/Dw8PX18fb28PX26O3t8fX29Pn67fL009nVztTPz9bR0tnV1NvXzdTPztXQ193a",
  "loops/drc-landing-20261223-poster": "7vL0rLrRsMHX7vL07vL01trc5urs7vL07vL01dna29/h7vL06+/x2t/k1dvj5enr",
  "loops/psyclick-poster": "yceuq6eVtbGh+/r2kpB7gHpgj4pz9fTu8fDo9/Xr/Pvy+fjy+fjz+vjt/v34+Pby",
  "loops/psyclick-trailer-20261216-poster": "tbWiwL60yMW77+nczs+44+LU6eba8erb8fHp3tq+6OXS8/Hn6+rk29nO3dvQ5+XZ"

@@ -5,14 +5,10 @@
   const { $, $$ } = SM, end = $("#talk"), board = $("#talk .dawnboard"), letter = $("#talk .letter");
   if (!board || !letter) return;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const arrow = `<svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 7h23M18.5 1.5L24 7l-5.5 5.5"/></svg>`;
   const KINDS = { star: "A star", crescent: "A crescent moon", half: "A half moon", full: "A full moon" };
   // each colour a visitor picks, as it shows in the morning sky: deep enough to read on the dawn (3:1 and up), never red
   const COLS = { lilac: "#5b3fc4", gold: "#8a5d00", pink: "#a3367f", sky: "#1f5c9e", peach: "#96541a", mint: "#1d7651" };
   const NAMES = { lilac: "Lilac", gold: "Gold", pink: "Pink", sky: "Sky blue", peach: "Peach", mint: "Mint" };
-
-  // the ending says nothing in the foot: the scene speaks for itself, and the foot line stays empty
-  end.dataset.hint = "";
 
   /* The letter is the form. It opens the way a letter does, to the one it is written to, and its fields are the
      letter's lines. */
@@ -23,7 +19,7 @@
       <label class="fld"><span class="lr"><span class="l">Email</span><span class="err" id="w-err-email"></span></span><input name="email" type="email" autocomplete="email" maxlength="120" required aria-describedby="w-err-email"></label></div>
       <label class="fld"><span class="lr"><span class="l">Message</span><span class="err" id="w-err-message"></span></span><textarea name="message" rows="2" maxlength="2000" required aria-describedby="w-err-message"></textarea></label>
       <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="send-row"><button class="btn" type="submit">Send ${arrow}</button></div>
+      <div class="send-row"><button class="btn" type="submit">Send</button></div>
       <p class="w-done" role="status"></p>
     </form>
     <form class="vs-make" hidden novalidate aria-label="Leave a star or a moon">
@@ -39,8 +35,8 @@
   $(".env", board).insertAdjacentHTML("afterend", `
     <div class="ls">
       <h2 class="end-h" id="vs-h">Stars from visitors</h2>
-      <p class="end-line vs-line" aria-live="polite">Only mine and Peanut's so far.</p>
-      <button class="btn vs-open" type="button">Leave a star ${arrow}</button>
+      <p class="end-line vs-line" aria-live="polite">Only mine so far.</p>
+      <button class="btn vs-open" type="button">Leave a star</button>
     </div>
     <div class="vs-skybox" role="group" aria-labelledby="vs-h">
       <div class="vs-sky l"></div><div class="vs-sky r"></div>
@@ -174,10 +170,9 @@
   const FROM_KIND = { daisy: "star", bell: "crescent", cosmos: "half", lotus: "full", tulip: "star", heart: "full" };
   const TO_COL = { lilac: "lilac", gold: "butter", pink: "pink", sky: "sky", peach: "peach", mint: "blush" };
   const FROM_COL = { lilac: "lilac", butter: "gold", pink: "pink", sky: "sky", peach: "peach", blush: "mint", cream: "gold" };
-  // Lana's and Peanut's are always there; a visitor's star takes its place in the sky from its id, so it keeps it
+  // Lana's is always there; a visitor's star takes its place in the sky from its id, so it keeps it
   const list = [
     { name: "Lana", note: "Thank you for staying until morning.", kind: "full", color: "lilac", x: 0.3, y: 0.34, seed: true },
-    { name: "Peanut", note: "meow (she says hi)", kind: "crescent", color: "peach", x: 0.38, y: 0.5, seed: true },
   ];
   // the moths fly over corners of the sky (see the moths below), so no star is put there: on wide screens the top
   // left corner, in the phone's column the two lower corners
@@ -199,12 +194,12 @@
     b.innerHTML = `<span class="sp-w">${sprite(v.kind)}</span>`; b._v = v;
     return b;
   };
-  // how many visitors have left one. Lana's and Peanut's are always in the sky, so the line never says the sky is empty;
-  // while no visitor has left one it says whose the two are (the button under it already asks for yours)
+  // how many visitors have left one. Lana's is always in the sky, so the line never says the sky is empty;
+  // while no visitor has left one it says whose the one is (the button under it already asks for yours)
   const count = () => {
     const n = list.filter((v) => !v.seed).length, ln = $(".vs-line", end);
-    if (ln && !end.classList.contains("making")) ln.innerHTML = !n ? "Only mine and Peanut's so far."
-      : `<span class="vs-count">${n}</span> left by ${n === 1 ? "a visitor" : "visitors"}, with mine and Peanut's.`;
+    if (ln && !end.classList.contains("making")) ln.innerHTML = !n ? "Only mine so far."
+      : `<span class="vs-count">${n}</span> left by ${n === 1 ? "a visitor" : "visitors"}, with mine.`;
   };
   /* The guestbook is read before anything shows (moderated unless GARDEN_MODERATE=0), so a visitor's own star would be
      gone from the sky the next time they came. This browser keeps the ones its visitor left, where they put them, and
@@ -222,13 +217,13 @@
     const r = () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
     for (let n = 0; n < 9; n++) z.insertAdjacentHTML("afterbegin", `<i class="vs-dust${n % 3 ? "" : " big"}" style="left:${(4 + r() * 92).toFixed(1)}%;top:${(4 + r() * 92).toFixed(1)}%"></i>`);
   });
-  // the visitors' stars, from the guestbook; while it cannot be reached only Lana's and Peanut's are shown
+  // the visitors' stars, from the guestbook; while it cannot be reached only Lana's is shown
   // it is asked for only once the last stop is within a screen of the window, so a visit that never gets there asks nothing
   SM.whenNear(end, () => {
     fetch("/api/garden", { headers: { Accept: "application/json" } }).then((r) => r.json()).then((d) => {
       if (!d || !d.live || !Array.isArray(d.flowers)) return;
       d.flowers.slice().reverse().forEach((f) => {
-        // the guestbook sends Lana's and Peanut's along with the visitors' (their ids start "seed-"); they are already
+        // the guestbook sends its own first ones along with the visitors' (their ids start "seed-"); Lana's is already
         // in the sky above, so they are left out here and never counted as a visitor's
         if (!f || !f.name || String(f.id || "").startsWith("seed-")) return;
         // one this visitor left is already in the sky where they put it: it is now shown for everyone, so it stops

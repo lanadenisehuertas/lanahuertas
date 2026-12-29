@@ -17,7 +17,7 @@
   const PRIZE = /runner-up|high honors|Certiport|Project Management Ready/i;
   const LEAD = /\bhead\b|\bintern\b|\bfreelance\b/i;
   const STRONG = ["Elite Scholar and DOST Scholar", "Co-founded it and built its identity", "Led a 10-member editing team", "Design system and UI libraries"];
-  const KEY_WORDS = ["pictures", "remember"];
+  const KEY_WORDS = ["pictures", "remember"];   // set in the smooth cut, in the colour of the rest of the line
   when(() => $(".yrs"), () => {
     $$(".yr-list > li").forEach((li) => {
       const t = $(".e-t", li)?.textContent || "";
@@ -25,28 +25,8 @@
       else if (LEAD.test(t)) li.classList.add("lead");
       $$("li", li).forEach((b) => { if (STRONG.includes(b.textContent.trim())) b.innerHTML = `<strong class="ach">${b.innerHTML}</strong>`; });
     });
-    // a prize's star turns over once, with a little stardust, the first time it comes into view
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target); e.target.classList.add("seen");
-      setTimeout(() => { const r = $(".e-t", e.target).getBoundingClientRect(); SM.sparkle?.(r.left + 10, r.top + r.height / 2, 6); }, 300);
-    }), { rootMargin: "0px 0px -25% 0px" });
-    $$(".yr-list > li.prize").forEach((li) => io.observe(li));
   });
   // the statement's key words are marked as its letters are split, by the writing below
-
-  /* ---------------------------------------------------------------- Peanut, Lana's orange cat, sits by the mirror
-     Asleep in lilac like everything else, Peanut wakes into orange when pointed at (or as the scroll brings the mirror
-     in, on touch screens), with a line under the statement. */
-  when(() => $(".me .mirror"), () => {
-    const m = $(".me .mirror");
-    m.insertAdjacentHTML("beforeend", `<span class="pic peanut" data-kind="paint"><img class="full" src="art/peanut.webp" width="332" height="640" alt="Peanut, Lana's orange tabby cat, sitting with eyes half closed, a gold crescent charm on her collar" loading="lazy"></span>`);
-    $(".me-roles")?.insertAdjacentHTML("afterend", `<p class="me-cat">And Peanut, my orange cat, who supervises.</p>`);
-    SM.pictures(m).filter((b) => b.pic.classList.contains("peanut")).forEach((b) => {
-      SM.whenNear(m, () => b.load().then(() => b.setShow(1)).catch(() => {}));
-      if (!SM.HOVER) new IntersectionObserver(([e]) => b.setFloor(e.isIntersecting ? 1 : 0), { threshold: 0.6 }).observe(b.pic);
-    });
-  });
 
   /* ---------------------------------------------------------------- the statement holds while it is written
      Wide screens: the mirror and the statement stay on screen for about a screen more of scroll, and the
@@ -65,7 +45,7 @@
      - the statement: each letter flickers up as a rune, sets in the coarse pixel cut (70, then 35) and resolves into
        the smooth face; its key words ignite in pale gold as they land;
      - its kicker is written in by a moonlit quill, the ink wet and bright behind the nib, drying to gold;
-     - the roles are typed, with a caret; Peanut's line tumbles in letter by letter, as if batted into place;
+     - the roles are typed, with a caret;
      - year by year: the year numbers roll like an odometer or condense out of the pixel cut, in turn; the titles take
        turns between the runes, a breath of letter-spacing drawn in, the pixel cut and words rising one by one, and
        each lights its key word; the dates are typed; the lines are typed or inked, entry by entry.
@@ -77,7 +57,7 @@
      whose number changed. Quiet mode sets every letter whole. */
   // the lines are split into letters only once About is within a screen of the window: splitting them all as the page
   // opened made thousands of letters at once and held a phone's first seconds (the letters start whole, so nothing shows)
-  when(() => $(".me-cat") && $(".yrs .yr-n"), () => SM.whenNear($("#about"), () => {
+  when(() => $(".me-roles") && $(".yrs .yr-n"), () => SM.whenNear($("#about"), () => {
     // moon phases and plain stars only: some runes are used as hate symbols, so none are drawn
     const RUNES = ["☾", "☽", "✶", "✧", "⋆", "◐", "◑", "◇", "✦", "○", "◒", "◓"];
     // each title's key word, the one that catches the light as it lands
@@ -86,7 +66,7 @@
       "Regional Science": ["high", "honors"], "Editing head": ["CybeRS"], "Multimedia editor": ["Multimedia"], "First graphics": ["First"] };
     const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
     const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-    // a fixed little random, so a letter's rune and tumble are the same on every visit
+    // a fixed little random, so a letter's rune is the same on every visit
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -140,13 +120,10 @@
         runes: mode === "runes", px: mode === "runes" || mode === "pixel", P: null });
     };
     const holdEl = $(".me-hold");
-    add($(".me-say .display:not(.kick)"), "runes", { w: 0.38, hold: true, span: 0.28, keys: KEY_WORDS, spark: true });
-    add($(".me-say .display.kick"), "ink", { w: 0.26, hold: true, span: 0.28, pen: "quill", spark: true });
+    add($(".me-say .display"), "runes", { w: 0.38, hold: true, span: 0.28, keys: KEY_WORDS, spark: true });
     add($(".me-roles"), "type", { w: 0.3, hold: true, span: 0.25, pen: "caret" });
-    add($(".me-cat"), "tumble", { w: 0.35, hold: true, span: 0.25 });
     const cal = $(".cal");
     add($(".cal-h"), "runes", { w: 0.35, anc: cal, span: 0.28 });
-    add($(".cal-key"), "type", { w: 0.3, anc: cal, span: 0.28, lag: 0.3, pen: "caret" });
     add($(".idx-h"), "pixel", { w: 0.5, span: 0.28 });
     const TITLES = ["runes", "breathe", "pixel", "rise"];
     /* the years hold most of About's words, some four thousand letters. Each year's are split and read on their own, as
@@ -316,12 +293,12 @@
           if (it.px) { const s = F < 0.5 ? "70" : "35"; if (c._s !== s) { c._s = s; c.dataset.s = s; } }
         }
         if (!it.pen) continue;
-        // the caret sits after the last letter typed; the quill's nib on the letter being inked, as far across it as
+        // the caret sits after the last letter typed, and goes once the line is whole; the quill's nib on the letter being inked, as far across it as
         // the ink has come
         const c = ch[Math.max(0, front)];
         if (c._x === undefined) continue;
         let x, py, o;
-        if (it.mode === "type") { x = front >= 0 ? c._x + c._ww : c._x; py = c._y + c._h / 2; o = P <= 0 ? 0 : P < 1 ? 1 : Math.max(0, 1 - (P - 1) / 0.3); }
+        if (it.mode === "type") { x = front >= 0 ? c._x + c._ww : c._x; py = c._y + c._h / 2; o = P <= 0 ? 0 : P < 1 ? 1 : 0; }
         else { x = c._x + c._ww * Math.min(1, (c._f || 0) / 0.35); py = c._y + c._h * 0.8; o = Math.min(1, Math.max(0, P / 0.04)) * Math.min(1, Math.max(0, (1.1 - P) / 0.16)); }
         const T = `translate3d(${x.toFixed(1)}px, ${py.toFixed(1)}px, 0)`, O = o.toFixed(2);
         if (it.pen._t !== T) { it.pen._t = T; it.pen.style.transform = T; }
@@ -399,7 +376,6 @@
       `<svg class="tb-hits" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">` +
       `<polygon data-g="0" points="${[0, 1, 2, 3].map((k) => `${TOOLS[k][5]},${TOOLS[k][6]}`).join(" ")}"/>` +
       LINES.map(([a, b]) => `<line data-g="${TOOLS[a][11]}" x1="${TOOLS[a][5]}" y1="${TOOLS[a][6]}" x2="${TOOLS[b][5]}" y2="${TOOLS[b][6]}"/>`).join("") + `</svg>` +
-      `<p class="tb-hint">${SM.HOVER ? "Point at a star or a constellation" : "Tap a star"} to read its skills.</p>` +
       GROUPS.map(([g, depth, x, y, px, py], gi) => `<div class="grp" data-depth="${depth}"><p class="cn" aria-hidden="true" style="--x:${x};--y:${y};--px:${px};--py:${py}">${g}</p>` +
         TOOLS.map((t, k) => (t[11] === gi ? toolHtml(t, k) : "")).join("") + "</div>").join("");
     idx.before(tb);
@@ -471,7 +447,7 @@
       // words weigh four times what pictures do, so when the label must cover something it covers a little of a
       // picture rather than words
       const word = (el) => [...rel(el), 4];
-      const avoid = [word(head), word(hint)];
+      const avoid = [word(head)];
       // a constellation woken as a whole hangs its label from its name
       let me = k < 0 ? rel(cns[g]) : null, nm = me;
       tiles.forEach((el, n) => {
@@ -498,8 +474,8 @@
         // the constellation's own extent: its name, its stars and their names
         const own = [rel(cns[g]), ...$$(".tool", grp).flatMap((el) => [rel($(".pic", el)), rel($(".tool-n", el))])];
         const gt = Math.min(...own.map((q) => q[1])), gb = Math.max(...own.map((q) => q[3])), x0 = Math.round((W - w) / 2), sp = 18;
-        // (never over the board's heading and its hint, at the top of the board)
-        const fits = (y) => y >= Math.max(T, rel(hint)[3]) + 8 && y + h <= Bt - 8;
+        // (never over the board's heading, at the top of the board)
+        const fits = (y) => y >= Math.max(T, rel(head)[3]) + 8 && y + h <= Bt - 8;
         // under it, else over it; when neither fits in the window but there is room under it above the button,
         // under it, and the page glides up just far enough to show the card whole; else whichever side has more
         // room, kept in the window
@@ -573,7 +549,7 @@
     });
     /* the constellation the pointer is on glows: its lines brighten and its stars catch a little of their own light,
        for as long as the pointer stays (a short transition, about-proto.css) */
-    const hint = $(".tb-hint", tb), cns = $$(".cn", tb), lineG = LINES.map(([a]) => TOOLS[a][11]);
+    const cns = $$(".cn", tb), lineG = LINES.map(([a]) => TOOLS[a][11]);
     const glowGroup = (g) => {
       grps.forEach((x, n) => x.classList.toggle("hot", n === g));
       ls.forEach((l, j) => l.classList.toggle("hot", lineG[j] === g));
