@@ -27,10 +27,17 @@ main > .stop.reel { display: block; padding: 0; min-height: 0; }
 /* a brand's own night (SM.scene): a small drawing shown large, its pixels hard */
 .scene { display: block; inset: -3% 0; transform-origin: 100% 50%; }
 .scene .full { display: block; image-rendering: pixelated; object-position: 100% 100%; }
+/* a picture being cut into cells is drawn on a canvas over itself (paintPic, in moon.js) */
+.cutc { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+.cutting { background: none !important; box-shadow: none !important; }   /* its soft preview (ahead.js) is under it */
+.cutting > :not(.cutc) { visibility: hidden !important; }
+.cutting > .cutc { display: block; }
+/* in a reel the scene is drawn on a canvas of the art's own size, its light fall drawn in (SM.cutScene, in moon.js) */
+.scene.drawn > img, .reel-plate .scene.drawn::after { display: none; }
 /* its own light fall of the ground colour, toward the words; the floor stays clear */
 .reel-plate .scene::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(90deg, color-mix(in srgb, var(--ground) 70%, transparent), color-mix(in srgb, var(--ground) 50%, transparent) 26%, transparent 48%); }
-.r-fall { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.r-fall { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .r-board { position: relative; width: calc(100 * var(--u)); height: calc(62.5 * var(--u)); }
 .r-board > * { position: absolute; }
 /* Products keep their first look (Lana, 2026-12-22): a soft light of the current app's own colour behind it, never a box */

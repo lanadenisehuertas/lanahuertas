@@ -236,6 +236,7 @@
   rowUp();
   PHONE.addEventListener("change", rowUp);
 
+  SM.dress($("#page"));
   SM.pictures($("#page"));
   const lists = B.map((b) => b.imgs.map(([, full, w, h], i) => ({ src: full, w, h, alt: `${b.name}, piece ${i + 1}`, cap: b.name })));
   $$(".kv, .piece").forEach((p) => p.addEventListener("click", () => SM.view(lists[+p.dataset.k], +p.dataset.i)));

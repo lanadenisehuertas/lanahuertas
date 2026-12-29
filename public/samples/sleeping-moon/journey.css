@@ -33,8 +33,10 @@
 .leave .door:not(.chosen):not(.away) { opacity: 0; }
 .still, .still * { transition: none !important; }
 
-/* one 1-bit group: black is nothing, lilac is ink; the name sits in front of the moon */
-.xor { position: absolute; inset: 0; background: #000; mix-blend-mode: screen; }
+/* one 1-bit group: black is nothing, lilac is ink; the name sits in front of the moon. The group has no ground and no
+   blending of its own: on the night's black neither can be seen, and blending a layer as big as the window made the
+   graphics chip draw the whole room twice in every frame */
+.xor { position: absolute; inset: 0; }
 .moon { position: absolute; left: 50%; top: calc(7.8 * var(--u)); width: calc(42 * var(--u)); translate: -50% 0; }
 .name {
   position: absolute; left: 0; right: 0; bottom: calc(6.1 * var(--u));

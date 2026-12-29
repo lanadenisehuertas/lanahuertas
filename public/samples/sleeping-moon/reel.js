@@ -92,14 +92,19 @@
       el.className = "reel-plate"; el.dataset.i = i; el.inert = true;
       el.style.cssText = `--ground:${it.ground};--ink:${it.ink};--text:${TEXT};--mark:#fff1c9;--rule:${mix(it.ground, it.ink, 0.55)};z-index:${i + 1};visibility:hidden`;
       el.setAttribute("aria-label", `${it.name}, ${i + 1} of ${n}`);
-      el.innerHTML = `${it.scene ? SM.scene(it.scene) : it.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(it.ground, it.ink, 0.2)};--pos:50% 50%" aria-hidden="true"><img class="full" loading="lazy" src="${it.backdrop}" width="1536" height="1024" alt=""></span>` : ""}${it.scene ? "" : `<i class="r-fall" aria-hidden="true"></i>`}${it.board(i, n)}`;
+      el.innerHTML = `${it.scene ? SM.scene(it.scene) : it.backdrop ? `<span class="backdrop pic box" data-kind="photo" data-enter="manual" data-still data-flat data-cell="3" style="--ink:${mix(it.ground, it.ink, 0.2)};--pos:50% 50%" aria-hidden="true"><img class="full" loading="lazy" src="${it.backdrop}" width="1536" height="1024" alt=""></span>` : ""}${it.scene ? "" : `<canvas class="r-fall" width="96" height="48" aria-hidden="true"></canvas>`}${it.board(i, n)}`;
+      SM.dress(el);
       stage.append(el);
       plates[i] = el;
       el._ground = it.ground;
       // a brand's scene takes over from the last one's with the same hard front of cells as the pictures, from under the work
-      if (it.scene) { el._scene = $(".scene", el); el._scene._bc = [0.58, 0.72]; }
+      if (it.scene) { el._scene = $(".scene", el); el._scene._bc = [0.58, 0.72]; SM.cutScene(el._scene, it.ground); }
       el._st = { a: 1, f: 0, w: 1, g: 1, ga: 1, gn: 1, sky: null, lv: 0, en: 1 };
-      SM.pictures(el).forEach((bm) => bm.load().then(() => { bm.show = 1; bm.draw(); }).catch(() => {}));
+      const bms = SM.pictures(el);
+      // near or far as the plate is, not each by its own place: a phone's first brand waits tucked into its packet, where the
+      // row clips it out of sight, so it was let go while the reader was still a room away
+      SM.nearAs(el, bms);
+      bms.forEach((bm) => bm.load().then(() => { bm.show = 1; bm.draw(); }).catch(() => {}));
       it.setup?.(el, it, i);
       opts.onMake?.(el, i);
       paint(el);
@@ -117,6 +122,7 @@
       return tones[k];
     };
 
+    let kept = -1;
     const setCurrent = (i) => {
       if (i === cur) return;
       const before = plates[cur];
@@ -129,9 +135,16 @@
       opts.onChange?.(i, el);
     };
     /* the fall of ground over a plate's backdrop, toward the words, in the colour c (#rrggbb) */
-    const fall = (c) => {
-      const [r, g, b] = hex(c), at = (o, p) => `rgb(${r} ${g} ${b} / ${o}) ${p}%`;
-      return `linear-gradient(90deg, ${at(1, 0)}, ${at(0.82, 26)}, ${at(0.18, 58)}, ${at(0, 80)}), linear-gradient(0deg, ${at(1, 0)}, ${at(0.6, 16)}, ${at(0, 34)})`;
+    /* drawn on a small canvas that the graphics chip stretches over the window: its colour changes all through a
+       handover, and as a CSS gradient it made the browser paint the whole window again each time */
+    const fall = (cv, c) => {
+      if (cv._c === c) return;
+      cv._c = c;
+      const [r, g, b] = hex(c), W = cv.width, H = cv.height, x = cv._x || (cv._x = SM.pen(cv));
+      const run = (x0, y0, x1, y1, stops) => { const f = x.createLinearGradient(x0, y0, x1, y1); stops.forEach(([p, o]) => f.addColorStop(p, `rgb(${r} ${g} ${b} / ${o})`)); x.fillStyle = f; x.fillRect(0, 0, W, H); };
+      x.clearRect(0, 0, W, H);
+      run(0, H, 0, 0, [[0, 1], [0.16, 0.6], [0.34, 0]]);
+      run(0, 0, W, 0, [[0, 1], [0.26, 0.82], [0.58, 0.18], [0.8, 0]]);
     };
     /** write a plate's state onto the elements it moves: its arrival a (0 to 1, its work rises), its drift f (-1 to 1),
         its words' arrival w, how much of its world is there g (its backdrop, the film's caption), the fall of
@@ -143,7 +156,7 @@
         pieces: $$(".s-piece", el).map((p, d) => [p, d]), cap: $(".a-film figcaption", el) });
       const sky = s.sky === "clear" ? null : s.sky || el._ground;
       set(el, "backgroundColor", s.sky === "clear" ? "transparent" : s.sky || "");
-      if (q.fall) { set(q.fall, "background", fall(sky || el._ground)); set(q.fall, "opacity", s.ga >= 1 ? "" : s.ga.toFixed(3)); }
+      if (q.fall) { fall(q.fall, sky || el._ground); set(q.fall, "opacity", s.ga >= 1 ? "" : s.ga.toFixed(3)); }
       if (q.bd) {
         if (!el._scene) set(q.bd, "opacity", s.g >= 1 ? "" : s.g.toFixed(3));
         set(q.bd, "transform", `translate3d(0, ${(s.f * -2.6 * U).toFixed(1)}px, 0) scale(${(1.04 + (1 - s.a) * 0.05).toFixed(4)})`);
@@ -198,6 +211,7 @@
          arriving as it comes into the window */
       if (stacked()) {
         for (let k = 0; k < n; k++) make(k);
+        if (kept !== -2) { kept = -2; plates.forEach((el) => SM.putAway(el, false)); }
         plates.forEach((el, k) => {
           if (!el._stacked) {
             el._stacked = true; el._shown = undefined;
@@ -215,6 +229,8 @@
       const cover = base >= n - 1 ? 0 : clamp((frac - CV[0]) / CV[1]);
       if (pg?.on && opts.paged === "all") for (let k = 0; k < n; k++) make(k);
       for (let k = base - 1; k <= base + 2; k++) make(k);
+      // the plates further off than that let go of their pictures until the scroll is back within reach of them
+      if (kept !== base) { kept = base; plates.forEach((el, k) => { if (!el) return; SM.putAway(el, k < base - 1 || k > base + 2); SM.readyPics(el, Math.abs(k - base) < 2); }); }
       const first = easeOut(clamp(w.arrive / 0.8));   // the first plate's work rises as the stop comes in
       /* the handover, over the cover: the new pictures bloom in over the old over its first part, and only then do the
          old ones break up, under them, so the work is never gone from the screen; the old words have left before the
@@ -317,7 +333,12 @@
         let x = 0;
         ra.forEach((r) => { spots.push(box(x, W / KA + G, h * r, h)); x += h * r + G; });
       }
-      const row = more.map(([src, full, w, h], k) => `<button class="s-piece${spots[k] ? "" : " spare"}" type="button" data-k="${k + 1}" data-bloom style="${spots[k] || ""};aspect-ratio:${w} / ${h}" aria-label="Open piece ${k + 2} of ${N} large"><img src="${src}" srcset="${src} 720w, ${full} 1600w" sizes="(max-width: 760px) 60vw, 24vw" width="${w}" height="${h}" alt="" loading="lazy"></button>`).join("");
+      /* on a wide screen a piece is often shown no larger than its 480 copy (scripts/moon/variants.py). A phone is given
+         the 720 one: iPhones over 400 wide took the 1600 instead, which holds five times the memory once it is decoded */
+      const touch = matchMedia("(pointer: coarse)").matches;
+      const pick = touch ? (src, full) => `srcset="${src} 720w, ${full} 1600w" sizes="(max-width: 600px) 230px, 24vw"`
+        : (src, full) => `srcset="${SM.small(src)} 480w, ${src} 720w, ${full} 1600w" sizes="(max-width: 760px) 92vw, (max-aspect-ratio: 1/1) 56vw, 24vw"`;
+      const row = more.map(([src, full, w, h], k) => `<button class="s-piece${spots[k] ? "" : " spare"}" type="button" data-k="${k + 1}" data-bloom style="${spots[k] || ""};aspect-ratio:${w} / ${h}" aria-label="Open piece ${k + 2} of ${N} large"><img src="${src}" ${pick(src, full)} width="${w}" height="${h}" alt="" loading="lazy"></button>`).join("");
       return {
         name: b.name, ground: b.ground, ink: b.ink, scene: b.slug,
         board: (i, n) => `<div class="r-board room">
@@ -403,7 +424,9 @@
     /* each brand's key visual rises out of its own packet: measure, once per layout, how far the packet is from where
        the picture stands, so the picture can start there (small, at the packet's mouth) and grow into place */
     // plates are made several at a time: measure once for all of them, at the next frame
-    function aimSoon() { if (!aimSoon.req) aimSoon.req = requestAnimationFrame(() => { aimSoon.req = 0; aim(); }); }
+    // (in the page's read pass: in a frame callback of its own it came after the page's writes, and had it all laid out again)
+    function aimSoon() { aimSoon.due = true; SM.wake(); }
+    SM.measure(() => { if (aimSoon.due) { aimSoon.due = false; aim(); } });
     function aim() {
       // not while the room is skipped, far from the window (lean-proto.js): to measure it would lay the whole room out
       if (stage.checkVisibility && !stage.checkVisibility({ contentVisibilityAuto: true })) return;

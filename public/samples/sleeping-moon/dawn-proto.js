@@ -276,7 +276,12 @@
     }
     return boxEl._top - SM.y;
   };
+  // read in the page's read pass, and only while Contact is near: from further off it made the browser lay out a stop it was
+  // leaving out, in the middle of a scroll through Products
+  const talk = $("#talk");
+  SM.measure(() => { if (SM.where(talk).near) skyAt(); });
   SM.scrub(() => {
+    if (!SM.where(talk).near) return;
     const top = skyAt(), vh = SM.vh;
     if (top > vh * 2 || top < -vh * 2) return;
     // they come out as their field of sky rises from the foot of the window to its upper half
@@ -426,7 +431,8 @@
     const last = r.top + SM.y - Math.max(0, document.documentElement.scrollHeight - innerHeight);
     return { col, u, W, H, cell, floor, envW, envTop, mothS, lilyS, six, top: r.top + SM.y, last, gen: SM.placedGen, vw: SM.vw };
   };
-  SM.measure(() => { if (!geo || geo.gen !== SM.placedGen || geo.vw !== SM.vw) geo = read() || geo; });
+  // (only while Contact is near, as the sky above is)
+  SM.measure(() => { if (!SM.where(talk).near) return; if (!geo || geo.gen !== SM.placedGen || geo.vw !== SM.vw) geo = read() || geo; });
 
   // lays the scene out from what was read: the sun, the hills, and the six on them
   const lay = (g) => {
@@ -434,7 +440,7 @@
     /* the sun. On wide screens its disc is much wider than the envelope, so it shows as two bright shoulders either
        side of it, ringed by a paler band; in the column it is small and whole, and has rays */
     const R = Math.max(10, Math.round((col ? Math.min(W * 0.2, 104) : g.envW * 0.86) / cell)), r0 = R + 2, r1 = col ? R + 3 + Math.round(R * 0.3) : R + 3;
-    const sw = 2 * r1 + 1, sh = r1 + 1, s = sunC.getContext("2d");
+    const sw = 2 * r1 + 1, sh = r1 + 1, s = SM.pen(sunC);
     sunC.width = sw; sunC.height = sh;
     for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
       const dx = x - r1, dy = r1 - y, d2 = dx * dx + dy * dy;
@@ -479,7 +485,7 @@
     // than its inner neighbour), a cell wider than itself each side; in the column they all stand on the near ground
     const steps = col ? [] : xs.map((x0, i) => ({ a: x0 - cell, b: x0 + ws[i] + cell, h: rise(x0 + ws[i] / 2) }));
     if (!col) [[2, 1, 0], [3, 4, 5]].forEach((side) => side.reduce((low, i) => { steps[i].h = Math.max(steps[i].h, low + 1); return steps[i].h; }, 0));
-    const hc = hillC.getContext("2d");
+    const hc = SM.pen(hillC);
     hillC.width = cols; hillC.height = rows;
     const floorRow = Math.round(floor / cell);
     const loose = (k, r) => { let h = (k * 374761393 + r * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
