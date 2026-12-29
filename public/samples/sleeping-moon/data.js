@@ -712,8 +712,6 @@ const DATA = {
    "date": "Dec 2026",
    "brief": "The Presidential Award for Child-Friendly Municipalities and Cities.",
    "roles": [
-    "Key visual",
-    "Event branding",
     "IDs and lanyards",
     "Signage",
     "Print"
