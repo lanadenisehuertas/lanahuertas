@@ -199,7 +199,7 @@
   const count = () => {
     const n = list.filter((v) => !v.seed).length, ln = $(".vs-line", end);
     if (ln && !end.classList.contains("making")) ln.innerHTML = !n ? "Only mine so far."
-      : `<span class="vs-count">${n}</span> left by ${n === 1 ? "a visitor" : "visitors"}, with mine.`;
+      : `<span class="vs-count">${n}</span> left by ${n === 1 ? "a visitor" : "visitors"}.`;
   };
   /* The guestbook is read before anything shows (moderated unless GARDEN_MODERATE=0), so a visitor's own star would be
      gone from the sky the next time they came. This browser keeps the ones its visitor left, where they put them, and
