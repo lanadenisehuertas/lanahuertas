@@ -24,7 +24,7 @@
 .b-text .go { justify-self: start; }
 .b-text .go svg { width: 14px; height: 14px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 4px 0; }
-.swatch { display: grid; justify-items: start; gap: 6px; font: 400 16px/1 var(--lab); color: var(--text); transition: transform 140ms var(--enter); }
+.swatch { min-width: 62px; display: grid; justify-items: start; gap: 6px; font: 400 16px/1 var(--lab); color: var(--text); transition: transform 140ms var(--enter); }
 /* a near-black brand colour still shows on the night: each chip carries a faint lilac edge */
 .swatch i { display: block; width: 44px; height: 44px; background: var(--c); box-shadow: inset 0 0 0 1px rgb(185 162 255 / 0.28); }
 .swatch:hover { transform: translateY(-3px); color: var(--mark); }
@@ -54,7 +54,7 @@ main > .b-end { min-height: 0; padding-bottom: calc(var(--edge) + var(--band) + 
 .near { display: grid; justify-items: start; gap: 12px; transition: transform 160ms var(--enter); }
 .near .pic { height: calc(16 * var(--u)); min-height: 120px; width: auto; }
 .n-line { font: 400 clamp(22px, calc(2 * var(--u)), 30px) / 1.1 var(--display); color: var(--ink); }
-.n-line i { font-family: "Redaction", Georgia, serif; color: var(--mark); margin-right: 4px; }
+.n-line i { font-family: "Redaction", Georgia, serif; color: var(--text); margin-right: 4px; }
 .near:hover, .near.on { transform: translateY(-4px); }
 .near.on .n-line { font-family: var(--display-awake); color: var(--mark); }
 

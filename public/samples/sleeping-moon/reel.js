@@ -130,8 +130,6 @@
       cur = i;
       const el = plates[i];
       el.classList.add("now"); el.inert = false;
-      stop.dataset.hint = cur < n - 1 ? `Next: ${items[cur + 1].name}` : `${items[cur].name} is the last one.`;
-      if (SM.stop === stop) SM.say();
       opts.onChange?.(i, el);
     };
     /* the fall of ground over a plate's backdrop, toward the words, in the colour c (#rrggbb) */
@@ -344,7 +342,7 @@
         board: (i, n) => `<div class="r-board room">
           <div class="pk-text">
             <h3 class="pk-name display">${esc(b.name)}</h3>
-            <p class="pk-meta">${esc(b.org)}, ${esc(longDate(b.date))}</p>
+            <p class="pk-meta">${b.job ? esc(b.job) + "<br>" : ""}${esc(b.org)}, ${esc(longDate(b.date))}</p>
             <p class="say">${esc(b.brief)}</p>
             <p class="a-role">${esc(b.roles.map((r, k) => (k && /^[A-Z][a-z]/.test(r) ? r.charAt(0).toLowerCase() + r.slice(1) : r)).join(", "))}.</p>
             <a class="go" href="brand.html?b=${b.slug}">See all ${N} pieces</a>

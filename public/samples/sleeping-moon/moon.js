@@ -1312,14 +1312,14 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /* ====================================================================== stops, masthead, live line */
   const stops = [], listeners = [];
   const live = $("#live"), sub = $("#sub"), issue = $("#issue-stop"), route = $("#route");
-  const rest = { live: live?.textContent || "", sub: sub?.textContent || "" };
+  const rest = { sub: sub?.textContent || "" };
   let current = null;
   /** say what is awake, or nothing to return to the resting line */
   const say = (text) => {
     const hero = !document.body.classList.contains("past");
     // each line is written only when its words change, so a screen reader is not told the same thing over and over;
-    // a stop whose hint is empty (the posters, whose pegs say it all) leaves the foot line empty
-    const a = hero && text ? text : rest.sub, b = !hero && text ? text : (current?.dataset.hint ?? rest.live);
+    // #live is only for a screen reader, on the brands' pages: nothing is written in the window's corners
+    const a = hero && text ? text : rest.sub, b = text || "";
     if (sub && sub.textContent !== a) sub.textContent = a;
     if (live && live.textContent !== b) live.textContent = b;
   };

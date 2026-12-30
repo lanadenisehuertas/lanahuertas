@@ -55,7 +55,7 @@ const DATA = {
    "name": "Into the Code F++ 5.0",
    "org": "FEU Tech ACM",
    "date": "Mar 2024",
-   "brief": "An outreach event. The key visual is a wireframe face in front of a portal of light.",
+   "brief": "An outreach event.",
    "roles": [
     "Key visual",
     "Event branding",
@@ -338,7 +338,7 @@ const DATA = {
    "name": "Battle of the Bands",
    "org": "FEU Tech SCC",
    "date": "Jun 2024",
-   "brief": "A campus band competition, told in 20 posts of print-and-tape collage.",
+   "brief": "A campus band competition, with 20 posts in print-and-tape collage.",
    "roles": [
     "Event branding",
     "Social media",
@@ -488,7 +488,7 @@ const DATA = {
    "name": "Kulay PACSA 2025",
    "org": "PACSA",
    "date": "2025",
-   "brief": "A national convention for student advisers in Baguio, framed in a woven-textile border.",
+   "brief": "A national convention for student advisers in Baguio.",
    "roles": [
     "Event branding",
     "Templates",
@@ -662,7 +662,7 @@ const DATA = {
    "name": "Techno Week 2025",
    "org": "FEU Tech SCC",
    "date": "Feb 2025",
-   "brief": "A festival week: the poster, the schedule and the photo frame.",
+   "brief": "A week-long festival, with a poster, a schedule and a photo frame.",
    "roles": [
     "Key visual",
     "Social media"
@@ -707,6 +707,7 @@ const DATA = {
   {
    "slug": "pacfmc",
    "name": "PACFMC 2026",
+   "job": "Assistant graphic artist",
    "org": "Council for the Welfare of Children",
    "date": "Dec 2026",
    "brief": "The awarding ceremony of the Presidential Award for Child-Friendly Municipalities and Cities: key visual, IDs and lanyards, signage, program and leis.",

@@ -106,9 +106,6 @@
       $(".po-m", pm).textContent = meta(p);
       SM.setSteps(words, i, n);
       hangs.forEach((h, k) => { h.tabIndex = k === i ? 0 : -1; h.setAttribute("aria-current", String(k === i)); h.setAttribute("aria-label", `${P[k].t}, ${k + 1} of ${n}${k === i ? ". Open it large" : ". Bring it to the middle"}`); });
-      // the pegs are the room's pager (each a button with its poster's name), so the foot says nothing more here
-      posters.dataset.hint = "";
-      if (SM.stop === posters) SM.say();
     };
     /* asleep, a poster is a few flat lilac shapes (data-flat), never a fine dither over its whole size */
     /* the line: from before the first pin to after the last, sagging a little between pins */
@@ -205,20 +202,18 @@
     const secs = F.map((f) => { const [m, s] = f.d.split(":").map(Number); return m * 60 + s; });
     const starts = secs.map((_, i) => secs.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[n - 1] + secs[n - 1];
     const tcs = (t) => { const s = Math.floor(t), f = Math.min(23, Math.floor((t - s) * 24)); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f)}`; };
-    const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
     fm.innerHTML = `<div class="fr">
       <div class="pk-text fr-text">
         <h3 class="pk-name fr-t"></h3>
         <p class="pk-meta fr-role"></p>
-        <a class="go" id="fr-watch" target="_blank" rel="noopener">Watch it ${ext}</a>
+        <a class="go" id="fr-watch" target="_blank" rel="noopener">Watch it</a>
         ${SM.steps("film")}
       </div>
       <div class="fr-mon">
         <div class="fr-screen" aria-hidden="true">${F.map((f, i) => `<span class="fr-frame" data-i="${i}"><img src="${f.img[0]}" width="${f.img[1]}" height="${f.img[2]}" alt="" loading="lazy"></span>`).join("")}</div>
-        <p class="fr-tc" aria-hidden="true"><b class="tc"></b><span>of ${tcs(total)}</span></p>
+        <p class="fr-tc" aria-hidden="true"><b class="tc"></b></p>
       </div>
       <div class="fr-tl">
-        <div class="tl-g" aria-hidden="true"><span></span><span>V1</span><span>A1</span></div>
         <div class="lanes">
           <div class="ruler" aria-hidden="true"></div>
           <div class="track" role="group" aria-label="The eleven films on a timeline. Arrow keys move the playhead from one to the next.">${F.map((f, i) => `<button class="clip" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" style="flex-grow:${secs[i]}" aria-label="${esc(f.t)}, ${f.d}">
@@ -239,12 +234,10 @@
       cur = i;
       const f = F[i];
       $(".fr-t", fm).textContent = f.t;
-      $(".fr-role", fm).textContent = `${f.role}, ${f.d} long`;
+      $(".fr-role", fm).textContent = `${f.role}, ${f.d}`;
       SM.setSteps(fm, i, n);
       const w = $("#fr-watch"); w.href = f.url; w.setAttribute("aria-label", `Watch it: ${f.t}, on Google Drive (opens in a new tab)`);   // the name starts with the words the link shows, so speaking them finds it
       clips.forEach((c, k) => { c.tabIndex = k === i ? 0 : -1; c.setAttribute("aria-current", String(k === i)); });
-      films.dataset.hint = i < n - 1 ? `Next: ${F[i + 1].t}` : `${f.t} is the last one.`;
-      if (SM.stop === films) SM.say();
     };
     /* the ruler, the clip names and the waveform follow the clips as laid out (short clips are stretched to stay
        tappable, so time runs a little faster through them) */
@@ -362,7 +355,6 @@
     };
     const A = DATA.products.filter((p) => FILMS[p.id]), N = A.length, stage = $(".stage", products);
     const list3 = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0];
-    const ext = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13"/></svg>`;
     const pauseIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10"/></svg>`, playIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2l9 5-9 5z"/></svg>`;
     let paused = false;
     /* the two longest recordings also come 720 wide, at about two thirds of the bytes, for a phone, which shows them no
@@ -542,12 +534,11 @@
           <div class="pk-text">
             <h3 class="pk-name">${esc(p.t)}</h3>
             <p class="pk-meta">${esc(p.year)}</p>
-            <p class="pk-tag">${esc(p.tag)}</p>
             <p class="say" id="say-${p.id}">${esc(f.say)}</p>
             <p class="a-role">${esc(p.role)}. ${esc(list3(p.stack.filter((t) => !p.role.toLowerCase().includes(t.toLowerCase()))))}.</p>
             <div class="acts">
               ${p.study ? `<a class="go" href="${p.study}">Read the case study</a>` : p.more ? `<button class="go cs" type="button" aria-expanded="false" aria-controls="say-${p.id}">Read more</button>` : ""}
-              ${p.href ? `<a class="go live" href="${p.href}" target="_blank" rel="noopener">${esc(p.cta)} ${ext}<span class="vh"> (opens a new tab)</span></a>` : ""}
+              ${p.href ? `<a class="go live" href="${p.href}" target="_blank" rel="noopener">${esc(p.cta)}<span class="vh"> (opens a new tab)</span></a>` : ""}
             </div>
             ${SM.steps("app")}
           </div>

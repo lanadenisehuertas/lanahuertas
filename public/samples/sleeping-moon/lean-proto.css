@@ -37,7 +37,7 @@
   .paged .steps, .paged .po-text .steps { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0; }
   .paged .steps .count { display: contents; }
   .paged .steps .tally { display: block; white-space: nowrap; }
-  .paged .steps .tally b { display: inline; font-weight: 400; color: var(--mark); }
+  .paged .steps .tally b { display: inline; font-weight: 400; color: var(--text); }
   .swiped .steps .tally b { display: none; }
   /* the arrows end the line, so here it is their right edge that lines up with the words */
   .pk-text .arws { margin: 0 -9px 0 0; }
@@ -68,23 +68,19 @@
    description, then the links in the world's gold. Products and About keep their first look, as Lana asked. */
 main > .stop:is(#products, #about) .go { font: italic 400 clamp(19px, calc(1.5 * var(--u)), 23px) / 1 "Redaction", Georgia, serif; letter-spacing: 0; }
 .rm-hint { font-family: var(--body); font-style: normal; letter-spacing: 0.02em; }
-/* the details under a name: who it was for and when, a step below the description */
-main > .stop:not(.products) .pk-meta { font-size: 15px; letter-spacing: 0.01em; color: color-mix(in srgb, var(--text) 72%, transparent); }
-main > .stop:not(.products) .steps .tally { font-size: 15px; color: color-mix(in srgb, var(--text) 72%, transparent); }
+/* a work's words are set like the label beside a picture in a gallery: the name, then who it was for and when, then one
+   sentence, the last two in the same size and colour and close together, so there is no small grey line between them */
+main > .stop:not(.products) .pk-meta { font-size: 17px; line-height: 1.5; }
+main > .stop:not(.products) .pk-meta + .say { margin-top: 0; }
+/* on a wide screen the arrows say enough: the packets, the pegs and the timeline show where you are. A phone writes it
+   out, with the word that says the room is swiped (above) */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) { .steps .tally { display: none; } .steps { gap: 0; } }
 /* the brands say what they are in one line; the list of what Lana made for each is on the brand's own page */
 #brands .pk-text > .a-role { display: none; }
 /* Contact's links are the same size as every other link */
 .talk .t-links .go { font-size: clamp(16px, calc(1.2 * var(--u)), 18px); }
-/* the foot speaks like the masthead: small upright Redaction. The hint about colouring the drawings is shown where there
-   are drawings to point at (the room and the moon); in the rooms of work the foot keeps only the way on to the next stop.
-   The hint is still read out to screen readers everywhere. */
-.nextstop { font: 400 16px/1 var(--lab); }
 .menu-btn { font: 400 18px/1 var(--lab); }
-/* the way on keeps to the right edge even when the hint beside it is only read out, not shown */
-.foot .nextstop { grid-column: -2; justify-self: end; }
-.past:not(.at-moon) .foot .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .foot .nextstop { font: 400 18px/1 var(--lab); color: var(--mark); }
   /* one size for every work's name and description on a phone (posters and films were already 28px and 16px) */
   #brands .pk-name { font-size: 28px; }
   #brands .r-board .say { font-size: 16px; }

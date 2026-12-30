@@ -180,7 +180,6 @@
       targets: $$(".door", board).map((d) => { const r = ($(".pic", d) || d).getBoundingClientRect(); return [(r.left + r.width / 2 - b.left) / cell, (r.top + r.height / 2 - b.top) / cell]; }) };
     last = "";
   };
-  const hint = { cast: "Scroll to raise the moon.", rise: "Keep scrolling. The work is just below." };
   const run = () => {
     const on = hero.classList.contains("rising") && !still();
     if (on !== hero.classList.contains("casting")) {
@@ -205,8 +204,6 @@
     incant.style.opacity = st ? "0" : (1 - sm(0, 0.22, p)).toFixed(3);
     // the stars of the sky are drawn in towards the circle while it is cast, and thrown back out when it breaks
     SM._fs = 1 - 0.05 * SM.smooth(s) + 0.05 * sm(0.3, 0.8, p) + 0.035 * Math.sin(Math.PI * sm(0.3, 0.9, p));
-    const h = s < 1 ? hint.cast : hint.rise;
-    if (p < 0.86 && !(st && t < 0.9) && hero.dataset.hint !== h) { hero.dataset.hint = h; if (SM.stop === hero) SM.say(); }
     const key = `${s.toFixed(4)}|${p.toFixed(4)}|${ptr ? ptr.map(Math.round).join() : ""}`;
     if (key !== last) { last = key; names(cast(ctx, W, H, geo, s, p, ptr), cell, geo.cx * cell); }
   };

@@ -85,7 +85,6 @@
      taken them, and back out if you scroll back. Quiet mode and phones start risen. */
   const COLUMN = matchMedia("(max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px)");
   const moonEl = $("#moonpic"), prelude = $("#prelude"), horizon = $(".horizon", board);
-  const hint = { rest: hero.dataset.hint, rising: "Scroll to raise the moon." };
   let rising = false, risen = false, entered = false, rq = 0;
   const enterDoors = () => {
     if (entered) return;
@@ -104,8 +103,6 @@
     if (r === risen) return;
     risen = r;
     hero.classList.toggle("risen", r);
-    hero.dataset.hint = r ? hint.rest : hint.rising;
-    if (SM.stop === hero) SM.say();
     if (r) enterDoors();
   };
   const drawnIn = [$(".chart", board), $(".name", board), ...doors.map((d) => $(".label", d))].filter(Boolean);
@@ -133,7 +130,6 @@
   const setRising = () => {
     rising = !COLUMN.matches;
     hero.classList.toggle("rising", rising);
-    if (rising && !risen) { hero.dataset.hint = hint.rising; if (SM.stop === hero) SM.say(); }
     if (!rising) { moonEl.style.transform = horizon.style.transform = prelude.style.transform = prelude.style.opacity = ""; board.style.removeProperty("--rp"); setRisen(true); doors.forEach((d) => SM.bitmap(d).to("show", 1, 0)); }
     else rise();
   };
