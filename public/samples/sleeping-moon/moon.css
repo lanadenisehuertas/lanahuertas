@@ -55,11 +55,15 @@ body { color: var(--text); font: 17px/1.55 var(--body); overflow-x: hidden; -web
 
 /* ---------- one sky behind every stop, the first screen's own night: black, with lilac pixel stars. Only the
    contact stop changes it: first light comes up the window with the stop's top edge, its edge cut in big pixels,
-   as far as you have scrolled (moon.js) ---------- */
+   as far as you have scrolled. It lies in the page, just over the sky and behind every stop (moon.js) ---------- */
 .sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .sky > i { position: absolute; inset: 0; }
 .sky .night { background: #000; }
-.sky .dawn { bottom: auto; height: 100%; visibility: hidden; transform: translate3d(0, 100vh, 0); will-change: transform;
+/* the bed takes no room: its box starts a ridge's height above the stop, so the stop itself is all dawn, and the light in
+   it sticks to the window once it fills it */
+.dawn-bed { --ridge: 0px; --long: 100vh; position: relative; z-index: -1; height: 0; pointer-events: none; }
+.dawn-bed > i { position: absolute; inset: calc(-1 * var(--ridge)) 0 auto; height: calc(var(--long) + var(--ridge)); }
+.dawn-bed .dawn { position: sticky; top: calc(-1 * var(--ridge)); display: block; height: calc(100vh + var(--ridge)); max-height: 100%; will-change: transform;
   background: radial-gradient(60% 46% at 50% 92%, #fff4dc 0%, #fbe1d4 30%, transparent 62%), linear-gradient(#cdb6ea 0%, #e6c4dc 38%, #f5d7d6 70%, #f7e3d9 100%); }
 .sky .field b { position: absolute; width: 2px; height: 2px; background: #b9a2ff; }
 .sky .field b.big { width: 3px; height: 3px; }
