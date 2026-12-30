@@ -28,6 +28,8 @@
 .issue b { font-weight: 400; }
 .t-in { display: none; }
 .in-intro .issue { visibility: hidden; }
+/* the room fills the whole screen: the dark ground behind the masthead waits for the moon with the rest */
+.in-intro .mast::before { opacity: 0; }
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
   .in-intro .t-in { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
   .t-in:hover { color: var(--mark); }
