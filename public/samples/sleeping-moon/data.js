@@ -1189,8 +1189,8 @@ const DATA = {
     "Leaflet",
     "Android widget"
    ],
-   "href": "https://us-here-blond.vercel.app/#peek",
-   "cta": "Open the preview",
+   "href": "https://ushere.vercel.app",
+   "cta": "Visit the live site",
    "shots": [
     [
      "/work/us-here/today.webp",

@@ -34,7 +34,11 @@
     // (a link further down, a reload, the back button) may open on the moon's stop, so its pictures are waited for too
     // (not those that wait to be scrolled near, which would hold the veil until its five seconds are up)
     const top = SM.roomReady && location.hash.length < 2 && performance.getEntriesByType?.("navigation")[0]?.type === "navigate";
+    if (!top) { SM.release(); $$("#moon .pic").forEach((p) => SM.bitmap(p)?.hold()); }
     $$(top ? ".room-intro img" : ".room-intro img, #moon img").filter((im) => im.loading !== "lazy").forEach((im) => jobs.push(im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); })));
+    // the pictures the room can open without are fetched after all that. A visit that does not start in the room may open
+    // on them, so there they are asked for now, and waited for
+    if (top) Promise.all(jobs.map((j) => j.catch(() => {}))).then(() => SM.release());
     let got = 0, shown = 0, t0 = performance.now(), gone = false, lastF = -1, last = 0;
     jobs.forEach((j) => j.then(() => got++, () => got++));
     const step = (now) => {
