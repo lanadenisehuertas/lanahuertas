@@ -24,22 +24,15 @@
    not drawn over it. The page opens with .in-intro on the body, so the first paint is already clear; room-proto.js
    takes it off once the room is done, or when the page is opened further down */
 .in-intro :is(#sub, .foot > p:not(.live)) { visibility: hidden; }
-/* while the room is open the masthead says whose it is, and keeps Contact and the CV within reach: the route that
-   carries them later is not shown yet. Past the room the almanac's own title comes back */
+/* while the room is open nothing is written over it: the name waits for the moon. The masthead only keeps Contact and
+   the CV within reach, as the route that carries them later is not shown yet */
 .issue b { font-weight: 400; }
-.issue .who, .issue .role, .t-in { display: none; }
-.in-intro .issue .who { display: inline; font: 400 26px/1 "Redaction", Georgia, serif; color: var(--text); }
-.in-intro .issue .alm { display: none; }
-/* the job, close under the name, so the two read as one line of introduction */
-.in-intro .issue { position: relative; line-height: 1; }
-.in-intro .issue .role { display: block; position: absolute; left: 0; top: 100%; white-space: nowrap; font: 400 17px/1.3 var(--body); color: var(--text); }
+.t-in { display: none; }
+.in-intro .issue { visibility: hidden; }
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
   .in-intro .t-in { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
   .t-in:hover { color: var(--mark); }
-  /* the route is not shown yet, so the name stands in its place, over the window, like the title of the picture */
   .in-intro .centre { display: none; }
-  .in-intro .issue { grid-column: 2; }
-  .in-intro .issue .role { left: 50%; translate: -50% 0; }
   /* the room fills the window to its lower edge */
   .in-intro .foot { visibility: hidden; }
   .in-intro .tools { grid-column: 3; grid-row: 1; }
