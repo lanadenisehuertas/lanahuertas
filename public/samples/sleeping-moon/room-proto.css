@@ -17,13 +17,12 @@
 /* the moon's board no longer opens with its own title, and the phone's separate spell stage is not needed */
 .has-study .hero.rising .prelude { display: none; }
 .has-study .cast-ph { display: none !important; }
-/* while the room shows the name and the role, the masthead does not repeat the role */
-/* (quiet mode keeps the room, as it keeps every scroll-driven scene) */
-.in-room #sub { visibility: hidden; }
-/* the room is its own opening: while any of it shows, the masthead's title and role and the foot's place and year are
+/* the role is never written in the masthead: it only flashed there between the room and the moon */
+#sub { visibility: hidden; }
+/* the room is its own opening: while any of it shows, the masthead's title and the foot's place and year are
    not drawn over it. The page opens with .in-intro on the body, so the first paint is already clear; room-proto.js
    takes it off once the room is done, or when the page is opened further down */
-.in-intro :is(#sub, .foot > p:not(.live)) { visibility: hidden; }
+.in-intro .foot > p:not(.live) { visibility: hidden; }
 /* while the room is open nothing is written over it: the name waits for the moon. The masthead only keeps Contact and
    the CV within reach, as the route that carries them later is not shown yet */
 .issue b { font-weight: 400; }
