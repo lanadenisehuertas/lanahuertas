@@ -61,6 +61,12 @@
    letters never take the pointer themselves (their line does, which is what the hover effects ask for), and only
    2D transforms are used while they are written, since a 3D one would give every letter a layer of its own */
 .fx .ch { pointer-events: none; }
+/* a word written whole keeps the light it takes under the pointer (words-proto.css), which comes and goes at its own pace.
+   Its shadow is left out: that one changes as the word is written, and a fade started again at every step of the writing
+   restyled the word for half a second after each. With no pointer nothing on a letter fades by itself */
+.fx .wd.ch { white-space: nowrap; transition: color 420ms linear, translate 420ms var(--enter); }
+.fx .wd.ch:is(.w1, .w2) { transition-duration: 120ms; }
+@media (hover: none) { .fx .ch, .fx .wd, .fx .wd.ch { transition: none; } }
 .fx .ch:not(.d):not(.z), .fx-odo .ch { position: relative; }
 .fx .ch.d:not(.od) { transform: none !important; clip-path: none !important; }
 .fx .ch.d::before, .fx .ch.d:not(.rn)::after { content: none; }

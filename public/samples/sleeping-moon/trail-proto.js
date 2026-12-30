@@ -52,7 +52,11 @@
     size(); recolour();
   };
   // each stop that is reached gives the motes its own colours
-  SM.onStop?.(recolour);
+  // (asked in the read pass of the page's next frame: as the stop changes, its classes have just been written, and asking
+  // for a colour there styled the whole page on the spot)
+  let due = false;
+  SM.onStop?.(() => { due = true; SM.wake(); });
+  SM.measure(() => { if (due) { due = false; recolour(); } });
 
   /* the pool: kind 0 soft dot, 1 four-point glint, 2 bitmap glyph, 3 the big flash of a click */
   const N = 700, P = Array.from({ length: N }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 0, s: 1, k: 0, g: 0, c: 0, ph: 0 }));

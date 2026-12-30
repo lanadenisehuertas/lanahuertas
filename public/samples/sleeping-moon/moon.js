@@ -230,7 +230,13 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       this.phase = pic.dataset.phase ? +pic.dataset.phase : 1;   // a moon's lit part: 1 full, 0.5 half, 0 new
       this.timers = {};
       all.add(this);
-      if (this.full) { this.full._bmOf = pic._bmOf = this; watch(this); }
+      if (this.full) {
+        this.full._bmOf = pic._bmOf = this; watch(this);
+        // a picture the page can open without (data-hold: its address, with an empty drawing standing in for it) is let go
+        // of from the start, and fetched once everything the page opens with has come (released, below)
+        const h = this.full.dataset.hold;
+        if (h) { this.held = true; this.full._kept = { src: h, srcset: null, sizes: null, cur: new URL(h, document.baseURI).href }; }
+      }
     }
     /** the image's size and place in the picture: kept by the size observer (sizes, below), read only if it has not
         yet said */
@@ -241,12 +247,14 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       if (this.loading) return this.loading;
       // a picture that let go of its image (letGo) takes it back first; its copy is then read from the file the page had
       // chosen for it, without waiting for the page's own image to come back
-      const back = this.hold();
-      const srcs = [this.full.getAttribute("src")]; if (this.pic.dataset.alt) srcs.push(this.pic.dataset.alt);
       // a picture in a stop far down the page waits until that stop is within a screen of the window before it fetches
       // its image, so the first screens are not slowed by rooms nobody has reached yet
       // (a load the picture let go of while it was under way, letGo, puts nothing back: its images are closed at once)
-      const p = this.loading = Promise.race([nearOnce(this.pic), comingUp(this)]).then(() => Promise.all(srcs.map((s, k) => (k ? loadImage(s, null) : back ? loadImage(back, null) : loadImage(s, this.full))))).then((ims) => {
+      const p = this.loading = Promise.race([nearOnce(this.pic), comingUp(this)]).then(() => (this.held ? released : null)).then(() => {
+        if (this.loading !== p) return [];
+        const back = this.hold(), srcs = [this.full.getAttribute("src")]; if (this.pic.dataset.alt) srcs.push(this.pic.dataset.alt);
+        return Promise.all(srcs.map((s, k) => (k ? loadImage(s, null) : back ? loadImage(back, null) : loadImage(s, this.full))));
+      }).then((ims) => {
         if (this.loading !== p) { ims.forEach((im) => im.close && im.close()); return; }
         this.imgs = ims; this.pic.classList.remove("plain"); return buildSoon(this);
       });
@@ -861,6 +869,8 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   let parsed = document.readyState !== "loading";
   if (!parsed) document.addEventListener("DOMContentLoaded", () => { parsed = true; kick(); }, { once: true });
   const kick = () => { if (!frameReq && parsed) frameReq = requestAnimationFrame(frameLoop); };
+  /** whether the page's own frame is still to come: a loop of a room's own then leaves the writing to it */
+  const framing = () => frameReq !== 0;
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });   // a reader back from another tab: films take up again
   /** move the page to y: glides when it can; instant jumps at once */
   const glide = (y, instant) => {
@@ -1542,6 +1552,9 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
      ink glinting among them. The stop's numeral and name stand in it for a moment, you are moved there, and the iris
      opens again from the middle, its edge breaking up the same way. The cells are fixed to the window and each loose
      cell has its own fixed chance, so the edge steps outward without flickering.
+     Moved there, the page has a whole stop to draw at once, which can hold a phone for half a second. The iris waits
+     closed until that is done (drawnIn), so it opens on a finished stop and no step of it is lost. A phone's iris is
+     also quicker: there the wait was most of the time a tap took.
      travel(id, { x, y }, { onJump }) resolves when the iris has opened. Quiet mode jumps at once. */
   let iris = null;
   document.fonts?.load("64px Redaction").catch(() => {});
@@ -1603,16 +1616,24 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       c.globalCompositeOperation = "source-over"; c.fillStyle = ink;
       for (let i = 0; i < glints.length; i += 2) fill(glints[i], glints[i], glints[i + 1]);
     };
+    // (its clock starts at its first frame, and one long frame moves it on by three ordinary ones at the most)
     const run = (t, ms, closing) => new Promise((done) => {
-      const t0 = performance.now();
-      const step = (now) => { const q = Math.min(1, (now - t0) / ms); paint(t, ease(q) * 1.001, closing); q < 1 ? requestAnimationFrame(step) : done(); };
+      let gone = 0, was = 0;
+      const step = (now) => { gone += was ? Math.min(50, now - was) : 0; was = now; const q = Math.min(1, gone / ms); paint(t, ease(q) * 1.001, closing); q < 1 ? requestAnimationFrame(step) : done(); };
       requestAnimationFrame(step);
+    });
+    // a frame that came on time, after the first two, says the stop is drawn; it is never waited for longer than four
+    // tenths of a second
+    const drawnIn = () => new Promise((done) => {
+      let was = 0, n = 0, t0 = 0;
+      const look = (now) => { t0 = t0 || now; const good = n++ > 1 && now - was < 34; was = now; good || now - t0 > 400 ? done() : requestAnimationFrame(look); };
+      requestAnimationFrame(look);
     });
     iris.classList.add("on");
     const ox = from?.x ?? W / 2, oy = from?.y ?? H / 2;
-    return run(order(ox, oy), opts.closeMs || 340, true)
-      .then(() => new Promise((r) => { jump(); setTimeout(r, 60); }))
-      .then(() => run(order(W / 2, H / 2), 300, false))
+    return run(order(ox, oy), opts.closeMs || (lean() ? 230 : 340), true)
+      .then(() => { jump(); return drawnIn(); })
+      .then(() => run(order(W / 2, H / 2), lean() ? 230 : 300, false))
       .then(() => { iris.classList.remove("on"); c.clearRect(0, 0, iris.width, iris.height); travelling = false; });
   };
   if (route) route.addEventListener("click", (e) => {
@@ -1766,7 +1787,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       // moved by the visitor (a swipe, an arrow, a star, a key): the rooms stop saying they can be swiped
       document.documentElement.classList.add("swiped");
       if (instant) { pg.q = t; kick(); requestAnimationFrame(() => requestAnimationFrame(kick)); return; }   // a second look, so the bands take the new world's colours
-      dur = Math.min(1200, 620 + 160 * Math.max(0, Math.abs(t - from) - 1));
+      dur = lean() ? Math.min(800, 430 + 110 * Math.max(0, Math.abs(t - from) - 1)) : Math.min(1200, 620 + 160 * Math.max(0, Math.abs(t - from) - 1));
       raf = requestAnimationFrame(step);
     };
     pg.at = () => Math.round(pg.t - rest);
@@ -1816,6 +1837,8 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /* the same, but never in the middle of a scroll: a piece of this work can take longer than a frame on a slow phone, so
      it waits for the page to come to rest, two seconds at the most */
   const whenCalm = (fn, tries = 0) => whenIdle(() => (scrolling() && tries < 8 ? setTimeout(() => whenCalm(fn, tries + 1), 250) : fn()));
+  /* and for work that only makes ready what is still far off: it waits for as long as the page keeps moving */
+  const whenStill = (fn) => whenIdle(() => (scrolling() ? setTimeout(whenStill, 300, fn) : fn()));
   const afterOpen = (fn) => waiting.push(fn);
   /* the page is open once the loading veil has lifted, not when its files have loaded: started at the load event, the
      work below (About and Contact among it) ran under the veil and held it down for seconds on a slow phone */
@@ -1824,6 +1847,10 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     const o = new MutationObserver(() => { if (!veiled()) { o.disconnect(); r(); } });
     o.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   });
+  /* what the page opens with has come (magic-proto.js says so): the line is free for the pictures that were held */
+  let release = () => {};
+  const released = new Promise((r) => { release = r; });
+  opened.then(release);
   opened.then(() => { atTop = scrollY < VH / 2; });
   listeners.push((stop) => { if (stop && !stop.classList.contains("hero")) wentOn(); });
   const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
@@ -1860,5 +1887,5 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, pen, wake: kick, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, cutScene, readyPics, scrolling, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, pen, wake: kick, framing, release, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, whenStill, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, cutScene, readyPics, scrolling, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

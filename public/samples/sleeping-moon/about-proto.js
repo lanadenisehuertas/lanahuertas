@@ -56,7 +56,9 @@
      whose number changed. Quiet mode sets every letter whole. */
   // the lines are split into letters only once About is within a screen of the window: splitting them all as the page
   // opened made thousands of letters at once and held a phone's first seconds (the letters start whole, so nothing shows)
-  when(() => $(".me-roles") && $(".yrs .yr-n"), () => SM.whenNear($("#about"), () => {
+  // (or, sooner, in a quiet moment once the whole page stands: a reader who gets there later then finds it done)
+  const once = (fn) => { let done = false; const go = () => { if (!done) { done = true; fn(); } }; SM.whenNear($("#about"), go); SM.built.then(() => SM.whenStill(go)); };
+  when(() => $(".me-roles") && $(".yrs .yr-n"), () => once(() => {
     // moon phases and plain stars only: some runes are used as hate symbols, so none are drawn
     const RUNES = ["☾", "☽", "✶", "✧", "⋆", "◐", "◑", "◇", "✦", "○", "◒", "◓"];
     // each title's key word, the one that catches the light as it lands
@@ -71,11 +73,15 @@
 
     /** split a line into words and letters once (inline marks such as a strong line are kept round their letters); a
         hidden copy keeps the words whole for screen readers, and the letters are left out of the reading */
+    const WHOLE = new Set(["type", "ink"]);
     const splitFx = (el, mode, keys = []) => {
       const words = (text) => text.split(/(\s+)/).map((w) => {
         if (!w) return "";
         if (/^\s+$/.test(w)) return " ";
         const cs = [...w], m = cs.length, em = keys.includes(bare(w)) ? " em" : "";
+        // the small lines are written a word at a time: a word is one element, so a page of them is hundreds of elements
+        // and not thousands, and a line in the middle of being written restyles a few words and not every letter
+        if (WHOLE.has(mode)) return `<span class="wd ch d" data-n="${m}">${esc(w)}</span>`;
         return `<span class="wd${em}" style="white-space:nowrap">` + cs.map((c, j) =>
           `<span class="ch d" data-c="${esc(c)}" style="--i:${j};--j:${(j - (m - 1) / 2).toFixed(1)};--s:${rnd() < 0.5 ? -1 : 1}">${esc(c)}</span>`).join("") + "</span>";
       }).join("");
@@ -111,6 +117,12 @@
       if (o.word) {
         const ws = el._wd, m = ws.length;
         ws.forEach((wd, k) => $$(".ch", wd).forEach((c) => { c._a = m > 1 ? (k / (m - 1)) * (1 - w) : 0; c._w = w; }));
+      } else if (WHOLE.has(mode)) {
+        // a word begins where its first letter would and is whole where its last one would be, so the line runs at the
+        // pace it had
+        let i = 0;
+        const last = ch.reduce((k, c) => k + +c.dataset.n, 0) - 1;
+        ch.forEach((c) => { const m = +c.dataset.n; c._a = last > 0 ? (i / last) * (1 - w) : 0; c._w = w + (last > 0 ? ((m - 1) / last) * (1 - w) : 0); i += m; });
       } else ch.forEach((c, i) => { c._a = n > 1 ? (i / (n - 1)) * (1 - w) : 0; c._w = w; });
       ch.forEach((c) => { c._r = (rnd() * RUNES.length) | 0; });
       items.push({ el, mode, hold: !!o.hold, anc: o.anc || null, span: o.span ?? 0.33, lag: o.lag || 0, spark: !!o.spark,
@@ -141,6 +153,7 @@
         if (!parts.length) { rec.items = made; SM.wake(); }
       };
       rec.build = () => { while (parts.length) one(); };
+      rec.part = () => { if (parts.length) one(); return parts.length; };
       rec.soon = () => {
         if (rec.going) return;
         rec.going = true;
@@ -228,6 +241,7 @@
         for (const it of yr.items) { it.off = it.el.getBoundingClientRect().top - t; it.in = yr.in + it.off; it.top = yr.top + it.off; it.P = null; it.raw = false; }
       }
     };
+    SM.built.then(() => years.reduce((p, yr) => p.then(() => new Promise((r) => { const part = () => (yr.part() ? SM.whenStill(part) : r()); SM.whenStill(part); })), Promise.resolve()));
     document.fonts?.addEventListener("loadingdone", () => { dirty = true; });
 
     // stardust for the key words as they land, thrown from the next read pass
@@ -237,14 +251,16 @@
     const Q = 24;
     /* the words follow the scroll with a little give, so a notch of a wheel brings the letters in over several frames
        and not all in one. The give has a loop of its own, which only sets letters: waking the page's loop (SM.wake)
-       would run every room's motion again for as long as the letters settle. A finger moves the page a little every
+       would run every room's motion again for as long as the letters settle. In a frame the page's loop is about to run
+       in, this one stands aside: that loop sets the letters itself, after everything has been read, and letters set
+       before it would have the browser lay the page out twice in the one frame. A finger moves the page a little every
        frame as it is, so there the words follow it directly; a jump, or motion turned off, is followed at once */
     let ey = null, et = 0, own = 0;
     const eased = () => {
       const y = SM.y, now = performance.now(), dt = Math.min(48, Math.max(8, now - et)); et = now;
       if (ey === null || SM.quiet() || SM.lean() || Math.abs(y - ey) > 1.2 * SM.vh) return (ey = y);
       ey += (y - ey) * (1 - Math.exp(-dt / 60));
-      if (Math.abs(y - ey) < 2) ey = y; else if (!own) own = requestAnimationFrame(() => { own = 0; run(); });
+      if (Math.abs(y - ey) < 2) ey = y; else if (!own) own = requestAnimationFrame(() => { own = 0; if (!SM.framing()) run(); });
       return ey;
     };
     const run = () => {
@@ -557,10 +573,18 @@
     // (while About itself is far from the window the board is not asked: the browser skips the whole stop then, and the
     // question alone would make it lay it out)
     const room = tb.closest("main > section");
+    // (both are kept from the last time the page changed size, as places in the page, and only moved with the scroll)
+    let kept = null;
     const boardAt = () => {
       if (room && !SM.where(room).near) return { w: { near: false }, pics: null };
-      const w = SM.where(tb);
-      return { w, pics: w.near && !SM.HOVER ? bms.map((b) => b.pic.getBoundingClientRect()) : null };
+      const y = SM.y, vh = SM.vh;
+      if (!kept || kept.gen !== SM.placedGen || kept.vw !== SM.vw) {
+        const r = tb.getBoundingClientRect();
+        kept = { gen: SM.placedGen, vw: SM.vw, top: r.top + y, h: r.height, pics: null };
+      }
+      const top = kept.top - y, w = { top, vh, near: top + kept.h > -vh && top < vh * 2 };
+      if (w.near && !SM.HOVER && !kept.pics) kept.pics = bms.map((b) => { const r = b.pic.getBoundingClientRect(); return { top: r.top + y, height: r.height }; });
+      return { w, pics: w.near && !SM.HOVER ? kept.pics.map((p) => ({ top: p.top - y, height: p.height })) : null };
     };
     let boardRead = null;
     SM.measure(() => { boardRead = boardAt(); });

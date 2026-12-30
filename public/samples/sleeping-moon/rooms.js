@@ -276,7 +276,9 @@
       const q = pg.on ? pg.q : Math.min(n - 0.0001, Math.max(0, -w.top / (STEP * w.vh)));
       const base = Math.floor(q), frac = q - base, g = seg[base];
       head.style.transform = `translate3d(${(g.x0 + frac * (g.x1 - g.x0) - 1).toFixed(1)}px, 0, 0)`;
-      tc.textContent = tcs(starts[base] + frac * secs[base]);
+      // (the same piece of text is given new figures; a new one each frame would be taken out and put into the page)
+      const now = tcs(starts[base] + frac * secs[base]);
+      if (tc.firstChild) { if (tc.firstChild.data !== now) tc.firstChild.data = now; } else tc.textContent = now;
       // the monitor: this film's frame, pushing in as it runs; near the end of its step the next one blooms in over it in
       // moonlight cells (SM.bloom), over about a fifth of a screen. Only that one steps through its stages: the rest are
       // under it or not there

@@ -211,12 +211,13 @@
   mine.forEach((m) => list.push({ ...m, mine: true }));
   list.forEach((v) => zones[zoneOf(v.x)].append(starEl(v)));
   // the night's own stars, small and pale, are still out among them, and fade as the sun comes up (the scrub below
-  // turns --night down); they are only sky, so a click passes through them to the field
+  // turns them down); they are only sky, so a click passes through them to the field
   zones.forEach((z, k) => {
     let h = 7 + k * 31;
     const r = () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
     for (let n = 0; n < 9; n++) z.insertAdjacentHTML("afterbegin", `<i class="vs-dust${n % 3 ? "" : " big"}" style="left:${(4 + r() * 92).toFixed(1)}%;top:${(4 + r() * 92).toFixed(1)}%"></i>`);
   });
+  const dusts = $$(".vs-dust", end);
   // the visitors' stars, from the guestbook; while it cannot be reached only Lana's is shown
   // it is asked for only once the last stop is within a screen of the window, so a visit that never gets there asks nothing
   SM.whenNear(end, () => {
@@ -280,11 +281,13 @@
     const top = skyAt(), vh = SM.vh;
     if (top > vh * 2 || top < -vh * 2) return;
     // they come out as their field of sky rises from the foot of the window to its upper half
+    // (one that has not changed is not written again)
     const p = (vh * 0.95 - top) / (vh * 0.6), stars = $$(".vs-star", boxEl), n = stars.length;
     stars.forEach((s, i) => {
       const k = list.indexOf(s._v), o = clamp((p * 1.15 - (k / n) * 0.95) / 0.1);
       const tw = o < 1 ? 1 : 0.8 + 0.2 * Math.sin(SM.y / 70 + i * 1.7);
-      s.style.setProperty("--o", (o * tw).toFixed(3));
+      const O = (o * tw).toFixed(2);
+      if (s._o !== O) { s._o = O; s.style.setProperty("--o", O); }
     });
   });
 
@@ -550,7 +553,7 @@
     const off = px((1 - v) * (drawn.sh - 1) * drawn.cell);
     if (off !== sunAt) { sunAt = off; sunC.style.transform = `translate3d(0, ${off}px, 0)`; }
     const nt = (1 - 0.7 * v).toFixed(2);
-    if (nt !== nightAt) { nightAt = nt; boxEl.style.setProperty("--night", nt); }
+    if (nt !== nightAt) { nightAt = nt; dusts.forEach((d) => (d.style.opacity = nt)); }
     // the six come down onto their steps one after another, the two nearest the sun first
     drawn.order.forEach((i, n) => {
       const o = SM.smooth(clamp(v * 1.7 - n * 0.12)), d = -px((1 - o) * 4 * drawn.cell);
