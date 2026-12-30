@@ -88,12 +88,28 @@ const SM = (() => {
      (currentSrc), so a smaller copy is not followed by the full-size file. */
   // (a lazy image in a hidden box never loads, so the wait is cut off after a moment and the file fetched anyway)
   const settled = (el) => (!el || el.complete ? Promise.resolve() : new Promise((r) => { el.addEventListener("load", r, { once: true }); el.addEventListener("error", r, { once: true }); setTimeout(r, 2500); }));
-  const decode = (url) => fetch(url, { cache: "force-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b)).then((bmp) => {
-    const k = Math.min(1, 440 / Math.max(bmp.width, bmp.height));
-    if (k >= 1) return bmp;
-    return createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" })
-      .then((small) => { bmp.close(); return small; }, () => bmp);
-  });
+  /* A file is read once and kept as it came, compressed: in Safari's engine the page's memory grows a little with every
+     read and does not come back down, and pictures let go and wake again on every pass. The oldest files are dropped past
+     16MB. This makes the function, which stands alone, as the worker below is given its text */
+  const decoder = () => {
+    const files = new Map(); let held = 0;
+    const read = (url) => {
+      const had = files.get(url);
+      if (had) return Promise.resolve(had);
+      return fetch(url, { cache: "force-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => {
+        if (!files.has(url)) { files.set(url, b); held += b.size; }
+        for (const [u, f] of files) { if (held <= 16e6) break; files.delete(u); held -= f.size; }
+        return b;
+      });
+    };
+    return (url) => read(url).then((b) => createImageBitmap(b)).then((bmp) => {
+      const k = Math.min(1, 440 / Math.max(bmp.width, bmp.height));
+      if (k >= 1) return bmp;
+      return createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" })
+        .then((small) => { bmp.close(); return small; }, () => bmp);
+    });
+  };
+  const decode = decoder();
   /* All of it is done in a worker where there is one: only the decoding leaves the main thread by itself, and making a
      big picture small stayed on it, some 30ms or more a picture in the middle of a scroll. A worker that cannot start, or
      that fails on a picture, leaves that picture to the page */
@@ -101,7 +117,7 @@ const SM = (() => {
   const answers = new Map();
   try {
     if (window.Worker && window.createImageBitmap && window.fetch) {
-      const at = URL.createObjectURL(new Blob([`const decode = ${decode};
+      const at = URL.createObjectURL(new Blob([`const decode = (${decoder})();
 onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id, bmp }, [bmp]), () => postMessage({ id: e.data.id }));`], { type: "text/javascript" }));
       worker = new Worker(at);
       worker.onmessage = (e) => { const a = answers.get(e.data.id); answers.delete(e.data.id); if (a) a(e.data.bmp); else e.data.bmp?.close(); };
