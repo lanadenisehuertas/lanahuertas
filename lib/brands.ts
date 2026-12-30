@@ -36,7 +36,7 @@ export type Brand = {
 type BrandCopy = Omit<Brand, "set" | "featured">;
 
 const ACM = "FEU Tech ACM";
-const SCC = "FEU Tech SCC";
+const SCC = "FEU Institute of Technology Student Coordinating Council";
 
 const COPY: BrandCopy[] = [
   {
@@ -154,7 +154,7 @@ const COPY: BrandCopy[] = [
     tagline: "Woven colour for a national convention.",
     brief:
       "A national convention of campus student advisers in Baguio. One border drawn from Filipino woven textiles carries the DP frames, the speaker line-up, announcements and slide template, and the Teachers Camp house rules.",
-    roles: ["Event branding", "Templates", "DP frames"],
+    roles: ["Templates", "DP frames"],
     tools: ["Illustrator", "Photoshop"],
     accent: "#f07c1f",
     feature: ["all-speakers", "btc-house-rules", "dp-frame-2-1"],
@@ -212,7 +212,7 @@ export const backdropSrc = (slug: string) => `/art/backdrops/${slug}.webp`;
 
 export type Poster = { id: string; title: string; meta: string; img: ProjectImage };
 
-const SCC_FULL = "FEU Tech SCC";
+const SCC_FULL = "FEU Institute of Technology Student Coordinating Council";
 const more = (id: string, i = 0) => {
   const img = moreAssets[id]?.[i];
   if (!img) throw new Error(`posters: no image ${i} for "${id}" in brand-assets.ts`);

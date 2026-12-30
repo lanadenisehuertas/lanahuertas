@@ -7,14 +7,18 @@ main { --wg: var(--mark, #fff1c9); }
 /* (a letter is positioned only while something is laid over it, the decode's glyph here and About's writing in
    about-proto.css: a positioned element is a layer of its own, and a page of positioned letters makes every hit test
    of the pointer slow) */
-.wl .ch { display: inline-block; transition: color 140ms linear; pointer-events: none; }
+.wl .ch { display: inline-block; transition: color 240ms ease-out; pointer-events: none; }
 .wl .ch.rn { position: relative; }
 .wl .ch.wk { font-family: var(--display-awake); color: var(--wg); }
 .wl.focus-lit .ch { font-family: var(--display-awake); color: var(--wg); }
 
-/* the decode: a letter shows a glyph on top of itself while it is still being spelled; its own width never changes */
-.wl .ch.rn { color: transparent; }
-.wl .ch.rn::after { content: attr(data-g); position: absolute; left: 50%; top: 0; translate: -50% 0; color: var(--wg); font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", var(--body); font-style: normal; }
+/* the decode: each letter in turn fades into a glyph and back; its own width never changes */
+.wl .ch.rn { animation: dec 380ms ease-in-out var(--d, 0ms) both; }
+.pl-title.cast .ch.rn { animation: cast 520ms var(--rise) calc(var(--i) * 38ms) both, dec 380ms ease-in-out var(--d, 0ms) both; }
+.wl .ch.rn::after { content: attr(data-g); position: absolute; left: 50%; top: 0; translate: -50% 0; opacity: 0; color: var(--wg); -webkit-text-fill-color: var(--wg); font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", var(--body); font-style: normal;
+  animation: dec-g 380ms ease-in-out var(--d, 0ms) both; }
+@keyframes dec { 0%, 100% { -webkit-text-fill-color: currentColor; } 35%, 60% { -webkit-text-fill-color: transparent; } }
+@keyframes dec-g { 0%, 100% { opacity: 0; } 35%, 60% { opacity: 1; } }
 
 /* body lines: the word under the pointer glows and its neighbours a little */
 .wd { display: inline-block; transition: color 420ms linear, text-shadow 420ms linear, translate 420ms var(--enter); }

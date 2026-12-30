@@ -349,9 +349,9 @@
             ${SM.steps("brand")}
           </div>
           <div class="s-row">
-            <button class="pk-card" type="button" style="${kvBox};aspect-ratio:${kw} / ${kh}" aria-label="Open the ${esc(b.name)} key visual large">
+            <button class="pk-card" type="button" style="${kvBox};aspect-ratio:${kw} / ${kh}" aria-label="Open the ${esc(b.name)} ${b.job ? "picture" : "key visual"} large">
               <span class="pk-in">
-                <span class="pk-win pic box" data-kind="photo" data-enter="manual" data-still data-wake data-cell="1.4" data-bloom="0.5 0.96"><img class="full" loading="lazy" src="${kvs}" width="${kw}" height="${kh}" alt="${esc(b.name)}, the key visual"></span>
+                <span class="pk-win pic box" data-kind="photo" data-enter="manual" data-still data-wake data-cell="1.4" data-bloom="0.5 0.96"><img class="full" loading="lazy" src="${kvs}" width="${kw}" height="${kh}" alt="${esc(b.name)}${b.job ? "" : ", the key visual"}"></span>
               </span>
             </button>
             ${row}

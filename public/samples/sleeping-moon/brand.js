@@ -46,8 +46,8 @@
         ${b.href ? `<a class="go" href="${b.href}" target="_blank" rel="noopener">See the campaign post<span class="vh"> (opens a new tab)</span></a>` : ""}
       </div>
       <div class="b-work">
-        <button class="kv" type="button" id="kv" style="--a:${(kW / kH).toFixed(4)}" aria-label="Open the ${esc(b.name)} key visual large">
-          <span class="pic" data-kind="photo" data-main><img class="full" src="${kSrc}" srcset="${srcsetOf(kSrc, kW)}" sizes="${kvSizes(kW / kH, 48)}" width="${kW}" height="${kH}" alt="${esc(b.name)}, the key visual" fetchpriority="high"></span></button>
+        <button class="kv" type="button" id="kv" style="--a:${(kW / kH).toFixed(4)}" aria-label="Open the ${esc(b.name)} ${b.job ? "picture" : "key visual"} large">
+          <span class="pic" data-kind="photo" data-main><img class="full" src="${kSrc}" srcset="${srcsetOf(kSrc, kW)}" sizes="${kvSizes(kW / kH, 48)}" width="${kW}" height="${kH}" alt="${esc(b.name)}${b.job ? "" : ", the key visual"}" fetchpriority="high"></span></button>
       </div>
     </div>
   </section>

@@ -830,20 +830,6 @@ export const workTabs: WorkTab[] = [
         images: [{ src: "/work/self-portrait.webp", w: 1280, h: 960 }],
       },
       {
-        id: "workout-series",
-        title: "Exercise Series",
-        span: 3,
-        isVideo: true,
-        videoUrl: "https://drive.google.com/file/d/1ZW_RcnV9YZwzMzNyjFAPE6tsqYBgBOaN/view",
-        duration: "5:51",
-        year: "2024",
-        role: "Editor",
-        tools: ["Premiere Pro", "After Effects"],
-        description:
-          "Instructional fitness series shot in a spin studio. Each exercise gets a named lower-third listing its benefits, and the script title uses a soft glow so it stays readable over a moving frame.",
-        images: [{ src: "/work/workout-series.webp", w: 1280, h: 720 }],
-      },
-      {
         id: "vb-hand-signals",
         title: "Volleyball Hand Signals",
         span: 3,

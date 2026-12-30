@@ -258,7 +258,7 @@ const DATA = {
   {
    "slug": "rock-of-aces",
    "name": "Rock of Aces 6.0",
-   "org": "FEU Tech SCC",
+   "org": "FEU Institute of Technology Student Coordinating Council",
    "date": "2025",
    "brief": "The sixth year of a band competition, held during Techno Week 2025.",
    "roles": [
@@ -336,7 +336,7 @@ const DATA = {
   {
    "slug": "battle-of-the-bands",
    "name": "Battle of the Bands",
-   "org": "FEU Tech SCC",
+   "org": "FEU Institute of Technology Student Coordinating Council",
    "date": "Jun 2024",
    "brief": "A campus band competition, with 20 posts in print-and-tape collage.",
    "roles": [
@@ -426,7 +426,7 @@ const DATA = {
   {
    "slug": "technorun",
    "name": "TechnoRun 2025",
-   "org": "FEU Tech SCC",
+   "org": "FEU Institute of Technology Student Coordinating Council",
    "date": "Sep 2025",
    "brief": "A charity fun run at Quirino Grandstand, with a race kit in four colourways.",
    "roles": [
@@ -486,11 +486,11 @@ const DATA = {
   {
    "slug": "pacsa",
    "name": "Kulay PACSA 2025",
+   "job": "Assistant graphic artist",
    "org": "PACSA",
    "date": "2025",
-   "brief": "A national convention for student advisers in Baguio.",
+   "brief": "A national convention for student advisers in Baguio. The main branding is not mine.",
    "roles": [
-    "Event branding",
     "Templates",
     "DP frames"
    ],
@@ -660,7 +660,7 @@ const DATA = {
   {
    "slug": "techno-week",
    "name": "Techno Week 2025",
-   "org": "FEU Tech SCC",
+   "org": "FEU Institute of Technology Student Coordinating Council",
    "date": "Feb 2025",
    "brief": "A week-long festival, with a poster, a schedule and a photo frame.",
    "roles": [
@@ -710,10 +710,8 @@ const DATA = {
    "job": "Assistant graphic artist",
    "org": "Council for the Welfare of Children",
    "date": "Dec 2026",
-   "brief": "The awarding ceremony of the Presidential Award for Child-Friendly Municipalities and Cities: key visual, IDs and lanyards, signage, program and leis.",
+   "brief": "The Presidential Award for Child-Friendly Municipalities and Cities.",
    "roles": [
-    "Key visual",
-    "Event branding",
     "IDs and lanyards",
     "Signage",
     "Print"
@@ -804,7 +802,7 @@ const DATA = {
   {
    "id": "spooktechular",
    "t": "Spooktechular",
-   "m": "Student council",
+   "m": "FEU Institute of Technology Student Coordinating Council",
    "y": "2024",
    "img": [
     "/work/sm/spooktechular.webp",
@@ -846,7 +844,7 @@ const DATA = {
   {
    "id": "never-again",
    "t": "Never Again, Never Forget",
-   "m": "Student council",
+   "m": "FEU Institute of Technology Student Coordinating Council",
    "y": "2024",
    "img": [
     "/work/sm/never-again.webp",
@@ -888,7 +886,7 @@ const DATA = {
   {
    "id": "project-horizon",
    "t": "Project Horizon",
-   "m": "Personal",
+   "m": "Hero Editor Studios",
    "y": "2024",
    "img": [
     "/work/sm/project-horizon.webp",
@@ -902,7 +900,7 @@ const DATA = {
   {
    "id": "handog-ngiti",
    "t": "Handog Ngiti 2023",
-   "m": "Student council",
+   "m": "FEU Institute of Technology Student Coordinating Council",
    "y": "2023",
    "img": [
     "/work/sm/handog-ngiti.webp",
@@ -1031,18 +1029,6 @@ const DATA = {
    "role": "Editor, animator, and music production",
    "img": [
     "/work/sm/solar-system-song.webp",
-    720,
-    405
-   ]
-  },
-  {
-   "id": "workout-series",
-   "t": "Exercise Series",
-   "url": "https://drive.google.com/file/d/1ZW_RcnV9YZwzMzNyjFAPE6tsqYBgBOaN/view",
-   "d": "5:51",
-   "role": "Editor",
-   "img": [
-    "/work/sm/workout-series.webp",
     720,
     405
    ]
