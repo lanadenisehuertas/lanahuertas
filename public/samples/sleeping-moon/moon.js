@@ -1404,7 +1404,9 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
      with everything else: moved from here after each scroll, its edge ran a frame behind the page and shook. Each band
      turns to the dawn's colours as the edge passes it (dawnT, 0 to 1, read by the bands below). */
   const NIGHT = tone({ ground: "#000000", ink: "#b9a2ff", text: "#e8e4da", mark: "#fff1c9", rule: "rgb(185 162 255 / 0.5)" });
-  const DAWN_MAST = tone({ ground: "#cfb8ea", ink: "#5b3fc4", text: "#2b1470", mark: "#2b1470", rule: "rgb(43 20 112 / 0.4)" });
+  // (in deep ink throughout: lilac ink does not read on the pink sky, 3.95:1. The ink comes with the light, so the bar is
+  // never dark on the night still behind it)
+  const DAWN_MAST = tone({ ground: "#cfb8ea", ink: "#2b1470", text: "#2b1470", mark: "#2b1470", rule: "rgb(43 20 112 / 0.4)" });
   const DAWN_FOOT = { ...DAWN_MAST, ground: rgba("#f2d2d2") };
   let bandBox = null;
   const dawnT = { mast: 0, foot: 0 };
