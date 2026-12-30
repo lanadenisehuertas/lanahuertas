@@ -11,7 +11,7 @@
 
   const LIFT = ".pk-name, .yr-n, .cal-h, .idx-h, #about .display, .e-t, #talk h2, #talk h3, .al-q";
   const TITLE = ".pk-name, .e-t";
-  const BODY = ".say, .pk-tag, .pk-meta, .a-role, .t-read, .cal-key, .me-roles, .e-w, .t-line, .t-made, .end-line, .dl-keep, #about li, #about p:not(.display):not(.label)";
+  const BODY = ".say, .pk-tag, .pk-meta, .a-role, .t-read, .me-roles, .e-w, .t-line, .t-made, .end-line, .dl-keep, #about li, #about p:not(.display):not(.label)";
   const skip = (el) => el.closest("a, button, form, label, .route, dialog, .vh, .veil");
 
   /* split into letters, keeping whole words for screen readers (a hidden copy) and on one line each */

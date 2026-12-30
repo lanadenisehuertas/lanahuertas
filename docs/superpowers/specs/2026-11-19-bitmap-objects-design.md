@@ -13,7 +13,7 @@ bitmap, while photos of the work and every large transition stay smooth.
 
 1. **Which pictures sleep in bitmap.** The choice follows the picture's `data-kind`:
    - Bitmap: `paint` and `line`. These are the tool icons, the six door objects, the room's objects and window, the seed
-     packets and their holder, the mirror frame, Peanut, and the lily and moth ornaments.
+     packets and their holder, the mirror frame, and the lily and moth ornaments.
    - Smooth duotone, unchanged: `photo` (posters, product screens, brand photos, film stills, the portrait) and `moon`.
 2. **The bitmap look.** This is the old 1-bit Bayer dither (8 x 8 `B8` matrix): ink on the stop's ground, with a solid
    outline on painted shapes. The cell size is the old one, `u() * (0.28 large | 0.14 small) * data-cell`, at least

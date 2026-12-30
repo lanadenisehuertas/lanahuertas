@@ -7,7 +7,7 @@
 .b-index { width: calc(100 * var(--u)); margin: 0 auto; padding: calc(var(--band) + 6 * var(--u)) calc(10 * var(--u)) calc(2 * var(--u)); }
 .b-index-h { margin: 0 0 calc(2 * var(--u)); font: 400 clamp(40px, calc(5 * var(--u)), 76px) / 1 var(--display-awake); color: var(--text); }
 .b-index ul { display: flex; flex-wrap: wrap; gap: 6px calc(2.2 * var(--u)); margin: 0; padding: 0; list-style: none; }
-.b-index a { display: inline-block; padding: 10px 0; font: italic 400 clamp(19px, calc(1.6 * var(--u)), 24px) / 1.1 "Redaction", Georgia, serif; color: var(--mark); text-decoration: none; transition: transform 160ms var(--enter); }
+.b-index a { display: inline-block; padding: 10px 0; font: italic 400 clamp(19px, calc(1.6 * var(--u)), 24px) / 1.1 "Redaction", Georgia, serif; color: var(--text); text-decoration: none; transition: transform 160ms var(--enter); }
 .b-index a:hover { transform: translateY(-3px); text-decoration: underline; text-underline-offset: 6px; }
 
 /* ---------- one brand, one spread ----------
@@ -37,7 +37,7 @@ main .b-one > .b-stop { min-height: 0; padding: 0; place-items: start center; }
 .b-spread .piece { flex: var(--a) 1 0; min-width: 0; width: auto; height: auto; max-width: none; }
 /* the numeral above the name, with the brand's own phase of the moon, the same one the index at the foot lights */
 .b-num { display: flex; align-items: center; gap: 10px; margin: 0 0 calc(0.4 * var(--u)); }
-.b-num i { font-style: normal; color: var(--mark); margin-right: 8px; }
+.b-num i { font-style: normal; color: var(--text); margin-right: 8px; }
 .b-ph svg { display: block; width: 18px; height: 18px; shape-rendering: crispEdges; }
 .b-ph .d { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .b-ph .l { fill: var(--ink); }
@@ -73,13 +73,13 @@ main > .b-end { padding-top: calc(4 * var(--u)); }
 .b-phases a[aria-current="true"] .b-ph .l { fill: var(--mark); opacity: 1; }
 /* a moon's brand, shown above it while it is pointed at or has focus */
 .b-tip { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 4px; padding: 8px 12px; white-space: nowrap;
-  font: 400 17px/1 var(--display-awake); color: var(--mark); background: var(--ground); opacity: 0; pointer-events: none;
+  font: 400 17px/1 var(--display-awake); color: var(--text); background: var(--ground); opacity: 0; pointer-events: none;
   transition: opacity 140ms linear, translate 160ms var(--enter); }
 .b-tip i { font: normal 400 16px/1 var(--lab); color: var(--text); margin-right: 8px; }
 .b-phases a:hover .b-tip, .b-phases a:focus-visible .b-tip { opacity: 1; translate: -50% 0; }
 .open .b-tip { display: none; }
 .b-now { display: inline-flex; align-items: baseline; gap: 8px; width: 15em; min-height: 44px; padding: 0 10px; text-align: left; white-space: nowrap; overflow: hidden;
-  font: 400 17px/44px var(--display-awake); color: var(--mark); }
+  font: 400 17px/44px var(--display-awake); color: var(--text); }
 .b-now i { font: normal 400 16px/44px var(--lab); color: var(--text); }
 .b-now-name { overflow: hidden; text-overflow: ellipsis; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--mark) 40%, transparent); text-underline-offset: 6px; }
 .b-now:hover .b-now-name, .b-now[aria-expanded="true"] .b-now-name { text-decoration-color: var(--mark); }
@@ -93,7 +93,7 @@ main > .b-end { padding-top: calc(4 * var(--u)); }
 .b-list ol a i { width: 2.4em; flex: none; font: normal 400 16px/1 var(--lab); color: var(--text); }
 .b-list ol a:hover, .b-list ol a:focus-visible, .b-list ol a[aria-current="true"] { color: var(--mark); font-family: var(--display-awake); }
 .b-list ol a:hover { transform: translateX(3px); }
-.b-list .b-home { margin: 6px 16px 0; font: italic 400 19px/1 "Redaction", Georgia, serif; color: var(--mark); }
+.b-list .b-home { margin: 6px 16px 0; font: italic 400 19px/1 "Redaction", Georgia, serif; color: var(--text); }
 .quiet .b-step, .quiet .b-tip, .quiet .b-list a, .quiet .b-phases svg { transition: none; }
 
 /* ---------- phones and upright tablets: one column, and the index as a thumb bar ---------- */

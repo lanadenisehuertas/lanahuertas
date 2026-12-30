@@ -31,8 +31,8 @@
 .cp-stage .cp-incant { display: block; z-index: 2; left: 0; width: auto; translate: none; top: auto; bottom: 11svh; padding: 0 8vw; }
 .cp-cue { position: absolute; z-index: 2; left: 50%; top: calc(var(--band) + 6svh + 48vw); margin: 0 0 0 -1px; }
 /* the signature under the title: who made the work, from the first frame */
-.pl-by { margin: calc(-0.6 * var(--u)) 0 0; font: italic 400 clamp(18px, calc(1.7 * var(--u)), 26px) / 1.3 "Redaction", Georgia, serif; color: var(--mark); text-align: center; }
-.cp-by { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--band) + 6svh + 31vw); margin: 0; padding: 0 8vw; text-align: center; font: italic 400 18px/1.35 "Redaction", Georgia, serif; color: var(--mark); text-wrap: balance; }
+.pl-by { margin: calc(-0.6 * var(--u)) 0 0; font: italic 400 clamp(18px, calc(1.7 * var(--u)), 26px) / 1.3 "Redaction", Georgia, serif; color: var(--text); text-align: center; }
+.cp-by { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--band) + 6svh + 31vw); margin: 0; padding: 0 8vw; text-align: center; font: italic 400 18px/1.35 "Redaction", Georgia, serif; color: var(--text); text-wrap: balance; }
 .loading .pl-by { opacity: 0; }
 
 
@@ -40,6 +40,6 @@
 .sp-names { position: absolute; inset: 0; z-index: 5; pointer-events: none; display: none; }
 .casting .sp-names, .cp-stage .sp-names { display: block; }
 .sp-names span { position: absolute; left: 0; top: 0; padding: 0 12px; opacity: 0; white-space: nowrap; will-change: transform, opacity;
-  font: italic 400 clamp(18px, calc(1.6 * var(--u)), 24px) / 1 "Redaction", Georgia, serif; color: #fff1c9; }
+  font: italic 400 clamp(18px, calc(1.6 * var(--u)), 24px) / 1 "Redaction", Georgia, serif; color: #f1ede3; }
 .cp-stage .sp-names span { font-size: 18px; padding: 0 8px; }
 .quiet .sp-names { display: none; }

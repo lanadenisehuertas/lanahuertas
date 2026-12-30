@@ -4,7 +4,7 @@
 
 The objects were first painted in soft purple and gold, all of them alike. Here each is brought down to a grid of
 square pixels and every pixel is given one of a few flat inks: walnut for wood, brass for metal, paper for the
-envelope, sealing wax for its seal, ginger for the cat. What is real inside them (the poster on the easel, the app on
+envelope, sealing wax for its seal. What is real inside them (the poster on the easel, the app on
 the phone, the photo in the frame) is laid back in untouched. Reads art/<name>.webp, writes art/px/<name>.webp.
 """
 import sys
@@ -19,7 +19,6 @@ WALNUT = hx("1d120c 3a2316 5c3a22 875a34 b98652")
 BRASS = hx("4a2f10 8a5f1e c8953a efcb78 fff0c0")
 PAPER = hx("7d694c a99572 cfbe99 eadfc2 f8f2e0")
 WAX = hx("3d0b0c 6e1414 a32420 d2543f")
-GINGER = hx("4a1e0b 8f3f12 c9661f eb9a4a f7cc8f fff1d8")
 LEAF = hx("1f2b18 3d5230 667d47 9aad6b")
 LAV = hx("2c2152 51408c 8069c2 b5a2e6")
 NAVY = hx("0d1424 1c2b47 33496e 5f7ba1")
@@ -91,7 +90,6 @@ draw("c_contact", 104, [(rest, PAPER), (sealc(0.5, 0.63, 0.15, 434 / 520), WAX),
 sprig = [(low(rest), LAV), (low(green), LEAF), (low(lambda h, s, v, l, x, y: x < 0.42), LEAF)]
 draw("env-front", 163, [(rest, PAPER)] + sprig)
 draw("env-back", 163, [(rest, PAPER), (lambda h, s, v, l, x, y: ((x - 0.5) ** 2 + ((y - 0.088) * 1035 / 815) ** 2 < 0.013) & (y < 0.2), WAX)] + sprig)
-draw("peanut", 83, [(rest, GINGER), (lambda h, s, v, l, x, y: isviolet(h, s, v, l, x, y) & (y > 0.27) & (y < 0.46) & (x < 0.8) & (s > 0.24), LAV)])
 draw("holder", 200, [(rest, WALNUT), (gold, BRASS)])
 draw("holder-back", 200, [(rest, WALNUT), (gold, BRASS)])
 draw("pin", 24, [(rest, WALNUT[1:]), (lambda h, s, v, l, x, y: (y > 0.36) & (y < 0.6) & (s > 0.45), BRASS)])
