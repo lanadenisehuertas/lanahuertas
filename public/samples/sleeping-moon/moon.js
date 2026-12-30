@@ -1357,7 +1357,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     // the stars that twinkle together share a layer (twinkle()), so the sky has three things to dim, not one per star
     const field = twinkle(Array.from({ length: 70 }, (_, k) => ({ x: rnd() * 100, y: rnd() * 100, o: 0.25 + rnd() * 0.5, big: !(k % 9) })),
       (i) => (i % 4 === 0 ? 0 : i % 4 === 2 ? 1 : i % 8 === 1 ? 2 : -1), (s, o) => `<b class="${s.big ? "big" : ""}" style="left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;opacity:${o}"></b>`);
-    document.body.insertAdjacentHTML("afterbegin", `<div class="sky" aria-hidden="true"><i class="night"></i><i class="field">${field}</i><i class="dawn"></i></div>`);
+    document.body.insertAdjacentHTML("afterbegin", `<div class="sky" aria-hidden="true"><i class="night"></i><i class="field">${field}</i></div>`);
   };
 
   /* ====================================================================== the bands
@@ -1399,13 +1399,16 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   };
 
   /* first light: the contact stop's sky comes up the window with the stop's top edge, its own edge cut in big pixels,
-     covering the night and its stars as far as you have scrolled and going back down when you scroll back. Each band
+     covering the night and its stars as far as you have scrolled and going back down when you scroll back. It is laid in
+     the page itself, behind the stop, and stuck to the window once it fills it (moon.css), so the browser scrolls it
+     with everything else: moved from here after each scroll, its edge ran a frame behind the page and shook. Each band
      turns to the dawn's colours as the edge passes it (dawnT, 0 to 1, read by the bands below). */
   const NIGHT = tone({ ground: "#000000", ink: "#b9a2ff", text: "#e8e4da", mark: "#fff1c9", rule: "rgb(185 162 255 / 0.5)" });
   const DAWN_MAST = tone({ ground: "#cfb8ea", ink: "#5b3fc4", text: "#2b1470", mark: "#2b1470", rule: "rgb(43 20 112 / 0.4)" });
   const DAWN_FOOT = { ...DAWN_MAST, ground: rgba("#f2d2d2") };
   let bandBox = null;
   const dawnT = { mast: 0, foot: 0 };
+  let dawnBed = null;
   addEventListener("resize", () => (bandBox = null));
   /** where the bands are: their lines (the masthead's bottom, the foot's top) and how far their soft fall reaches */
   const bandAt = () => {
@@ -1416,9 +1419,17 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     return bandBox;
   };
   scrub(() => {
-    const layer = $(".sky .dawn"), s = stops.find((x) => x.dataset.sky === "dawn");
+    const s = stops.find((x) => x.dataset.sky === "dawn");
     dawnT.mast = dawnT.foot = 0;
-    if (!layer || !s) return;
+    if (!s) return;
+    if (!dawnBed) {
+      dawnBed = document.createElement("div"); dawnBed.className = "dawn-bed"; dawnBed.setAttribute("aria-hidden", "true");
+      dawnBed.innerHTML = `<i><i class="dawn"></i></i>`;
+      s.before(dawnBed);
+      // as long as the stop, so the light stays with it to its end
+      new ResizeObserver(() => dawnBed.style.setProperty("--long", `${s.offsetHeight}px`)).observe(s);
+    }
+    const layer = dawnBed.firstChild.firstChild;
     const vh = VH, top = rectOf(s).top;
     const cell = Math.max(8, Math.round(u() * 0.9)), H = cell * 10;
     if (layer._cell !== cell) {
@@ -1440,15 +1451,12 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
         else if (top - 1 >= 0 && loose(k, 2) < 0.12) x.fillRect(k * cell, (top - 1) * cell, cell, cell);
       }
       const st = layer.style;
-      st.height = `calc(100% + ${H}px)`;
+      dawnBed.style.setProperty("--ridge", `${H}px`);
       st.webkitMaskImage = st.maskImage = `url(${c.toDataURL()}), linear-gradient(#000, #000)`;
       st.webkitMaskSize = st.maskSize = `${cell * W}px ${H}px, 100% calc(100% - ${H}px)`;
       st.webkitMaskPosition = st.maskPosition = `0 0, 0 ${H}px`;
       st.webkitMaskRepeat = st.maskRepeat = "repeat-x, no-repeat";
     }
-    // the layer's top: the pixel edge sits just above the stop, so the stop itself is all dawn
-    const y = Math.round(Math.max(-H, Math.min(vh, top - H)));
-    if (layer._y !== y) { layer._y = y; layer.style.transform = `translate3d(0, ${y}px, 0)`; layer.style.visibility = y >= vh ? "hidden" : "visible"; }
     if (top >= vh + H) return;
     const b = bandAt(), e = top - H / 2, cl = (v) => Math.min(1, Math.max(0, v));
     dawnT.mast = smooth(cl((b.mb - e) / Math.max(1, b.mb)));
