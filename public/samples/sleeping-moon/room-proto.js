@@ -906,7 +906,7 @@
         ${pic("fl-bars", LSRC(name, "-bars"))}
         <div class="rm-circle"><canvas class="rm-sharp"></canvas><canvas class="fl-whole"></canvas>${SIX.map((_, k) => { const a = (DOORMAP[k] * Math.PI) / 3 + 0.5, f = (v) => (50 + (v * 0.84 * 100) / 3 - 40 / 3).toFixed(2); return `<img class="rm-bloom" src="art/room/glow.webp" alt="" style="left:${f(Math.cos(a))}%;top:${f(Math.sin(a))}%;width:26.67%;height:26.67%">`; }).join("")}</div>
         ${pic("fl-l", LSRC(name, "-l"))}${pic("fl-r", LSRC(name, "-r"))}
-        ${set.items.filter(([id]) => SIX.includes(id)).map(([id, art]) => `<div class="rm-it rm-six" data-id="${id}"><span class="pic" data-kind="paint" data-enter="manual" data-still>${img(art)}</span><span class="rm-nm">${id[0].toUpperCase() + id.slice(1)}</span></div>`).join("")}
+        ${set.items.filter(([id]) => SIX.includes(id)).map(([id, art]) => `<div class="rm-it rm-six" data-id="${id}"><span class="pic" data-kind="paint" data-enter="manual" data-still>${img(art)}</span><img class="fl-sharp" alt=""><span class="rm-nm">${id[0].toUpperCase() + id.slice(1)}</span></div>`).join("")}
       </div>
       <div class="rm-view" aria-hidden="true" style="width:${vw}px;height:${vh}px"><div class="rm-words" style="top:${set.name.top}px"><span class="rm-hint">Scroll</span><span class="pl-cue rm-cue"><i></i></span></div></div>
       <div class="rm-night" aria-hidden="true"></div>
@@ -929,7 +929,38 @@
     pics.forEach((b) => b.load().then(() => (root.classList.contains("loading") ? b.setShow(1) : b.to("show", 1, 420))).catch(() => {}));
     awake.forEach((id) => SM.bitmap(els[id])?.wakeUp(0));
     fitLite();
-    const mine = lt; SM.whenIdle(() => { if (lt === mine) whole(); });
+    const mine = lt;
+    SM.afterOpen(() => Promise.race([readyFor(mine), new Promise((r) => setTimeout(r, 2500))]), true);   // first in line, and the line never waits long for it
+  };
+  /* What first shows in the middle of the flight, the circle, its light, the names and the six in their own colours, is
+     made ready while the page rests (never under a moving finger): a phone paints a thing and hands it to its graphics
+     chip only when it is first seen, and doing that as each one appeared held the flight up by a tenth of a second at a
+     time. So each is shown once, too faint to see (.fl-warm), and from then on only its opacity changes. The six have a picture of their own for it
+     (.fl-sharp), laid out as large as it is seen; the one in .pic is three times that (lite.css).
+     Their waking is drawn three times, with the pixel front that carries the colour in at three places on its way (FRONT),
+     and then gives way to that picture (stage). Drawn as it went, it had the page painted again for every frame of six
+     wakes; made ready as canvases of their own, its eighteen layers slowed every frame of the flight */
+  const FRONT = [0.3, 0.55, 0.8];
+  const stage = (id, n) => {
+    const el = els[id]; if (el._st === n) return;
+    el._st = n;
+    if (n > 0 && n < 4) { const b = SM.bitmap(el); b.wake = FRONT[n - 1]; b.draw(); }
+    if (n === 4) { $(".pic", el).style.opacity = "0"; $(".fl-sharp", el).style.opacity = "1"; }
+  };
+  const readyFor = async (mine) => {
+    const still = () => new Promise((r) => SM.whenStill(r)), here = () => lt === mine && p < B.lift;
+    await still(); if (!here()) return;
+    whole();
+    await Promise.all(SIX.map((id) => { const im = $(".fl-sharp", els[id]); im.src = SRC(id); return Promise.all([im.decode(), SM.bitmap(els[id]).load()]).catch(() => {}); }));
+    await still(); if (!here()) return;
+    const box = $(".fl", host);
+    for (const id of SIX) {
+      const el = els[id], b = SM.bitmap(el);
+      if (!$(".fl-sharp", el).naturalWidth || !b?.image || (b.awake && !awake.has(id))) continue;   // (one woken by a finger is left to fall asleep again)
+      el.classList.add("ok"); stage(id, awake.has(id) ? 4 : 0);
+    }
+    box.classList.add("fl-warm");
+    setTimeout(() => box.classList.remove("fl-warm"), 400);
   };
   const RING = { cx: N / 2, cy: N / 2, R: RC, targets: null };
   const whole = () => {
@@ -989,12 +1020,12 @@
     // the circle, drawn a twenty-fourth of the way at a time
     const s = Math.round(lin(BEAT.draw[0], BEAT.draw[1], p) * 24) / 24, cz = mix(r.z, r.out, inOut(lin(B.push[0] + 0.05, B.push[1] - 0.1, p)));
     const co = sm(BEAT.draw[0] - 0.25, BEAT.draw[0] + 0.1, p) * (1 - sm(B.cout[0], B.cout[1], p));
-    op(circle, co);
+    op(circle, co, false);
     lay(lt.ring, cz);
     if (co > 0 && s === 1) whole();
     if (co > 0 && s < 1 && s !== lastSpell) { lastSpell = s; SM.spell.cast(cctx, N, N, RING, s, 0, null); }
-    op(sharp, s < 1 ? 1 : 0);
-    if (lt.whole) op(lt.whole, s < 1 ? 0 : 1);
+    op(sharp, s < 1 ? 1 : 0, false);
+    if (lt.whole) op(lt.whole, s < 1 ? 0 : 1, false);
 
     // the six, on the 3D room's own arcs (draw, above)
     const fade = sm(0, 0.6, f), gone = 1 - sm(0.25, 0.6, f);
@@ -1004,7 +1035,10 @@
       const bz = (a0, c0, b0) => (1 - u) ** 2 * a0 + 2 * (1 - u) * u * c0 + u * u * b0;
       const e = echoAt(cam, 0, 0, bz(h.x, (h.x + tx) / 2 + side * 120, tx), bz(h.cy, Math.min(h.cy, ty) - 150, ty), bz(h.z, (h.z + tz) / 2 + 80, tz));
       let scl = mix(1, Math.min(1, (r.r * 0.45) / Math.max(h.w, h.h)), u) * mix(1, 0.12, fade), X = e.x, Y = e.y;
-      if (g > 0) { wake(id); const n = inside(e, h.w, h.h, scl); if (n) { X = n.x; Y = n.y; scl = n.s; } }
+      if (g > 0) {
+        if (el._st === undefined) wake(id);
+        else if (el._st < 4) { const n = g < 0.05 ? 1 : g < 0.11 ? 2 : g < 0.18 ? 3 : 4; if (n > el._st) stage(id, n); awake.add(id); }
+        const n = inside(e, h.w, h.h, scl); if (n) { X = n.x; Y = n.y; scl = n.s; } }
       const K = scl * e.k;
       move(el, X - (h.w / 2) * K - echoW / 2, Y - (h.h / 2) * K - echoH / 2, K / h.k);
       op(el, gone);
@@ -1012,7 +1046,7 @@
       const nmo = no > 0.001 ? no.toFixed(3) : "", nms = g > 0 ? Math.min(20, h.k / K).toFixed(3) : "";
       if (nm._o !== nmo) { nm._o = nmo; nm.style.opacity = nmo; }
       if (nm._s !== nms) { nm._s = nms; nm.style.scale = nms; }
-      op(blooms[k], Math.max(bell(lin(g0 + B.fly * 0.7, g0 + B.fly * 0.7 + 0.35, p)), 0.9 * bell(lin(0, 0.75, f))));
+      op(blooms[k], Math.max(bell(lin(g0 + B.fly * 0.7, g0 + B.fly * 0.7 + 0.35, p)), 0.9 * bell(lin(0, 0.75, f))), false);
     });
     if (lifted !== p > B.lift) { lifted = p > B.lift; sec.classList.toggle("lifted", lifted); }
     op(night, 1 - (B.night ? sm(B.night[0], B.night[1], p) : f), false);

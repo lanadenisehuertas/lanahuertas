@@ -17,6 +17,9 @@
 .fl { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .fl > * { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
 .fl > img { display: block; }
+/* (the ground behind the picture is never seen. A layer that is a picture alone is painted again, whole, once it is seen
+   larger than its file, and that fell in the middle of the flight; with a ground it is painted once) */
+.fl-room { background: #010004; }
 .fl-pane { overflow: hidden; }
 .fl .rm-moon { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; visibility: inherit; }
 .fl .rm-six { transform-origin: 0 0; }
@@ -24,11 +27,21 @@
    so the picture is laid out three times as large and drawn at a third, inside its layer, which stays small) */
 .fl .rm-six > .pic { width: 300%; transform: scale(0.33333); transform-origin: 0 0; }
 .fl .rm-circle { opacity: 0; }
+/* awake, each of the six is a sharp picture of its own, made ready ahead (readyFor, stage, room-proto.js); until that has
+   come, it wakes as the other pictures of the page do */
+.fl .rm-six :is(.full, .bm) { transition: none; }
+.fl .rm-six > .pic { will-change: opacity; }
+.fl-sharp { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; will-change: opacity; }
+.fl .ok .full { visibility: hidden; }
+.fl-warm :is(.rm-circle, .rm-bloom, .fl-whole, .rm-sharp, .fl-sharp, .rm-nm) { opacity: 0.004 !important; }
 /* (a name fades and keeps its size as its picture flies: on a layer of its own, or the picture is painted again with it) */
 .fl .rm-nm { font-size: 17px; margin-top: 4px; will-change: opacity, scale; }
 .fl .rm-bloom { will-change: opacity; border-radius: 0; background: none; }
 .fl .rm-circle canvas { will-change: opacity; }
 .fl-whole { opacity: 0; }
+/* (what fades over the room does it on a layer of its own: the two links shared one as large as the screen, and all of it
+   was painted again for every frame of their fading, through the whole of the push to the window) */
+.flat :is(.rm-ways, .rm-words) { will-change: opacity; }
 /* (a finger's width at least, whatever is drawn small) */
 .fl .rm-six::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 40px); height: max(100%, 40px); translate: -50% -50%; }
 /* a phone too old to know the screen with its bars out and in (svh, lvh) is given the plain screen for both: without
