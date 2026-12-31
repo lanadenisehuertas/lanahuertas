@@ -144,13 +144,6 @@ export const palettes: Record<string, string[]> = {
     "#6c6d65",
     "#20201e"
   ],
-  "video-workout-series": [
-    "#5f636b",
-    "#c2bdbd",
-    "#a9a19a",
-    "#2a2a2e",
-    "#06080b"
-  ],
   "video-vb-hand-signals": [
     "#4c463f",
     "#baa797",

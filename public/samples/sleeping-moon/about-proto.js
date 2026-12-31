@@ -44,8 +44,7 @@
      each kind of line, so the page reads as written by several hands:
      - the statement: each letter flickers up as a rune, sets in the coarse pixel cut (70, then 35) and resolves into
        the smooth face; its key words ignite in pale gold as they land;
-     - its kicker is written in by a moonlit quill, the ink wet and bright behind the nib, drying to gold;
-     - the roles are typed, with a caret;
+     - the roles fade in, a letter after another;
      - year by year: the year numbers roll like an odometer or condense out of the pixel cut, in turn; the titles take
        turns between the runes, a breath of letter-spacing drawn in, the pixel cut and words rising one by one, and
        each lights its key word; the dates are typed; the lines are typed or inked, entry by entry.
@@ -57,7 +56,9 @@
      whose number changed. Quiet mode sets every letter whole. */
   // the lines are split into letters only once About is within a screen of the window: splitting them all as the page
   // opened made thousands of letters at once and held a phone's first seconds (the letters start whole, so nothing shows)
-  when(() => $(".me-roles") && $(".yrs .yr-n"), () => SM.whenNear($("#about"), () => {
+  // (or, sooner, in a quiet moment once the whole page stands: a reader who gets there later then finds it done)
+  const once = (fn) => { let done = false; const go = () => { if (!done) { done = true; fn(); } }; SM.whenNear($("#about"), go); SM.built.then(() => SM.whenStill(go)); };
+  when(() => $(".me-roles") && $(".yrs .yr-n"), () => once(() => {
     // moon phases and plain stars only: some runes are used as hate symbols, so none are drawn
     const RUNES = ["☾", "☽", "✶", "✧", "⋆", "◐", "◑", "◇", "✦", "○", "◒", "◓"];
     // each title's key word, the one that catches the light as it lands
@@ -72,11 +73,15 @@
 
     /** split a line into words and letters once (inline marks such as a strong line are kept round their letters); a
         hidden copy keeps the words whole for screen readers, and the letters are left out of the reading */
+    const WHOLE = new Set(["type", "ink"]);
     const splitFx = (el, mode, keys = []) => {
       const words = (text) => text.split(/(\s+)/).map((w) => {
         if (!w) return "";
         if (/^\s+$/.test(w)) return " ";
         const cs = [...w], m = cs.length, em = keys.includes(bare(w)) ? " em" : "";
+        // the small lines are written a word at a time: a word is one element, so a page of them is hundreds of elements
+        // and not thousands, and a line in the middle of being written restyles a few words and not every letter
+        if (WHOLE.has(mode)) return `<span class="wd ch d" data-n="${m}">${esc(w)}</span>`;
         return `<span class="wd${em}" style="white-space:nowrap">` + cs.map((c, j) =>
           `<span class="ch d" data-c="${esc(c)}" style="--i:${j};--j:${(j - (m - 1) / 2).toFixed(1)};--s:${rnd() < 0.5 ? -1 : 1}">${esc(c)}</span>`).join("") + "</span>";
       }).join("");
@@ -112,16 +117,20 @@
       if (o.word) {
         const ws = el._wd, m = ws.length;
         ws.forEach((wd, k) => $$(".ch", wd).forEach((c) => { c._a = m > 1 ? (k / (m - 1)) * (1 - w) : 0; c._w = w; }));
+      } else if (WHOLE.has(mode)) {
+        // a word begins where its first letter would and is whole where its last one would be, so the line runs at the
+        // pace it had
+        let i = 0;
+        const last = ch.reduce((k, c) => k + +c.dataset.n, 0) - 1;
+        ch.forEach((c) => { const m = +c.dataset.n; c._a = last > 0 ? (i / last) * (1 - w) : 0; c._w = w + (last > 0 ? ((m - 1) / last) * (1 - w) : 0); i += m; });
       } else ch.forEach((c, i) => { c._a = n > 1 ? (i / (n - 1)) * (1 - w) : 0; c._w = w; });
       ch.forEach((c) => { c._r = (rnd() * RUNES.length) | 0; });
-      let pen = null;
-      if (o.pen) { pen = document.createElement("i"); pen.className = `fx-pen fx-${o.pen}`; pen.setAttribute("aria-hidden", "true"); el.append(pen); }
-      items.push({ el, mode, pen, hold: !!o.hold, anc: o.anc || null, span: o.span ?? 0.33, lag: o.lag || 0, spark: !!o.spark,
-        runes: mode === "runes", px: mode === "runes" || mode === "pixel", P: null });
+      items.push({ el, mode, hold: !!o.hold, anc: o.anc || null, span: o.span ?? 0.33, lag: o.lag || 0, spark: !!o.spark,
+        runes: mode === "runes", P: null });
     };
     const holdEl = $(".me-hold");
     add($(".me-say .display"), "runes", { w: 0.38, hold: true, span: 0.28, keys: KEY_WORDS, spark: true });
-    add($(".me-roles"), "type", { w: 0.3, hold: true, span: 0.25, pen: "caret" });
+    add($(".me-roles"), "type", { w: 0.5, hold: true, span: 0.25 });
     const cal = $(".cal");
     add($(".cal-h"), "runes", { w: 0.35, anc: cal, span: 0.28 });
     add($(".idx-h"), "pixel", { w: 0.5, span: 0.28 });
@@ -144,6 +153,7 @@
         if (!parts.length) { rec.items = made; SM.wake(); }
       };
       rec.build = () => { while (parts.length) one(); };
+      rec.part = () => { if (parts.length) one(); return parts.length; };
       rec.soon = () => {
         if (rec.going) return;
         rec.going = true;
@@ -156,8 +166,8 @@
       const t = $(".e-t", li), title = t?.textContent || "", mode = TITLES[e % TITLES.length];
       const keys = Object.entries(KEYS).find(([s]) => title.startsWith(s))?.[1];
       add(t, mode, { w: mode === "breathe" || mode === "rise" ? 0.45 : mode === "pixel" ? 0.4 : 0.3, word: mode === "breathe" || mode === "rise", span: 0.28, keys, spark: true });
-      add($(".e-w", li), "type", { w: 0.3, span: 0.18, pen: "caret" });
-      $$("ul li", li).forEach((b) => add(b, e % 2 ? "ink" : "type", { w: 0.3, span: 0.18, pen: e % 2 ? null : "caret" }));
+      add($(".e-w", li), "type", { w: 0.5, span: 0.2 });
+      $$("ul li", li).forEach((b) => add(b, e % 2 ? "ink" : "type", { w: 0.5, span: 0.2 }));
     }
 
     /* where things are: each line's top in the page (or its anchor's, for the lines in the calendar's sticky corner,
@@ -210,7 +220,6 @@
         // a line in the hold keeps its place in the held statement, which does not change as the statement sticks
         if (it.hold) it.o = r.top - meTop;
         it.P = null;
-        it.lx = false;
       }
     };
     /* a year within four screens of the window has its lines split, and one within a screen and a half has them read,
@@ -229,37 +238,34 @@
         if (busy) { SM.wake(); return; }
         busy = true; yr.key = key;
         const t = yr.el.getBoundingClientRect().top;
-        for (const it of yr.items) { it.off = it.el.getBoundingClientRect().top - t; it.in = yr.in + it.off; it.top = yr.top + it.off; it.P = null; it.lx = it.raw = false; }
+        for (const it of yr.items) { it.off = it.el.getBoundingClientRect().top - t; it.in = yr.in + it.off; it.top = yr.top + it.off; it.P = null; it.raw = false; }
       }
     };
-    /* each letter's place in its line, for the lines with a pen: read for a line only once it is within a few screens of
-       the window (and again after the page has changed size), so the read pass never walks the letters of every line
-       on the page at once, which it did on every change of size while the page was being built. A line is read in the
-       same read pass that first finds it near, before any scrub that could draw its pen */
-    const pens = () => {
-      const y = SM.y, H = SM.vh;
-      for (const it of items) {
-        if (!it.pen || it.lx || it.raw) continue;
-        const near = it.hold ? holdTop < y + 3 * H && holdTop + holdH > y - 2 * H : it.top < y + 3 * H && it.top > y - 3 * H;
-        if (!near) continue;
-        it.lx = true;
-        for (const c of it.el._ch) {
-          let x = c.offsetLeft, t = c.offsetTop;
-          for (let p = c.offsetParent; p && p !== it.el && it.el.contains(p); p = p.offsetParent) { x += p.offsetLeft; t += p.offsetTop; }
-          c._x = x; c._y = t; c._ww = c.offsetWidth; c._h = c.offsetHeight;
-        }
-      }
-    };
+    SM.built.then(() => years.reduce((p, yr) => p.then(() => new Promise((r) => { const part = () => (yr.part() ? SM.whenStill(part) : r()); SM.whenStill(part); })), Promise.resolve()));
     document.fonts?.addEventListener("loadingdone", () => { dirty = true; });
 
-    // stardust for the key words as they land and for the quill as it writes, thrown from the next read pass
+    // stardust for the key words as they land, thrown from the next read pass
     let sparks = [];
     // each letter's number moves in steps of 1/24: smooth enough to read as a glide, and few enough that only a
     // handful of letters change (and are restyled) in any one frame
     const Q = 24;
+    /* the words follow the scroll with a little give, so a notch of a wheel brings the letters in over several frames
+       and not all in one. The give has a loop of its own, which only sets letters: waking the page's loop (SM.wake)
+       would run every room's motion again for as long as the letters settle. In a frame the page's loop is about to run
+       in, this one stands aside: that loop sets the letters itself, after everything has been read, and letters set
+       before it would have the browser lay the page out twice in the one frame. A finger moves the page a little every
+       frame as it is, so there the words follow it directly; a jump, or motion turned off, is followed at once */
+    let ey = null, et = 0, own = 0;
+    const eased = () => {
+      const y = SM.y, now = performance.now(), dt = Math.min(48, Math.max(8, now - et)); et = now;
+      if (ey === null || SM.quiet() || SM.lean() || Math.abs(y - ey) > 1.2 * SM.vh) return (ey = y);
+      ey += (y - ey) * (1 - Math.exp(-dt / 60));
+      if (Math.abs(y - ey) < 2) ey = y; else if (!own) own = requestAnimationFrame(() => { own = 0; if (!SM.framing()) run(); });
+      return ey;
+    };
     const run = () => {
       if (!placed) return;
-      const y = SM.y, H = SM.vh, held = !!holdEl?.isConnected && !SM.COLUMN.matches;
+      const y = eased(), H = SM.vh, held = !!holdEl?.isConnected && !SM.COLUMN.matches;
       // the hold: the statement comes up the window, sticks while the hold passes, then goes on up. Each of its lines
       // is written as it comes up, from the window's foot to 72% of the way down, or only to where it sits when a jump
       // lands on About when that is lower, so every line is whole by then
@@ -273,43 +279,29 @@
           P = (H - (meTop + it.o)) / Math.max(1, H - end);
         } else { if (it.top > y + 2 * H || it.top < y - 2 * H) continue; P = (H - (it.top - y)) / (H * it.span) - it.lag; }
         if (it.P === P) continue;
-        // a line wholly written (or not yet begun) that stays so needs nothing but its pen: its letters are as they were
-        const still2 = it.P !== null && ((P >= 1 && it.P >= 1) || (P <= 0 && it.P <= 0));
+        // a line wholly written (or not yet begun) that stays so needs nothing: its letters are as they were
+        const still = it.P !== null && ((P >= 1 && it.P >= 1) || (P <= 0 && it.P <= 0));
         const fwd = it.P !== null && P > it.P;
         it.P = P;
         const ch = it.el._ch;
-        let front = still2 ? (P >= 1 ? ch.length - 1 : -1) : -1;
-        if (!still2) for (let i = 0; i < ch.length; i++) {
+        if (!still) for (let i = 0; i < ch.length; i++) {
           const c = ch[i], F = Math.round(Math.min(1, Math.max(0, (P - c._a) / c._w)) * Q) / Q;
-          if (F > 0) front = i;
           if (c._f === F) continue;
-          if (fwd && it.spark && F >= 0.86 && c._f < 0.86 && (c.parentNode.classList.contains("em") || (it.pen && i % 4 === 0))) sparks.push(c);
+          if (fwd && it.spark && F >= 0.86 && c._f < 0.86 && c.parentNode.classList.contains("em")) sparks.push(c);
           c._f = F; c.style.setProperty("--f", F);
           // whole letters, and letters not yet begun, are marked, so they keep none of their writing's transform, clip,
           // opacity or overlays (about-proto.css): only the few letters being written are anything but plain text
           if ((F === 1) !== c._d) { c._d = F === 1; c.classList.toggle("d", c._d); }
           if ((F === 0) !== c._z) { c._z = F === 0; c.classList.toggle("z", c._z); }
-          if (it.runes) { const g = F > 0 && F < 0.45 ? RUNES[(c._r + ((F * 16) | 0)) % RUNES.length] : c._g; if (g && c._g !== g) { c._g = g; c.dataset.g = g; } }
-          if (it.px) { const s = F < 0.5 ? "70" : "35"; if (c._s !== s) { c._s = s; c.dataset.s = s; } }
+          if (it.runes && F > 0 && !c._g) { c._g = RUNES[c._r]; c.dataset.g = c._g; }
         }
-        if (!it.pen) continue;
-        // the caret sits after the last letter typed, and goes once the line is whole; the quill's nib on the letter being inked, as far across it as
-        // the ink has come
-        const c = ch[Math.max(0, front)];
-        if (c._x === undefined) continue;
-        let x, py, o;
-        if (it.mode === "type") { x = front >= 0 ? c._x + c._ww : c._x; py = c._y + c._h / 2; o = P <= 0 ? 0 : P < 1 ? 1 : 0; }
-        else { x = c._x + c._ww * Math.min(1, (c._f || 0) / 0.35); py = c._y + c._h * 0.8; o = Math.min(1, Math.max(0, P / 0.04)) * Math.min(1, Math.max(0, (1.1 - P) / 0.16)); }
-        const T = `translate3d(${x.toFixed(1)}px, ${py.toFixed(1)}px, 0)`, O = o.toFixed(2);
-        if (it.pen._t !== T) { it.pen._t = T; it.pen.style.transform = T; }
-        if (it.pen._o !== O) { it.pen._o = O; it.pen.style.opacity = O; }
       }
     };
     // the first places are read in the next frame's read pass and the letters set by its scrub, not here while the page
     // is still being built, where reading them would lay the whole page out an extra time (the letters are whole until
     // then, and the page is still under the veil)
     SM.measure(() => {
-      place(); nearYears(); pens();
+      place(); nearYears();
       if (sparks.length) { for (const c of sparks.slice(0, 6)) { const r = c.getBoundingClientRect(); SM.sparkle?.(r.left + r.width / 2, r.top + r.height * 0.4, c.parentNode.classList.contains("em") ? 4 : 2); } sparks = []; }
     });
     SM.scrub(run);
@@ -581,10 +573,18 @@
     // (while About itself is far from the window the board is not asked: the browser skips the whole stop then, and the
     // question alone would make it lay it out)
     const room = tb.closest("main > section");
+    // (both are kept from the last time the page changed size, as places in the page, and only moved with the scroll)
+    let kept = null;
     const boardAt = () => {
       if (room && !SM.where(room).near) return { w: { near: false }, pics: null };
-      const w = SM.where(tb);
-      return { w, pics: w.near && !SM.HOVER ? bms.map((b) => b.pic.getBoundingClientRect()) : null };
+      const y = SM.y, vh = SM.vh;
+      if (!kept || kept.gen !== SM.placedGen || kept.vw !== SM.vw) {
+        const r = tb.getBoundingClientRect();
+        kept = { gen: SM.placedGen, vw: SM.vw, top: r.top + y, h: r.height, pics: null };
+      }
+      const top = kept.top - y, w = { top, vh, near: top + kept.h > -vh && top < vh * 2 };
+      if (w.near && !SM.HOVER && !kept.pics) kept.pics = bms.map((b) => { const r = b.pic.getBoundingClientRect(); return { top: r.top + y, height: r.height }; });
+      return { w, pics: w.near && !SM.HOVER ? kept.pics.map((p) => ({ top: p.top - y, height: p.height })) : null };
     };
     let boardRead = null;
     SM.measure(() => { boardRead = boardAt(); });
@@ -625,7 +625,7 @@
   /* ---------------------------------------------------------------- films: a silent loop on the monitor */
   when(() => $$(".fr-frame").length, () => {
     // every film has a five-second silent loop, cut from the film itself (960 by 540, about 300 KB each)
-    const LOOPS = new Set(["breaking-barriers", "solar-system-song", "horror-trailer", "basick-math", "nobody-mitski", "brenia-18", "arduino-trailer", "self-portrait", "workout-series", "vb-hand-signals", "siyensikula"]);
+    const LOOPS = new Set(["breaking-barriers", "solar-system-song", "horror-trailer", "basick-math", "nobody-mitski", "brenia-18", "arduino-trailer", "self-portrait", "vb-hand-signals", "siyensikula"]);
     const films = DATA.films || [], frames = $$(".fr-frame");
     const vids = frames.map((f, i) => {
       const id = films[f.dataset.i != null ? +f.dataset.i : i]?.id;

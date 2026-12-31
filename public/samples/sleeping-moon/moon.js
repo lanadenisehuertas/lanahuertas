@@ -88,12 +88,28 @@ const SM = (() => {
      (currentSrc), so a smaller copy is not followed by the full-size file. */
   // (a lazy image in a hidden box never loads, so the wait is cut off after a moment and the file fetched anyway)
   const settled = (el) => (!el || el.complete ? Promise.resolve() : new Promise((r) => { el.addEventListener("load", r, { once: true }); el.addEventListener("error", r, { once: true }); setTimeout(r, 2500); }));
-  const decode = (url) => fetch(url, { cache: "force-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => createImageBitmap(b)).then((bmp) => {
-    const k = Math.min(1, 440 / Math.max(bmp.width, bmp.height));
-    if (k >= 1) return bmp;
-    return createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" })
-      .then((small) => { bmp.close(); return small; }, () => bmp);
-  });
+  /* A file is read once and kept as it came, compressed: in Safari's engine the page's memory grows a little with every
+     read and does not come back down, and pictures let go and wake again on every pass. The oldest files are dropped past
+     16MB. This makes the function, which stands alone, as the worker below is given its text */
+  const decoder = () => {
+    const files = new Map(); let held = 0;
+    const read = (url) => {
+      const had = files.get(url);
+      if (had) return Promise.resolve(had);
+      return fetch(url, { cache: "force-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => {
+        if (!files.has(url)) { files.set(url, b); held += b.size; }
+        for (const [u, f] of files) { if (held <= 16e6) break; files.delete(u); held -= f.size; }
+        return b;
+      });
+    };
+    return (url) => read(url).then((b) => createImageBitmap(b)).then((bmp) => {
+      const k = Math.min(1, 440 / Math.max(bmp.width, bmp.height));
+      if (k >= 1) return bmp;
+      return createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * k), resizeHeight: Math.round(bmp.height * k), resizeQuality: "high" })
+        .then((small) => { bmp.close(); return small; }, () => bmp);
+    });
+  };
+  const decode = decoder();
   /* All of it is done in a worker where there is one: only the decoding leaves the main thread by itself, and making a
      big picture small stayed on it, some 30ms or more a picture in the middle of a scroll. A worker that cannot start, or
      that fails on a picture, leaves that picture to the page */
@@ -101,7 +117,7 @@ const SM = (() => {
   const answers = new Map();
   try {
     if (window.Worker && window.createImageBitmap && window.fetch) {
-      const at = URL.createObjectURL(new Blob([`const decode = ${decode};
+      const at = URL.createObjectURL(new Blob([`const decode = (${decoder})();
 onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id, bmp }, [bmp]), () => postMessage({ id: e.data.id }));`], { type: "text/javascript" }));
       worker = new Worker(at);
       worker.onmessage = (e) => { const a = answers.get(e.data.id); answers.delete(e.data.id); if (a) a(e.data.bmp); else e.data.bmp?.close(); };
@@ -214,7 +230,13 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       this.phase = pic.dataset.phase ? +pic.dataset.phase : 1;   // a moon's lit part: 1 full, 0.5 half, 0 new
       this.timers = {};
       all.add(this);
-      if (this.full) { this.full._bmOf = pic._bmOf = this; watch(this); }
+      if (this.full) {
+        this.full._bmOf = pic._bmOf = this; watch(this);
+        // a picture the page can open without (data-hold: its address, with an empty drawing standing in for it) is let go
+        // of from the start, and fetched once everything the page opens with has come (released, below)
+        const h = this.full.dataset.hold;
+        if (h) { this.held = true; this.full._kept = { src: h, srcset: null, sizes: null, cur: new URL(h, document.baseURI).href }; }
+      }
     }
     /** the image's size and place in the picture: kept by the size observer (sizes, below), read only if it has not
         yet said */
@@ -225,12 +247,14 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       if (this.loading) return this.loading;
       // a picture that let go of its image (letGo) takes it back first; its copy is then read from the file the page had
       // chosen for it, without waiting for the page's own image to come back
-      const back = this.hold();
-      const srcs = [this.full.getAttribute("src")]; if (this.pic.dataset.alt) srcs.push(this.pic.dataset.alt);
       // a picture in a stop far down the page waits until that stop is within a screen of the window before it fetches
       // its image, so the first screens are not slowed by rooms nobody has reached yet
       // (a load the picture let go of while it was under way, letGo, puts nothing back: its images are closed at once)
-      const p = this.loading = Promise.race([nearOnce(this.pic), comingUp(this)]).then(() => Promise.all(srcs.map((s, k) => (k ? loadImage(s, null) : back ? loadImage(back, null) : loadImage(s, this.full))))).then((ims) => {
+      const p = this.loading = Promise.race([nearOnce(this.pic), comingUp(this)]).then(() => (this.held ? released : null)).then(() => {
+        if (this.loading !== p) return [];
+        const back = this.hold(), srcs = [this.full.getAttribute("src")]; if (this.pic.dataset.alt) srcs.push(this.pic.dataset.alt);
+        return Promise.all(srcs.map((s, k) => (k ? loadImage(s, null) : back ? loadImage(back, null) : loadImage(s, this.full))));
+      }).then((ims) => {
         if (this.loading !== p) { ims.forEach((im) => im.close && im.close()); return; }
         this.imgs = ims; this.pic.classList.remove("plain"); return buildSoon(this);
       });
@@ -845,6 +869,8 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   let parsed = document.readyState !== "loading";
   if (!parsed) document.addEventListener("DOMContentLoaded", () => { parsed = true; kick(); }, { once: true });
   const kick = () => { if (!frameReq && parsed) frameReq = requestAnimationFrame(frameLoop); };
+  /** whether the page's own frame is still to come: a loop of a room's own then leaves the writing to it */
+  const framing = () => frameReq !== 0;
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });   // a reader back from another tab: films take up again
   /** move the page to y: glides when it can; instant jumps at once */
   const glide = (y, instant) => {
@@ -1357,7 +1383,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     // the stars that twinkle together share a layer (twinkle()), so the sky has three things to dim, not one per star
     const field = twinkle(Array.from({ length: 70 }, (_, k) => ({ x: rnd() * 100, y: rnd() * 100, o: 0.25 + rnd() * 0.5, big: !(k % 9) })),
       (i) => (i % 4 === 0 ? 0 : i % 4 === 2 ? 1 : i % 8 === 1 ? 2 : -1), (s, o) => `<b class="${s.big ? "big" : ""}" style="left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;opacity:${o}"></b>`);
-    document.body.insertAdjacentHTML("afterbegin", `<div class="sky" aria-hidden="true"><i class="night"></i><i class="field">${field}</i><i class="dawn"></i></div>`);
+    document.body.insertAdjacentHTML("afterbegin", `<div class="sky" aria-hidden="true"><i class="night"></i><i class="field">${field}</i></div>`);
   };
 
   /* ====================================================================== the bands
@@ -1399,13 +1425,18 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   };
 
   /* first light: the contact stop's sky comes up the window with the stop's top edge, its own edge cut in big pixels,
-     covering the night and its stars as far as you have scrolled and going back down when you scroll back. Each band
+     covering the night and its stars as far as you have scrolled and going back down when you scroll back. It is laid in
+     the page itself, behind the stop, and stuck to the window once it fills it (moon.css), so the browser scrolls it
+     with everything else: moved from here after each scroll, its edge ran a frame behind the page and shook. Each band
      turns to the dawn's colours as the edge passes it (dawnT, 0 to 1, read by the bands below). */
   const NIGHT = tone({ ground: "#000000", ink: "#b9a2ff", text: "#e8e4da", mark: "#fff1c9", rule: "rgb(185 162 255 / 0.5)" });
-  const DAWN_MAST = tone({ ground: "#cfb8ea", ink: "#5b3fc4", text: "#2b1470", mark: "#2b1470", rule: "rgb(43 20 112 / 0.4)" });
+  // (in deep ink throughout: lilac ink does not read on the pink sky, 3.95:1. The ink comes with the light, so the bar is
+  // never dark on the night still behind it)
+  const DAWN_MAST = tone({ ground: "#cfb8ea", ink: "#2b1470", text: "#2b1470", mark: "#2b1470", rule: "rgb(43 20 112 / 0.4)" });
   const DAWN_FOOT = { ...DAWN_MAST, ground: rgba("#f2d2d2") };
   let bandBox = null;
   const dawnT = { mast: 0, foot: 0 };
+  let dawnBed = null;
   addEventListener("resize", () => (bandBox = null));
   /** where the bands are: their lines (the masthead's bottom, the foot's top) and how far their soft fall reaches */
   const bandAt = () => {
@@ -1416,9 +1447,17 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     return bandBox;
   };
   scrub(() => {
-    const layer = $(".sky .dawn"), s = stops.find((x) => x.dataset.sky === "dawn");
+    const s = stops.find((x) => x.dataset.sky === "dawn");
     dawnT.mast = dawnT.foot = 0;
-    if (!layer || !s) return;
+    if (!s) return;
+    if (!dawnBed) {
+      dawnBed = document.createElement("div"); dawnBed.className = "dawn-bed"; dawnBed.setAttribute("aria-hidden", "true");
+      dawnBed.innerHTML = `<i><i class="dawn"></i></i>`;
+      s.before(dawnBed);
+      // as long as the stop, so the light stays with it to its end
+      new ResizeObserver(() => dawnBed.style.setProperty("--long", `${s.offsetHeight}px`)).observe(s);
+    }
+    const layer = dawnBed.firstChild.firstChild;
     const vh = VH, top = rectOf(s).top;
     const cell = Math.max(8, Math.round(u() * 0.9)), H = cell * 10;
     if (layer._cell !== cell) {
@@ -1440,15 +1479,12 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
         else if (top - 1 >= 0 && loose(k, 2) < 0.12) x.fillRect(k * cell, (top - 1) * cell, cell, cell);
       }
       const st = layer.style;
-      st.height = `calc(100% + ${H}px)`;
+      dawnBed.style.setProperty("--ridge", `${H}px`);
       st.webkitMaskImage = st.maskImage = `url(${c.toDataURL()}), linear-gradient(#000, #000)`;
       st.webkitMaskSize = st.maskSize = `${cell * W}px ${H}px, 100% calc(100% - ${H}px)`;
       st.webkitMaskPosition = st.maskPosition = `0 0, 0 ${H}px`;
       st.webkitMaskRepeat = st.maskRepeat = "repeat-x, no-repeat";
     }
-    // the layer's top: the pixel edge sits just above the stop, so the stop itself is all dawn
-    const y = Math.round(Math.max(-H, Math.min(vh, top - H)));
-    if (layer._y !== y) { layer._y = y; layer.style.transform = `translate3d(0, ${y}px, 0)`; layer.style.visibility = y >= vh ? "hidden" : "visible"; }
     if (top >= vh + H) return;
     const b = bandAt(), e = top - H / 2, cl = (v) => Math.min(1, Math.max(0, v));
     dawnT.mast = smooth(cl((b.mb - e) / Math.max(1, b.mb)));
@@ -1516,6 +1552,9 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
      ink glinting among them. The stop's numeral and name stand in it for a moment, you are moved there, and the iris
      opens again from the middle, its edge breaking up the same way. The cells are fixed to the window and each loose
      cell has its own fixed chance, so the edge steps outward without flickering.
+     Moved there, the page has a whole stop to draw at once, which can hold a phone for half a second. The iris waits
+     closed until that is done (drawnIn), so it opens on a finished stop and no step of it is lost. A phone's iris is
+     also quicker: there the wait was most of the time a tap took.
      travel(id, { x, y }, { onJump }) resolves when the iris has opened. Quiet mode jumps at once. */
   let iris = null;
   document.fonts?.load("64px Redaction").catch(() => {});
@@ -1577,16 +1616,24 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       c.globalCompositeOperation = "source-over"; c.fillStyle = ink;
       for (let i = 0; i < glints.length; i += 2) fill(glints[i], glints[i], glints[i + 1]);
     };
+    // (its clock starts at its first frame, and one long frame moves it on by three ordinary ones at the most)
     const run = (t, ms, closing) => new Promise((done) => {
-      const t0 = performance.now();
-      const step = (now) => { const q = Math.min(1, (now - t0) / ms); paint(t, ease(q) * 1.001, closing); q < 1 ? requestAnimationFrame(step) : done(); };
+      let gone = 0, was = 0;
+      const step = (now) => { gone += was ? Math.min(50, now - was) : 0; was = now; const q = Math.min(1, gone / ms); paint(t, ease(q) * 1.001, closing); q < 1 ? requestAnimationFrame(step) : done(); };
       requestAnimationFrame(step);
+    });
+    // a frame that came on time, after the first two, says the stop is drawn; it is never waited for longer than four
+    // tenths of a second
+    const drawnIn = () => new Promise((done) => {
+      let was = 0, n = 0, t0 = 0;
+      const look = (now) => { t0 = t0 || now; const good = n++ > 1 && now - was < 34; was = now; good || now - t0 > 400 ? done() : requestAnimationFrame(look); };
+      requestAnimationFrame(look);
     });
     iris.classList.add("on");
     const ox = from?.x ?? W / 2, oy = from?.y ?? H / 2;
-    return run(order(ox, oy), opts.closeMs || 340, true)
-      .then(() => new Promise((r) => { jump(); setTimeout(r, 60); }))
-      .then(() => run(order(W / 2, H / 2), 300, false))
+    return run(order(ox, oy), opts.closeMs || (lean() ? 230 : 340), true)
+      .then(() => { jump(); return drawnIn(); })
+      .then(() => run(order(W / 2, H / 2), lean() ? 230 : 300, false))
       .then(() => { iris.classList.remove("on"); c.clearRect(0, 0, iris.width, iris.height); travelling = false; });
   };
   if (route) route.addEventListener("click", (e) => {
@@ -1740,7 +1787,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
       // moved by the visitor (a swipe, an arrow, a star, a key): the rooms stop saying they can be swiped
       document.documentElement.classList.add("swiped");
       if (instant) { pg.q = t; kick(); requestAnimationFrame(() => requestAnimationFrame(kick)); return; }   // a second look, so the bands take the new world's colours
-      dur = Math.min(1200, 620 + 160 * Math.max(0, Math.abs(t - from) - 1));
+      dur = lean() ? Math.min(800, 430 + 110 * Math.max(0, Math.abs(t - from) - 1)) : Math.min(1200, 620 + 160 * Math.max(0, Math.abs(t - from) - 1));
       raf = requestAnimationFrame(step);
     };
     pg.at = () => Math.round(pg.t - rest);
@@ -1790,6 +1837,8 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /* the same, but never in the middle of a scroll: a piece of this work can take longer than a frame on a slow phone, so
      it waits for the page to come to rest, two seconds at the most */
   const whenCalm = (fn, tries = 0) => whenIdle(() => (scrolling() && tries < 8 ? setTimeout(() => whenCalm(fn, tries + 1), 250) : fn()));
+  /* and for work that only makes ready what is still far off: it waits for as long as the page keeps moving */
+  const whenStill = (fn) => whenIdle(() => (scrolling() ? setTimeout(whenStill, 300, fn) : fn()));
   const afterOpen = (fn) => waiting.push(fn);
   /* the page is open once the loading veil has lifted, not when its files have loaded: started at the load event, the
      work below (About and Contact among it) ran under the veil and held it down for seconds on a slow phone */
@@ -1798,6 +1847,10 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     const o = new MutationObserver(() => { if (!veiled()) { o.disconnect(); r(); } });
     o.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   });
+  /* what the page opens with has come (magic-proto.js says so): the line is free for the pictures that were held */
+  let release = () => {};
+  const released = new Promise((r) => { release = r; });
+  opened.then(release);
   opened.then(() => { atTop = scrollY < VH / 2; });
   listeners.push((stop) => { if (stop && !stop.classList.contains("hero")) wentOn(); });
   const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
@@ -1834,5 +1887,5 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, pen, wake: kick, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, cutScene, readyPics, scrolling, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, pen, wake: kick, framing, release, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, whenStill, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, cutScene, readyPics, scrolling, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

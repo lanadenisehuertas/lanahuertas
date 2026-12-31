@@ -95,7 +95,6 @@ const PICS = {
  "sm/horror-trailer": "Cg8eJS8+Iig3EQ0GExszEhgrRlJ1Hx4hEBUfMj5iQFSCKS4+Mz5Hcn2JVWRxHB8p",
  "sm/vb-hand-signals": "V1pdXWFofX+DsrW1SFFZT1ZkR0tYUV5jQE1WdIKRdISXl52lQEtSYnV7RVRadXyO",
  "sm/solar-system-song": "aFlIPjgvRUE5Niwjmol0iXhleGhWWEo7XU49d2VSk4JvoY58KiMaMikgNy4kQzgs",
- "sm/workout-series": "cWpld3Btvri7bGNfSUhJSE9Va2ptOzo8SExSdZK1n6mxZ3N7IRsYWl5oWllZJiYk",
  "psyclick/app-dashboard": "hHhb9fTz9vb1+vr3enFU6eny8PD49O3edm9U9fXs9/Tv8fH2hoFZ4eS37ua95de9",
  "psyclick/app-clients": "gXZZ+Pfy+Pfz9/fzfXRY+/v6/f39+fr5e3Na+/v6/f39+Pr7ioNk+vr5/fz7+fn4",
  "psyclick/app-intake": "V1E2lZSJlpWKmZiLUk0yxsbBwL+6lZF9UEsy397X4+LelJOLWVU1j5BulpFxjYRs",

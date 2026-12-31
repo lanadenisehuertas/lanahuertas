@@ -191,7 +191,7 @@
   }
 
   /* ================================================================ III Films: the edit
-     An editor's timeline. The eleven films lie end to end on V1, each as long as it runs, with the sound under them on
+     An editor's timeline. The films lie end to end on V1, each as long as it runs, with the sound under them on
      A1 and a ruler of minutes above. The stop is pinned; scrolling plays the timeline: the playhead runs along it,
      the timecode counts, and the frame of the film under the playhead fills the monitor, pushing in slowly as the
      film runs. At each cut the next film's frame blooms in over it in moonlight cells.
@@ -216,7 +216,7 @@
       <div class="fr-tl">
         <div class="lanes">
           <div class="ruler" aria-hidden="true"></div>
-          <div class="track" role="group" aria-label="The eleven films on a timeline. Arrow keys move the playhead from one to the next.">${F.map((f, i) => `<button class="clip" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" style="flex-grow:${secs[i]}" aria-label="${esc(f.t)}, ${f.d}">
+          <div class="track" role="group" aria-label="The ${F.length} films on a timeline. Arrow keys move the playhead from one to the next.">${F.map((f, i) => `<button class="clip" type="button" data-i="${i}" tabindex="${i ? -1 : 0}" style="flex-grow:${secs[i]}" aria-label="${esc(f.t)}, ${f.d}">
             <span class="pic box clip-pic" data-kind="photo" data-cell="1.6"><img class="full" src="${f.img[0]}" width="${f.img[1]}" height="${f.img[2]}" alt="" loading="lazy"></span><span class="c-t" aria-hidden="true">${esc(f.t)}</span></button>`).join("")}</div>
           <svg class="wave" aria-hidden="true"></svg>
           <span class="playhead" aria-hidden="true"></span>
@@ -276,7 +276,9 @@
       const q = pg.on ? pg.q : Math.min(n - 0.0001, Math.max(0, -w.top / (STEP * w.vh)));
       const base = Math.floor(q), frac = q - base, g = seg[base];
       head.style.transform = `translate3d(${(g.x0 + frac * (g.x1 - g.x0) - 1).toFixed(1)}px, 0, 0)`;
-      tc.textContent = tcs(starts[base] + frac * secs[base]);
+      // (the same piece of text is given new figures; a new one each frame would be taken out and put into the page)
+      const now = tcs(starts[base] + frac * secs[base]);
+      if (tc.firstChild) { if (tc.firstChild.data !== now) tc.firstChild.data = now; } else tc.textContent = now;
       // the monitor: this film's frame, pushing in as it runs; near the end of its step the next one blooms in over it in
       // moonlight cells (SM.bloom), over about a fifth of a screen. Only that one steps through its stages: the rest are
       // under it or not there

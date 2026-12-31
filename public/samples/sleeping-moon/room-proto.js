@@ -387,7 +387,8 @@
       const bottom = Array.isArray(by) ? pos[by[0]].top + pos[by[0]].h * by[1] : by;
       pos[id] = { x, top: bottom - h, w, h, z, cy: bottom - h / 2, on: Array.isArray(by) ? by[0] : null };
     }
-    const img = (art) => `<img class="full" src="${SRC(art)}" width="${IMG[art][0]}" height="${IMG[art][1]}" alt="">`;
+    // the six are held until the room itself has come (data-hold, moon.js): the page opens without waiting for them
+    const img = (art) => `<img class="full" ${SIX.includes(art) ? `data-hold="${SRC(art)}" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${IMG[art][0]}' height='${IMG[art][1]}'/%3E"` : `src="${SRC(art)}"`} width="${IMG[art][0]}" height="${IMG[art][1]}" alt="">`;
     const piece = ([id, art, w]) => {
       const six = SIX.includes(id), line = art.endsWith("-line");
       // the desk is drawn as it is seen standing to the right of the eye, its left end showing; on the left of a room it

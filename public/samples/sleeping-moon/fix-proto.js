@@ -107,11 +107,21 @@
      room's track until the scroll brings them in, so they would arrive late: instead, the whole room is fetched as soon
      as the room is within a screen of the window, including any picture it builds later. The ones marked data-wait are
      left out: they sit behind a closed tab, and are fetched when one is opened (rooms.js). */
-  const wake = (root) => $$('img[loading="lazy"]:not([data-wait])', root).forEach((im) => (im.loading = "eager"));
+  // (a few at a time, in the order they stand, in the quiet between frames: a whole room asked for in one go held the page
+  // up at the room's door. And only what has just been added is looked through, not the room again for every line of text
+  // that changes in it)
+  const asked = [];
+  let asking = false;
+  const ask = () => { asked.splice(0, 4).forEach((im) => (im.loading = "eager")); asked.length ? SM.whenIdle(ask, 120) : (asking = false); };
+  const wake = (root) => {
+    const lazy = 'img[loading="lazy"]:not([data-wait])';
+    asked.push(...(root.matches(lazy) ? [root] : $$(lazy, root)));
+    if (asked.length && !asking) { asking = true; ask(); }
+  };
   const warm = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting || e.target._warm) return;
     e.target._warm = true; warm.unobserve(e.target); wake(e.target);
-    new MutationObserver(() => wake(e.target)).observe(e.target, { childList: true, subtree: true });
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && wake(n)))).observe(e.target, { childList: true, subtree: true });
   }), { rootMargin: "100% 0px" });
   $$("main > section.stop").forEach((s) => warm.observe(s));
 })();

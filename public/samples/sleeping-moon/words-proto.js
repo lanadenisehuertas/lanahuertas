@@ -32,22 +32,16 @@
   const RUNES = ["☾", "☽", "✶", "✧", "⋆", "◐", "◑", "◇", "✦", "○", "◒", "◓"];
   const decode = (el, DUR = 420) => {
     if (!split(el) || el._dec) return;
-    const ch = el._ch, n = ch.length, t0 = performance.now();
+    if (SM.quiet()) return;
+    const ch = el._ch, n = ch.length, ONE = 380, spread = Math.max(0, DUR - 160);
     el._dec = true;
-    const step = (now) => {
-      const t = now - t0;
-      let busy = false;
-      ch.forEach((c, i) => {
-        // each letter resolves in turn from the left; until then it flickers through moon and star glyphs
-        if (t < 40 + (i / Math.max(1, n - 1)) * (DUR - 90)) {
-          busy = true;
-          if (!c.classList.contains("rn") || Math.random() < 0.35) c.dataset.g = RUNES[(Math.random() * RUNES.length) | 0];
-          c.classList.add("rn");
-        } else c.classList.remove("rn");
-      });
-      if (busy) requestAnimationFrame(step); else el._dec = false;
-    };
-    requestAnimationFrame(step);
+    // each letter in turn fades into a moon or star and back again, on the stylesheet's clock (words-proto.css)
+    ch.forEach((c, i) => {
+      c.dataset.g = RUNES[(Math.random() * RUNES.length) | 0];
+      c.style.setProperty("--d", `${Math.round((i / Math.max(1, n - 1)) * spread)}ms`);
+      c.classList.add("rn");
+    });
+    setTimeout(() => { ch.forEach((c) => c.classList.remove("rn")); el._dec = false; }, spread + ONE + 40);
   };
 
   /* ---------------------------------------------------------------- body lines: wrap words the first time */
