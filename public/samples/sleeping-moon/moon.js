@@ -1845,7 +1845,9 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   const whenCalm = (fn, tries = 0) => whenIdle(() => (scrolling() && tries < 8 ? setTimeout(() => whenCalm(fn, tries + 1), 250) : fn()));
   /* and for work that only makes ready what is still far off: it waits for as long as the page keeps moving */
   const whenStill = (fn) => whenIdle(() => (scrolling() ? setTimeout(whenStill, 300, fn) : fn()));
-  const afterOpen = (fn) => waiting.push(fn);
+  /* (first: ahead of the others, for what the reader may come to at once. Once the line is done, anything is run as it comes) */
+  let lineDone = false;
+  const afterOpen = (fn, first) => (lineDone ? whenIdle(fn) : first ? waiting.unshift(fn) : waiting.push(fn));
   /* the page is open once the loading veil has lifted, not when its files have loaded: started at the load event, the
      work below (About and Contact among it) ran under the veil and held it down for seconds on a slow phone */
   const opened = new Promise((r) => {
@@ -1861,7 +1863,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   listeners.push((stop) => { if (stop && !stop.classList.contains("hero")) wentOn(); });
   const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
     .then(() => opened).then(() => new Promise((done) => {
-      const next = () => { const fn = waiting.shift(); if (!fn) return done(); new Promise((r) => r(fn())).catch((e) => console.error(e)).then(() => whenCalm(next)); };
+      const next = () => { const fn = waiting.shift(); if (!fn) { lineDone = true; return done(); } new Promise((r) => r(fn())).catch((e) => console.error(e)).then(() => whenCalm(next)); };
       whenCalm(next);
     }));
   /* scripts that can wait too: those marked data-late in the page (About and Contact, the last two stops) are fetched
