@@ -78,14 +78,15 @@
 .talk .w-done { position: absolute; z-index: 3; left: 15%; right: 15%; bottom: 19cqi; text-align: center; font-size: clamp(17px, 5.4cqi, 21px);
   color: #2b1470; text-shadow: 0 0 6px #f6e6f0, 0 0 12px #f6e6f0; }
 
+@property --o { syntax: "<number>"; inherits: false; initial-value: 0; }
 /* ---------- the last stars: the sky is two fields side by side; the words for it sit right under them ---------- */
 .ls { position: absolute; z-index: 5; display: grid; justify-items: start; text-align: left; }
 .vs-skybox { position: absolute; z-index: 4; inset: 0; pointer-events: none; }
 .vs-sky { position: absolute; pointer-events: auto; }
 .making .vs-sky { cursor: crosshair; }
 .vs-count { font-variant-numeric: tabular-nums; }
-/* the night's own stars, small pale squares, fading with the night (--night, dawn-proto.js) */
-.vs-dust { position: absolute; width: 3px; height: 3px; background: #fffaf1; opacity: var(--night, 1); pointer-events: none; }
+/* the night's own stars, small pale squares, fading with the night (dawn-proto.js) */
+.vs-dust { position: absolute; width: 3px; height: 3px; background: #fffaf1; pointer-events: none; }
 .vs-dust.big { width: 5px; height: 5px; }
 .vs-star { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: 44px; height: 44px; translate: -50% -50%;
   display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--c); cursor: pointer; opacity: calc(var(--o, 0) * var(--dim, 1)); }

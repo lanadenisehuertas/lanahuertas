@@ -158,8 +158,8 @@
   }
   const titleText = TITLE;
   // the first frame says whose work this is: a signature under the title, which leaves with the title as the spell begins
-  const BY = "UI/UX and graphic designer in Manila";
-  if (tEl && !$(".pl-by", hero)) tEl.insertAdjacentHTML("afterend", `<p class="pl-by">UI/UX and graphic designer in Manila</p>`);
+  const BY = "UI/UX and graphic designer in Manila, PH";
+  if (tEl && !$(".pl-by", hero)) tEl.insertAdjacentHTML("afterend", `<p class="pl-by">UI/UX and graphic designer in Manila, PH</p>`);
   const byEl = $(".pl-by", hero);
 
   /* ================================================================ wide screens: the spell on the moon's own board */

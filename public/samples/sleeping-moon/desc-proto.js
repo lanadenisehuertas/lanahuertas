@@ -14,13 +14,14 @@
     "spooktechular": "For a Halloween event.",
     "back-to-school": "Students shared it far more than the usual announcement.",
     "pride-month": "For Pride Month, from one classroom photo.",
-    "project-horizon": "Drawn entirely in flat colour.",
+    "project-horizon": "For Akyat Kontra Polio, a charity hike.",
     "never-again": "For the Martial Law commemoration.",
     "solar-system-song": "I produced the music and cut the edit at the same time.",
     "horror-trailer": "For a horror short, cut to the sound design.",
     "basick-math": "An instructional series. I made its identity and logo too.",
     "nobody-mitski": "A visual interpretation of a Mitski song.",
     "brenia-18": "For an 18th birthday, from childhood photos to the present.",
+    "arduino-trailer": "For my robotics club, in grade 12.",
     "self-portrait": "How women are talked about, and how that language sinks in. It ends on women from my own life.",
     "vb-hand-signals": "A referee's guide, styled like a sports-game broadcast.",
     "siyensikula": "Our class's entry to a science film contest. I co-wrote it, and edited with two classmates.",
@@ -83,7 +84,9 @@
   /* the Brands room: each brand opens the page of them all, at that brand */
   const brands = () => $$('#brands a[href^="brand.html?b="]').forEach((a) => {
     a.href = "brands-proto.html#" + new URL(a.href).searchParams.get("b");
-    a.textContent = "See the full branding";
+    // where Lana assisted (a job in data.js), the branding is not called hers
+    const b = DATA.brands.find((x) => a.href.endsWith("#" + x.slug));
+    a.textContent = b?.job ? "See the pieces" : "See the full branding";
   });
   const watch = (sel, fn) => { const el = $(sel); if (!el) return; fn(); new MutationObserver(fn).observe(el, { childList: true, subtree: true }); };
   watch("#products", apps);

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lana Huertas, UI/UX and graphic designer in Manila</title>
-<meta name="description" content="Lana Huertas designs brands, posters, films and product screens in Manila, and builds some of them in code.">
+<title>Lana Huertas, UI/UX and graphic designer in Manila, PH</title>
+<meta name="description" content="Lana Huertas designs brands, posters, films and product screens in Manila, PH, and builds some of them in code.">
 <meta name="theme-color" content="#000000">
 <!-- build:inline guard.js -->
 <script>(()=>{const i=document.documentElement,a="/works",l=location.pathname==="/"||/magic-proto/.test(location.pathname),o=e=>{try{return sessionStorage.getItem(e)}catch{return null}},n=(e,t)=>{try{return t===null?sessionStorage.removeItem(e):sessionStorage.setItem(e,t),!0}catch{return!1}},s=e=>{!e.isConnected||!e.getAttribute("src")||e.complete&&e.naturalWidth||(e.src=e.getAttribute("src"))};let c=!1;const u=()=>{if(!c){if(c=!0,navigator.onLine===!1){addEventListener("online",()=>location.reload(),{once:!0});return}if(!o("tried")&&n("tried","1")){setTimeout(()=>location.reload(),500);return}n("tried",null),location.replace(a)}};if(addEventListener("error",e=>{const t=e.target;if(!(!t||!t.localName))if(t.localName==="img"){const r=t._tries=(t._tries||0)+1;r<3&&!/^(data|blob):/.test(t.getAttribute("src")||"data:")&&setTimeout(s,r*1500,t)}else(t.localName==="script"&&t.getAttribute("src")&&!t._late||t.localName==="link"&&t.rel==="stylesheet")&&u()},!0),addEventListener("online",()=>document.querySelectorAll("img").forEach(e=>{e.complete&&!e.naturalWidth&&(e._tries=0,s(e))})),addEventListener("DOMContentLoaded",()=>{if(typeof SM>"u"||l&&!(SM.rooms&&SM.roomReady&&SM.chart))return u();if(!l){n("tried",null);return}SM.onStop(t=>t&&n("at",t.id));const e=()=>{if(!i.classList.contains("loading")){n("tried",null);return}if(document.hidden){setTimeout(e,3e3);return}i.classList.remove("loading");const t=document.getElementById("veil");t&&t.remove()};setTimeout(e,12e3)}),l&&matchMedia("(pointer: coarse)").matches){if(o("open")){const t=(+o("fell")||0)+1,r=o("at");if(t>1){n("fell",null),n("open",null),location.replace(a);return}n("fell",String(t)),n("quiet","1");try{history.replaceState(null,"","#"+(r&&r!=="moon"?r:"products"))}catch{}}const e=()=>n("open",document.hidden?null:"1");e(),document.addEventListener("visibilitychange",e),addEventListener("pageshow",e),addEventListener("pagehide",()=>n("open",null)),setTimeout(()=>n("fell",null),12e4)}})();</script>
@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lanahuertas.vercel.app/">
-<meta property="og:title" content="Lana Huertas, UI/UX and graphic designer in Manila">
-<meta property="og:description" content="Lana Huertas designs brands, posters, films and product screens in Manila, and builds some of them in code.">
+<meta property="og:title" content="Lana Huertas, UI/UX and graphic designer in Manila, PH">
+<meta property="og:description" content="Lana Huertas designs brands, posters, films and product screens in Manila, PH, and builds some of them in code.">
 <meta property="og:image" content="https://lanahuertas.vercel.app/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/samples/sleeping-moon/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,9 +44,6 @@
   });
 })();
 </script>
-<!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/a0206f13.css">
-<!-- /build -->
 <script>
 /* Phones: the address bar slides away and back as you scroll, which changes innerHeight and fires "resize" on nearly
    every swipe. The rooms are measured against innerHeight, so they would jump and the pictures would be redrawn each
@@ -73,18 +70,24 @@
 })();
 </script>
 <script>document.documentElement.classList.add("js", "loading", "has-study"); try { var q = sessionStorage.getItem("quiet"); if (q === "1" || (q === null && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("quiet"); } catch (e) {}</script>
+<!-- the veil's box and moon, as in magic-proto.css, so that they are the first thing painted: the stylesheet comes after
+     them in the body, and the browser shows what stands before a stylesheet while it waits for it -->
+<style>html{background:#000}body{margin:0}.veil{--u:min(1vw,1.6vh);position:fixed;inset:0;z-index:95;display:grid;place-content:center;justify-items:center;gap:calc(2.4*var(--u));background:#000;color:#b9a2ff}@media (max-width:760px),(max-aspect-ratio:1/1),(max-height:500px){.veil{--u:1vw}}.veil-moon,.veil-moon svg{width:max(96px,calc(9*var(--u)));height:max(96px,calc(9*var(--u)))}.veil-moon svg{shape-rendering:crispEdges}.veil-moon .d{fill:none;stroke:#b9a2ff;stroke-width:.6;stroke-dasharray:.6 1.2}.veil-moon .l{fill:#b9a2ff}.veil-word{visibility:hidden;margin:0;font-size:clamp(24px,calc(2.6*var(--u)),40px);line-height:1}.veil-way{position:absolute;visibility:hidden}</style>
 <noscript><style>.veil, main > section, .chrome .tools, .centre .sub { display: none } .plain-way { padding: 30vh 24px 0; max-width: 34em; margin: 0 auto }</style></noscript>
 </head>
 <body data-route="room" class="in-intro">
-<div class="veil" id="veil" role="status" aria-label="Loading"><div class="veil-moon" aria-hidden="true"></div><p class="veil-word display" aria-hidden="true">Loading</p><p class="veil-way">Still loading. <a href="/works">See the Full portfolio instead</a></p></div>
+<div class="veil" id="veil" role="status" aria-label="Loading"><div class="veil-moon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="12" r="10"/><path class="l" d="M12 2A10 10 0 0 1 12 22A9.20 10 0 0 0 12 2z"/></svg></div><p class="veil-word display" aria-hidden="true">Loading</p><p class="veil-way">Still loading. <a href="/works">See the Full portfolio instead</a></p></div>
+<!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/7968b06e.css">
+<!-- /build -->
 <a class="skip" href="#products">Skip to the work</a>
 
 <!-- the fixed window every stop is seen through -->
 <div class="chrome">
   <header class="mast">
-    <p class="issue"><b class="who">Lana Huertas</b><b class="alm">Lana Huertas</b> <b class="role">UI/UX and graphic designer in Manila</b> <span id="issue-stop"></span></p>
+    <p class="issue"><b>Lana Huertas</b> <span id="issue-stop"></span></p>
     <div class="centre">
-      <p class="sub" id="sub" aria-live="polite">UI/UX and graphic designer in Manila</p>
+      <p class="sub" id="sub" aria-live="polite">UI/UX and graphic designer in Manila, PH</p>
       <nav class="route" id="route" aria-label="Stops">
         <a class="home" href="#moon" data-stop="moon" aria-label="Back to the moon"></a>
         <a href="#products" data-stop="products">Products</a>
@@ -131,34 +134,34 @@
       <!-- one 1-bit group: black is nothing, lilac is ink -->
       <div class="xor">
         <div class="pic moon" id="moonpic" data-kind="moon" data-alt="art/moon-awake.webp" data-enter="manual">
-          <img class="full" src="art/moon-asleep.webp" width="640" height="640" alt="" loading="lazy" fetchpriority="low">
+          <img class="full" data-hold="art/moon-asleep.webp" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'/%3E" width="640" height="640" alt="">
         </div>
         <h1 class="name display" id="name" aria-label="Lana Huertas"><span class="n-rest type" aria-hidden="true">Lana Huertas</span><span class="n-door" id="door" aria-hidden="true"></span></h1>
       </div>
 
       <nav class="doors" id="doors" aria-label="Lana's work">
         <a class="door" href="#products" data-stop="products" data-door="Products" style="--dx: -34.8; --cy: 12.2">
-          <span class="pic" data-enter="manual"><img class="full" src="art/px/c_products.webp" width="264" height="520" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" data-hold="art/px/c_products.webp" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='264' height='520'/%3E" width="264" height="520" alt=""></span>
           <span class="label">Products</span>
         </a>
         <a class="door" href="#brands" data-stop="brands" data-door="Brands" style="--dx: -34.8; --cy: 25.4">
-          <span class="pic" data-enter="manual"><img class="full" src="art/px/c_brands.webp" width="520" height="336" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" data-hold="art/px/c_brands.webp" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='336'/%3E" width="520" height="336" alt=""></span>
           <span class="label">Brands</span>
         </a>
         <a class="door" href="#posters" data-stop="posters" data-door="Posters" style="--dx: -34.8; --cy: 38.6">
-          <span class="pic" data-enter="manual"><img class="full" src="art/px/c_posters.webp" width="267" height="520" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" data-hold="art/px/c_posters.webp" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='267' height='520'/%3E" width="267" height="520" alt=""></span>
           <span class="label">Posters</span>
         </a>
         <a class="door" href="#films" data-stop="films" data-door="Films" style="--dx: 34.8; --cy: 12.2">
-          <span class="pic" data-enter="manual"><img class="full" src="art/px/c_films.webp" width="520" height="473" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" data-hold="art/px/c_films.webp" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='473'/%3E" width="520" height="473" alt=""></span>
           <span class="label">Films</span>
         </a>
         <a class="door" href="#about" data-stop="about" data-door="About" style="--dx: 34.8; --cy: 25.4">
-          <span class="pic" data-enter="manual"><img class="full" src="art/px/c_about.webp" width="396" height="520" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" data-hold="art/px/c_about.webp" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='396' height='520'/%3E" width="396" height="520" alt=""></span>
           <span class="label">About</span>
         </a>
         <a class="door" href="#talk" data-stop="talk" data-door="Contact" style="--dx: 34.8; --cy: 38.6">
-          <span class="pic" data-enter="manual"><img class="full" src="art/px/c_contact.webp" width="520" height="434" alt="" fetchpriority="low"></span>
+          <span class="pic" data-enter="manual"><img class="full" data-hold="art/px/c_contact.webp" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='434'/%3E" width="520" height="434" alt=""></span>
           <span class="label">Contact</span>
         </a>
       </nav>
@@ -205,11 +208,11 @@
 </main>
 
 <!-- build:js data.js moon.js journey.js | pics.js reel.js rooms.js | spell-proto.js room-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | fix-proto.js desc-proto.js lean-proto.js ahead.js -->
-<script src="/samples/sleeping-moon/dist/cceea602.js"></script><script src="/samples/sleeping-moon/dist/dbb98d22.js"></script><script src="/samples/sleeping-moon/dist/f35a3832.js"></script><script src="/samples/sleeping-moon/dist/715db047.js"></script><script src="/samples/sleeping-moon/dist/304b539a.js"></script>
+<script src="/samples/sleeping-moon/dist/e0542fb7.js"></script><script src="/samples/sleeping-moon/dist/29951928.js"></script><script src="/samples/sleeping-moon/dist/929f2e70.js"></script><script src="/samples/sleeping-moon/dist/1cc5583d.js"></script><script src="/samples/sleeping-moon/dist/db1de63c.js"></script>
 <!-- /build -->
 <!-- these run after the page has opened (runLate, moon.js) -->
 <!-- build:late stops.js | dawn-proto.js | about-proto.js -->
-<link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/c2300d3c.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/c2300d3c.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/5e69d582.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/5e69d582.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/be69ed59.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/be69ed59.js"></script>
+<link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/1f7d60f5.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/1f7d60f5.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/4d3b68cf.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/4d3b68cf.js"></script><link rel="prefetch" as="script" href="/samples/sleeping-moon/dist/fbde43be.js"><script type="text/late" data-late data-src="/samples/sleeping-moon/dist/fbde43be.js"></script>
 <!-- /build -->
 </body>
 </html>

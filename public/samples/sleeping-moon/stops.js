@@ -67,7 +67,7 @@
       </div>
       <div class="me-say">
         <p class="display">${headline}</p>
-        <p class="me-roles">UI/UX, graphics, video and code. Manila.</p>
+        <p class="me-roles">UI/UX, graphics, video and code. Manila, PH.</p>
       </div>
     </div>
 
@@ -201,7 +201,7 @@
       <p class="t-back"><a class="go" href="#moon" id="t-top">Back to top</a></p>
     </div>`;
     /* the letter rises out of the envelope as the dawn comes up the window, and sinks back if you scroll back */
-    const env = $("#env"), talk = $("#talk");
+    const env = $("#env"), letter = $(".letter", env), talk = $("#talk");
     // the six come back awake, in colour, one after another as the dawn settles; they are made here so the scrub below
     // can set their floors, and they load when the contact stop is within a screen
     const sixBms = SM.pictures($(".t-six", mount));
@@ -211,7 +211,7 @@
       if (!w.near) return;
       const v = SM.smooth(Math.min(1, Math.max(0, (w.arrive - 0.3) / 0.65))), V = v.toFixed(3);
       if (env._v !== V) {
-        env._v = V; env.style.setProperty("--up", V);
+        env._v = V; letter.style.setProperty("--up", V);
         sixBms.forEach((b, k) => b.setFloor(Math.max(0, Math.min(1, v * 1.6 - k * 0.1))));
       }
     });

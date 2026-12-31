@@ -3,14 +3,16 @@
    thirty-six things to reach the one they want. Nothing here changes the pages underneath; quiet mode and reduced
    motion switch all of it off. */
 
-/* ---------- the veil: shown while the first screen's pictures and type arrive ---------- */
+/* ---------- the veil: shown while the first screen's pictures and type arrive ----------
+   (its box and its moon are also written into the page's head, so that they stand before this file has come; the word
+   waits for its face) */
 .veil { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: calc(2.4 * var(--u)); background: #000; color: #b9a2ff; }
 /* the moon's place is held before its picture is drawn, so the word under it never moves */
 .veil-moon { width: max(96px, calc(9 * var(--u))); height: max(96px, calc(9 * var(--u))); }
 .veil-moon svg { width: max(96px, calc(9 * var(--u))); height: max(96px, calc(9 * var(--u))); shape-rendering: crispEdges; }
 .veil-moon .d { fill: none; stroke: #b9a2ff; stroke-width: 0.6; stroke-dasharray: 0.6 1.2; }
 .veil-moon .l { fill: #b9a2ff; }
-.veil-word { margin: 0; font-size: clamp(24px, calc(2.6 * var(--u)), 40px); line-height: 1; letter-spacing: 0.01em; white-space: nowrap; }
+.veil-word { visibility: visible; margin: 0; font-size: clamp(24px, calc(2.6 * var(--u)), 40px); line-height: 1; letter-spacing: 0.01em; white-space: nowrap; }
 .veil-word span { opacity: 0.35; }
 .veil-word span.lit { opacity: 1; color: #f1ede3; font-family: var(--display-awake); }
 /* on a slow line, a way to the work that does not wait for this page: it comes after seven seconds, over the word's own
