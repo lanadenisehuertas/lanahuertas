@@ -895,7 +895,33 @@
     if (document.readyState === "complete") soon(); else addEventListener("load", soon, { once: true });
     INPUTS.forEach((t) => addEventListener(t, arrived, { capture: true, passive: true }));
   }
+  /* The lighter page's room (lite.js): its first view as one picture, a screen tall, that the page scrolls by itself.
+     Eight see-through layers in 3D, each redrawn as the camera moved, were more than an old phone's chip could put
+     together in time. The six are still there to be tapped, at their places in the picture (each one's left, top, width
+     and height in percent), and the words are the 3D room's own */
+  const FLAT = { about: [69.9, 44.7, 7.9, 5.2], contact: [50.5, 57.2, 6.3, 2.6], posters: [37.5, 53.5, 12.2, 11.9], films: [21.3, 50.3, 14.6, 6.6], brands: [63.9, 55.9, 9.9, 3.2], products: [75.1, 54.5, 4.7, 4.6] };
+  const STILL = "art/room/room-tall-flat.webp", flat = () => root.classList.contains("flat");
+  const runFlat = () => {
+    if (built !== "flat") {
+      if (built) takeDown();
+      built = "flat"; inView = false;
+      host.innerHTML = `<div class="rm-still" aria-hidden="true"><img src="${STILL}" width="960" height="1920" alt="" fetchpriority="high">${SIX.map((id) => `<i class="rm-six" data-id="${id}" style="left:${FLAT[id][0]}%;top:${FLAT[id][1]}%;width:${FLAT[id][2]}%;height:${FLAT[id][3]}%"></i>`).join("")}</div>
+        <div class="rm-words" aria-hidden="true"><span class="rm-hint">Scroll</span><span class="pl-cue rm-cue"><i></i></span></div>
+        <div class="rm-ways"><a class="go rm-all" href="/works">Full portfolio</a><a class="go rm-skip" href="#moon">Skip the intro</a></div>`;
+    }
+    const w = SM.where(sec), here = -w.top < w.h * 0.6;
+    cover(false); showing(here);
+    if (inRoom !== here) { inRoom = here; document.body.classList.toggle("in-room", here); }
+  };
+  /* a phone found slow while it stands at the top of the 3D room is given the picture in its place, which looks the same;
+     once it has scrolled into the room, the room is left as it is for this visit, without its tints (lite.css) */
+  SM.onLite(() => {
+    if (!matchMedia("(max-width: 760px) and (orientation: portrait)").matches) return;
+    const im = new Image(); im.src = STILL;
+    im.decode().then(() => { if (scrollY > 2 || SM.scrolling()) return; root.classList.add("flat"); run(); }).catch(() => {});
+  });
   const run = () => {
+    if (flat() && ready) return runFlat();
     if (!SM.where(sec).h) {   // the section's height as the scroll keeps it, so no layout each frame
       if (spoke) { spoke = false; document.body.classList.remove("in-room"); inRoom = false; }
       showing(false); inView = false; cover(false); return;
@@ -960,7 +986,7 @@
   })));
   let rz = 0;
   // (a room taken down on a phone is left down: run builds it again if the page is near it)
-  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!set) return; if (!built) UNIT = 0; else if (built !== roomKey()) build(); else fit(); run(); }, 160); });
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!set || flat()) return; if (!built) UNIT = 0; else if (built !== roomKey()) build(); else fit(); run(); }, 160); });
 
   /* skipping the intro goes straight to the moon's stop with its doors drawn in. From the keyboard, the focus goes on to
      the first door; a click or a tap leaves the doors asleep, so the stop is seen as it rests, with the name whole (a

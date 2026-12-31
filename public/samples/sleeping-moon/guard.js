@@ -57,6 +57,7 @@
       const n = (+get("fell") || 0) + 1, at = get("at");
       if (n > 1) { put("fell", null); put("open", null); location.replace(PLAIN); return; }
       put("fell", String(n)); put("quiet", "1");
+      try { localStorage.setItem("lite", Date.now()); } catch (e) {}   // and light from now on (lite.js)
       try { history.replaceState(null, "", "#" + (at && at !== "moon" ? at : "products")); } catch (e) {}
     }
     const on = () => put("open", document.hidden ? null : "1");

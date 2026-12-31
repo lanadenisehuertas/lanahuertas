@@ -1,0 +1,33 @@
+/* The lighter page for a phone that cannot keep up (lite.js, lite-proto.js). Nothing is taken away that says something:
+   only what moves by itself, and the sheets that tint what is under them. */
+
+/* everything that moves for ever makes the phone put its whole screen together again for every frame of it */
+.lite :is(.dr-bob, .dr-sway, .dr-breathe, .dr-moth, .dr-float, .dr-orn-moth, .dr-orn-lily, .dr-env, .rm-tw, .rm-drape, .pl-cue i) { animation: none; }
+.lite .rm-tw { opacity: 0.8; }
+/* the sheets over the 3D room, for a phone found slow once it already stood in it */
+.lite :is(.rm-cloud, .rm-fall, .rm-haze, .rm-shade, .rm-vig, .rm-flash, .rm-echo, .rm-dust, .trail) { display: none; }
+/* the stars lie on the sky's own sheet */
+.lite .sky .field { will-change: auto; }
+/* a work's backdrop is a faint texture as large as the screen, slid and scaled under everything else as the page moves,
+   with a fall of the ground's own colour over it: the ground alone is nearly the same to look at */
+.lite :is(.backdrop, .r-fall) { display: none; }
+
+/* the room as one picture (room-proto.js): a screen tall, like any other stop, so the page scrolls it by itself. The
+   picture is 960 by 1920 of the view's own units and hangs from the middle, so the room stands where the 3D one does */
+/* (--sh: the screen with the browser's bars out, or the plain screen where a phone is too old to know that measure) */
+.flat { --sh: 100vh; }
+@supports (height: 100svh) { .flat { --sh: 100svh; } }
+.flat .room-intro { height: var(--sh); margin-bottom: 0; }
+/* the picture is taller than the screen: what is left of its floor runs on over the top of the moon's stop and fades
+   there, so the room ends in the night and not at a straight edge (the floor is drawn to 1600 of the picture's units) */
+.flat .room-intro .rm-stage { --k: min(100vw / 720, var(--sh) / 1280); --run: max(0px, min(90px, (1600 * var(--k) - var(--sh)) / 2)); position: relative; height: calc(100% + var(--run)); background: #000; }
+.flat .rm-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--run) + 90px); background: linear-gradient(rgb(0 0 0 / 0), #000); }
+.rm-still { position: absolute; left: 50%; top: calc(var(--sh) / 2); width: calc(960 * var(--k)); height: calc(1920 * var(--k)); transform: translate(-50%, -50%); }
+.rm-still img { display: block; width: 100%; height: 100%; max-width: none; }
+.rm-still .rm-six { position: absolute; will-change: auto; }
+/* (a finger's width at least, whatever is drawn small) */
+.rm-still .rm-six::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 40px); height: max(100%, 40px); translate: -50% -50%; }
+.flat .rm-words { top: calc(var(--sh) / 2 - 490 * var(--k)); }
+.flat .rm-hint { font-size: 15px; margin-top: 6px; }
+.flat .rm-cue { height: 56px; margin-top: 9px; scale: 0.5; transform-origin: 50% 0; }
+.flat .rm-ways { bottom: calc(72px + var(--run)); }
