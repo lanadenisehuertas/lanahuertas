@@ -4,7 +4,7 @@
 /* everything that moves for ever makes the phone put its whole screen together again for every frame of it */
 .lite :is(.dr-bob, .dr-sway, .dr-breathe, .dr-moth, .dr-float, .dr-orn-moth, .dr-orn-lily, .dr-env, .rm-tw, .rm-drape, .pl-cue i) { animation: none; }
 .lite .rm-tw { opacity: 0.8; }
-/* the sheets over the 3D room, for a tablet found slow once it already stood in it */
+/* the sheets over the 3D room, for a tablet found slow once it already stood in it (the light room has none) */
 .lite :is(.rm-cloud, .rm-fall, .rm-haze, .rm-shade, .rm-vig, .rm-flash, .rm-echo, .rm-dust, .trail) { display: none; }
 /* the stars lie on the sky's own sheet */
 .lite .sky .field { will-change: auto; }
@@ -13,29 +13,29 @@
 .lite .backdrop { transform: none !important; }
 .slow :is(.backdrop, .r-fall) { display: none; }
 
-/* the room as one picture (room-proto.js): a screen tall, like any other stop, so the page scrolls it by itself. The
-   picture is 960 by 1920 of the view's own units, or 1920 by 1000 on a phone held sideways, and hangs from the middle,
-   so the room stands where the 3D one does */
-/* (--sh: the screen with the browser's bars out, or the plain screen where a phone is too old to know that measure) */
-.flat { --sh: 100vh; }
-@supports (height: 100svh) { .flat { --sh: 100svh; } }
-.flat .room-intro { height: var(--sh); margin-bottom: 0; }
-/* the picture is taller than the screen: what is left of its floor runs on over the top of the moon's stop and fades
-   there, so the room ends in the night and not at a straight edge (--floor: how far down the floor is drawn, twice over
-   from the middle, in the picture's units) */
-.flat .room-intro .rm-stage { --w: 960; --h: 1920; --floor: 1600; --fade: 90px; --k: min(100vw / 720, var(--sh) / 1280); --run: max(0px, min(90px, (var(--floor) * var(--k) - var(--sh)) / 2)); position: relative; height: calc(100% + var(--run)); background: #000; }
-.flat .rm-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--run) + var(--fade)); background: linear-gradient(rgb(0 0 0 / 0), #000); }
-.rm-still { position: absolute; left: 50%; top: calc(var(--sh) / 2); width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); transform: translate(-50%, -50%); }
-.rm-still img { display: block; width: 100%; height: 100%; max-width: none; }
-.rm-still .rm-six { position: absolute; left: var(--x); top: var(--y); width: var(--a); height: var(--b); will-change: auto; }
+/* the light room (room-proto.js, buildLite): flat layers, each placed from the middle of the stage by its own transform */
+.fl { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.fl > * { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
+.fl > img { display: block; }
+.fl-pane { overflow: hidden; }
+.fl .rm-moon { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; visibility: inherit; }
+.fl .rm-six { transform-origin: 0 0; }
+/* (a sleeping picture's cells are never laid out under two pixels, moon.js, which here is three times the 3D room's own:
+   so the picture is laid out three times as large and drawn at a third, inside its layer, which stays small) */
+.fl .rm-six > .pic { width: 300%; transform: scale(0.33333); transform-origin: 0 0; }
+.fl .rm-circle { opacity: 0; }
+/* (a name fades and keeps its size as its picture flies: on a layer of its own, or the picture is painted again with it) */
+.fl .rm-nm { font-size: 17px; margin-top: 4px; will-change: opacity, scale; }
+.fl .rm-bloom { will-change: opacity; border-radius: 0; background: none; }
+.fl .rm-circle canvas { will-change: opacity; }
+.fl-whole { opacity: 0; }
 /* (a finger's width at least, whatever is drawn small) */
-.rm-still .rm-six::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 40px); height: max(100%, 40px); translate: -50% -50%; }
-.flat .rm-words { z-index: 1; top: calc(var(--sh) / 2 - 490 * var(--k)); }
-.flat .rm-hint { font-size: 15px; margin-top: 6px; }
-.flat .rm-cue { height: 56px; margin-top: 9px; scale: 0.5; transform-origin: 50% 0; }
-.flat .rm-ways { bottom: calc(72px + var(--run)); }
-@media (orientation: landscape) {
-  .flat .room-intro .rm-stage { --w: 1920; --h: 1000; --floor: 1000; --fade: 40px; --k: max(min(100vw / 1440, var(--sh) / 810), 100vw / 1920); }
-  .rm-still .rm-six { left: var(--sx); top: var(--sy); width: var(--sa); height: var(--sb); }
-  .flat .rm-words { top: calc(var(--sh) - 58px); }
+.fl .rm-six::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 40px); height: max(100%, 40px); translate: -50% -50%; }
+/* a phone too old to know the screen with its bars out and in (svh, lvh) is given the plain screen for both: without
+   them the room had no height, and there was no intro at all */
+@supports not (height: 100svh) {
+  @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
+    .flat .room-intro { height: 410vh; margin-bottom: -100vh; }
+    .flat .room-intro .rm-stage { height: 100vh; }
+  }
 }
