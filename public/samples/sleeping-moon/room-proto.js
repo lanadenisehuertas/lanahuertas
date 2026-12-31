@@ -898,14 +898,15 @@
   /* The lighter page's room (lite.js): its first view as one picture, a screen tall, that the page scrolls by itself.
      Eight see-through layers in 3D, each redrawn as the camera moved, were more than an old phone's chip could put
      together in time. The six are still there to be tapped, at their places in the picture (each one's left, top, width
-     and height in percent), and the words are the 3D room's own */
-  const FLAT = { about: [69.9, 44.7, 7.9, 5.2], contact: [50.5, 57.2, 6.3, 2.6], posters: [37.5, 53.5, 12.2, 11.9], films: [21.3, 50.3, 14.6, 6.6], brands: [63.9, 55.9, 9.9, 3.2], products: [75.1, 54.5, 4.7, 4.6] };
-  const STILL = "art/room/room-tall-flat.webp", flat = () => root.classList.contains("flat");
+     and height in percent: in the tall picture, then in the wide one for a phone held sideways), and the words are the
+     3D room's own */
+  const FLAT = { about: [69.9, 44.7, 7.9, 5.2, 61.1, 30.9, 5.5, 13.9], contact: [50.5, 57.2, 6.3, 2.6, 45.5, 58.5, 3.9, 6.2], posters: [37.5, 53.5, 12.2, 11.9, 37.2, 49.9, 7.2, 27], films: [21.3, 50.3, 14.6, 6.6, 26.2, 40.8, 9.2, 16], brands: [63.9, 55.9, 9.9, 3.2, 60.8, 51.8, 7.8, 9.7], products: [75.1, 54.5, 4.7, 4.6, 70.2, 51.5, 2.6, 10] };
+  const STILL = "art/room/room-tall-flat.webp", STILL_SIDE = "art/room/room-side-flat.webp", flat = () => root.classList.contains("flat");
   const runFlat = () => {
     if (built !== "flat") {
       if (built) takeDown();
       built = "flat"; inView = false;
-      host.innerHTML = `<div class="rm-still" aria-hidden="true"><img src="${STILL}" width="960" height="1920" alt="" fetchpriority="high">${SIX.map((id) => `<i class="rm-six" data-id="${id}" style="left:${FLAT[id][0]}%;top:${FLAT[id][1]}%;width:${FLAT[id][2]}%;height:${FLAT[id][3]}%"></i>`).join("")}</div>
+      host.innerHTML = `<div class="rm-still" aria-hidden="true"><picture><source media="(orientation: landscape)" srcset="${STILL_SIDE}" width="1920" height="1000"><img src="${STILL}" width="960" height="1920" alt="" fetchpriority="high"></picture>${SIX.map((id) => `<i class="rm-six" data-id="${id}" style="${["x", "y", "a", "b", "sx", "sy", "sa", "sb"].map((v, k) => `--${v}:${FLAT[id][k]}%`).join(";")}"></i>`).join("")}</div>
         <div class="rm-words" aria-hidden="true"><span class="rm-hint">Scroll</span><span class="pl-cue rm-cue"><i></i></span></div>
         <div class="rm-ways"><a class="go rm-all" href="/works">Full portfolio</a><a class="go rm-skip" href="#moon">Skip the intro</a></div>`;
     }
@@ -913,7 +914,7 @@
     cover(false); showing(here);
     if (inRoom !== here) { inRoom = here; document.body.classList.toggle("in-room", here); }
   };
-  /* a phone found slow while it stands at the top of the 3D room is given the picture in its place, which looks the same;
+  /* a small tablet found slow while it stands at the top of the 3D room is given the picture in its place, which looks the same;
      once it has scrolled into the room, the room is left as it is for this visit, without its tints (lite.css) */
   SM.onLite(() => {
     if (!matchMedia("(max-width: 760px) and (orientation: portrait)").matches) return;
