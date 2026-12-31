@@ -2,8 +2,8 @@
    decided before anything is drawn.
    A phone's graphics chip has to put the whole screen together again for every small thing that moves, and the page
    lays many see-through sheets over one another. On the root, .lite holds everything that moves by itself, lets the
-   films wait for a tap and drops the sheets that only tint (lite.css); .flat shows the intro room as one picture
-   (room-proto.js) in place of its 3D layers and its long scroll. Every phone has both: a touch screen whose short side
+   films wait for a tap and drops the sheets that only tint (lite.css); .flat plays the intro with a light room, one
+   solid picture and a few small cut-outs in place of its 3D layers (buildLite, room-proto.js). Every phone has both: a touch screen whose short side
    is 600px or less, however it is held.
    .slow leaves out the works' backdrops as well. A phone or tablet is slow from the start when it says it is old or
    small, or when it was found slow in the last two weeks; any other is timed as it is used (lite-proto.js), and a slow
