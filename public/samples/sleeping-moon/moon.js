@@ -40,7 +40,7 @@ const SM = (() => {
   const lite = () => root.classList.contains("lite"), quiet = () => hushed() || lite();
   const lighter = [];
   /** the page made light while it stands (lite-proto.js): whoever asked (onLite) is told, once */
-  const goLite = () => { if (lite()) return; root.classList.add("lite"); lighter.splice(0).forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); kick(); };
+  const goLite = () => { const was = lite(); root.classList.add("lite", "slow"); if (was) return; lighter.splice(0).forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); kick(); };
   /* A phone that has no memory left for another canvas answers with no drawing context at all. blank stands in for one:
      it takes every call and draws nothing, so the page goes on without that drawing instead of stopping on it */
   const blank = new Proxy(function () {}, { get: () => blank, set: () => true, apply: () => blank });
