@@ -34,7 +34,13 @@ const SM = (() => {
      they never chose this visit */
   // an old copy of the setting, cleared once the page has long been open: the first touch of storage waits on the disk
   setTimeout(() => { try { localStorage.removeItem("quiet"); } catch (e) {} }, 8000);
-  const quiet = () => root.classList.contains("quiet");
+  const hushed = () => root.classList.contains("quiet");
+  /* a phone that cannot keep up gets the lighter page (lite.js), which holds still whatever quiet mode does: everything
+     that asks quiet() is answered for both, and only the switch itself and the films, which a tap still plays, ask which */
+  const lite = () => root.classList.contains("lite"), quiet = () => hushed() || lite();
+  const lighter = [];
+  /** the page made light while it stands (lite-proto.js): whoever asked (onLite) is told, once */
+  const goLite = () => { const was = lite(); root.classList.add("lite", "slow"); if (was) return; lighter.splice(0).forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); kick(); };
   /* A phone that has no memory left for another canvas answers with no drawing context at all. blank stands in for one:
      it takes every call and draws nothing, so the page goes on without that drawing instead of stopping on it */
   const blank = new Proxy(function () {}, { get: () => blank, set: () => true, apply: () => blank });
@@ -72,7 +78,7 @@ const SM = (() => {
      quiet mode, so a scroll spends nothing on them */
   const dim = [false, false, false];
   [1300, 1850, 950].forEach((ms, g) => setInterval(() => {
-    const still = document.documentElement.classList.contains("quiet");
+    const still = quiet();
     if (document.hidden || (still && !dim[g]) || (!still && scrolling())) return;
     dim[g] = !still && !dim[g];
     for (const el of document.getElementsByClassName("tg-" + g)) el.classList.toggle("dim", dim[g]);
@@ -1567,7 +1573,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
     if (travelling) return Promise.resolve();
     travelling = true;
     if (!iris) { iris = document.createElement("canvas"); iris.className = "iris"; iris.setAttribute("aria-hidden", "true"); document.body.append(iris); }
-    const dpr = Math.min(2, devicePixelRatio || 1), W = VW, H = VH;
+    const dpr = lite() ? 1 : Math.min(2, devicePixelRatio || 1), W = VW, H = VH;   // (its cells are whole squares, so they are as sharp at one)
     iris.width = Math.round(W * dpr); iris.height = Math.round(H * dpr);
     const c = pen(iris);
     const ground = colourOf(el, "ground"), ink = colourOf(el, "ink");
@@ -1648,9 +1654,9 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /* ====================================================================== quiet mode */
   const sw = $("#quiet");
   if (sw) {
-    sw.setAttribute("aria-checked", String(quiet()));
+    sw.setAttribute("aria-checked", String(hushed()));
     sw.addEventListener("click", () => {
-      const on = !quiet();
+      const on = !hushed();
       root.classList.toggle("quiet", on); sw.setAttribute("aria-checked", String(on));
       try { sessionStorage.setItem("quiet", on ? "1" : "0"); } catch (e) {}
       tick();
@@ -1839,7 +1845,9 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   const whenCalm = (fn, tries = 0) => whenIdle(() => (scrolling() && tries < 8 ? setTimeout(() => whenCalm(fn, tries + 1), 250) : fn()));
   /* and for work that only makes ready what is still far off: it waits for as long as the page keeps moving */
   const whenStill = (fn) => whenIdle(() => (scrolling() ? setTimeout(whenStill, 300, fn) : fn()));
-  const afterOpen = (fn) => waiting.push(fn);
+  /* (first: ahead of the others, for what the reader may come to at once. Once the line is done, anything is run as it comes) */
+  let lineDone = false;
+  const afterOpen = (fn, first) => (lineDone ? whenIdle(fn) : first ? waiting.unshift(fn) : waiting.push(fn));
   /* the page is open once the loading veil has lifted, not when its files have loaded: started at the load event, the
      work below (About and Contact among it) ran under the veil and held it down for seconds on a slow phone */
   const opened = new Promise((r) => {
@@ -1855,7 +1863,7 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   listeners.push((stop) => { if (stop && !stop.classList.contains("hero")) wentOn(); });
   const built = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
     .then(() => opened).then(() => new Promise((done) => {
-      const next = () => { const fn = waiting.shift(); if (!fn) return done(); new Promise((r) => r(fn())).catch((e) => console.error(e)).then(() => whenCalm(next)); };
+      const next = () => { const fn = waiting.shift(); if (!fn) { lineDone = true; return done(); } new Promise((r) => r(fn())).catch((e) => console.error(e)).then(() => whenCalm(next)); };
       whenCalm(next);
     }));
   /* scripts that can wait too: those marked data-late in the page (About and Contact, the last two stops) are fetched
@@ -1887,5 +1895,5 @@ onmessage = (e) => decode(e.data.url).then((bmp) => postMessage({ id: e.data.id,
   /** the night behind a brand: its pixel scene (scripts/moon/worlds.py), wide or upright. It is drawn small and shown
       large with hard pixels, so it needs no canvas and costs the page almost nothing to keep. */
   const scene = (slug) => `<picture class="backdrop scene" aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="art/worlds/${slug}-tall.png" width="130" height="281"><img class="full" src="art/worlds/${slug}.png" width="360" height="225" alt="" decoding="async"></picture>`;
-  return { $, $$, u, quiet, pen, wake: kick, framing, release, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, whenStill, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, cutScene, readyPics, scrolling, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
+  return { $, $$, u, quiet, hushed, lite, goLite, onLite: (fn) => lighter.push(fn), pen, wake: kick, framing, release, setStop, scene, afterOpen, built, lateReady, whenIdle, whenCalm, whenStill, HOVER, COLUMN, lean, Bitmap, pictures, bitmap, nearAs, putAway, dress, small, forget, type, swap, say, go, glide, settle, scrub, where, whenNear, smooth, bloom, band, tone, blend, travel, view, wakeable, cutScene, readyPics, scrolling, arrows, stars, tick, moonSvg, start, arrow, steps, setSteps, landing, pager, onStop: (fn) => listeners.push(fn), get stop() { return current; }, get placedGen() { return gen; }, get moving() { return !!frameReq; }, get arrowing() { return arrowing; }, measure: (fn) => { measures.add(fn); return () => measures.delete(fn); }, get y() { return readY(); }, get vw() { return VW; }, get vh() { return VH; } };
 })();

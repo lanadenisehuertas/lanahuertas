@@ -1,0 +1,54 @@
+/* The lighter page for phones (lite.js, lite-proto.js). Nothing is taken away that says something: only what moves by
+   itself, and the sheets that tint what is under them. */
+
+/* everything that moves for ever makes the phone put its whole screen together again for every frame of it */
+.lite :is(.dr-bob, .dr-sway, .dr-breathe, .dr-moth, .dr-float, .dr-orn-moth, .dr-orn-lily, .dr-env, .rm-tw, .rm-drape, .pl-cue i) { animation: none; }
+.lite .rm-tw { opacity: 0.8; }
+/* the sheets over the 3D room, for a tablet found slow once it already stood in it (the light room has none) */
+.lite :is(.rm-cloud, .rm-fall, .rm-haze, .rm-shade, .rm-vig, .rm-flash, .rm-echo, .rm-dust, .trail) { display: none; }
+/* the stars lie on the sky's own sheet */
+.lite .sky .field { will-change: auto; }
+/* a work's backdrop is a faint texture as large as the screen, slid and scaled under everything else as the page moves,
+   with a fall of the ground's own colour over it. A phone keeps it, held still; a slow one has the ground alone */
+.lite .backdrop { transform: none !important; }
+.slow :is(.backdrop, .r-fall) { display: none; }
+
+/* the light room (room-proto.js, buildLite): flat layers, each placed from the middle of the stage by its own transform */
+.fl { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.fl > * { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
+.fl > img { display: block; }
+/* (the ground behind the picture is never seen. A layer that is a picture alone is painted again, whole, once it is seen
+   larger than its file, and that fell in the middle of the flight; with a ground it is painted once) */
+.fl-room { background: #010004; }
+.fl-pane { overflow: hidden; }
+.fl .rm-moon { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; visibility: inherit; }
+.fl .rm-six { transform-origin: 0 0; }
+/* (a sleeping picture's cells are never laid out under two pixels, moon.js, which here is three times the 3D room's own:
+   so the picture is laid out three times as large and drawn at a third, inside its layer, which stays small) */
+.fl .rm-six > .pic { width: 300%; transform: scale(0.33333); transform-origin: 0 0; }
+.fl .rm-circle { opacity: 0; }
+/* awake, each of the six is a sharp picture of its own, made ready ahead (readyFor, stage, room-proto.js); until that has
+   come, it wakes as the other pictures of the page do */
+.fl .rm-six :is(.full, .bm) { transition: none; }
+.fl .rm-six > .pic { will-change: opacity; }
+.fl-sharp { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; will-change: opacity; }
+.fl .ok .full { visibility: hidden; }
+.fl-warm :is(.rm-circle, .rm-bloom, .fl-whole, .rm-sharp, .fl-sharp, .rm-nm) { opacity: 0.004 !important; }
+/* (a name fades and keeps its size as its picture flies: on a layer of its own, or the picture is painted again with it) */
+.fl .rm-nm { font-size: 17px; margin-top: 4px; will-change: opacity, scale; }
+.fl .rm-bloom { will-change: opacity; border-radius: 0; background: none; }
+.fl .rm-circle canvas { will-change: opacity; }
+.fl-whole { opacity: 0; }
+/* (what fades over the room does it on a layer of its own: the two links shared one as large as the screen, and all of it
+   was painted again for every frame of their fading, through the whole of the push to the window) */
+.flat :is(.rm-ways, .rm-words) { will-change: opacity; }
+/* (a finger's width at least, whatever is drawn small) */
+.fl .rm-six::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 40px); height: max(100%, 40px); translate: -50% -50%; }
+/* a phone too old to know the screen with its bars out and in (svh, lvh) is given the plain screen for both: without
+   them the room had no height, and there was no intro at all */
+@supports not (height: 100svh) {
+  @media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px) {
+    .flat .room-intro { height: 410vh; margin-bottom: -100vh; }
+    .flat .room-intro .rm-stage { height: 100vh; }
+  }
+}

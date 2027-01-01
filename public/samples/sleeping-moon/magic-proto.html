@@ -7,7 +7,7 @@
 <meta name="description" content="Lana Huertas designs brands, posters, films and product screens in Manila, PH, and builds some of them in code.">
 <meta name="theme-color" content="#000000">
 <!-- build:inline guard.js -->
-<script>(()=>{const i=document.documentElement,a="/works",l=location.pathname==="/"||/magic-proto/.test(location.pathname),o=e=>{try{return sessionStorage.getItem(e)}catch{return null}},n=(e,t)=>{try{return t===null?sessionStorage.removeItem(e):sessionStorage.setItem(e,t),!0}catch{return!1}},s=e=>{!e.isConnected||!e.getAttribute("src")||e.complete&&e.naturalWidth||(e.src=e.getAttribute("src"))};let c=!1;const u=()=>{if(!c){if(c=!0,navigator.onLine===!1){addEventListener("online",()=>location.reload(),{once:!0});return}if(!o("tried")&&n("tried","1")){setTimeout(()=>location.reload(),500);return}n("tried",null),location.replace(a)}};if(addEventListener("error",e=>{const t=e.target;if(!(!t||!t.localName))if(t.localName==="img"){const r=t._tries=(t._tries||0)+1;r<3&&!/^(data|blob):/.test(t.getAttribute("src")||"data:")&&setTimeout(s,r*1500,t)}else(t.localName==="script"&&t.getAttribute("src")&&!t._late||t.localName==="link"&&t.rel==="stylesheet")&&u()},!0),addEventListener("online",()=>document.querySelectorAll("img").forEach(e=>{e.complete&&!e.naturalWidth&&(e._tries=0,s(e))})),addEventListener("DOMContentLoaded",()=>{if(typeof SM>"u"||l&&!(SM.rooms&&SM.roomReady&&SM.chart))return u();if(!l){n("tried",null);return}SM.onStop(t=>t&&n("at",t.id));const e=()=>{if(!i.classList.contains("loading")){n("tried",null);return}if(document.hidden){setTimeout(e,3e3);return}i.classList.remove("loading");const t=document.getElementById("veil");t&&t.remove()};setTimeout(e,12e3)}),l&&matchMedia("(pointer: coarse)").matches){if(o("open")){const t=(+o("fell")||0)+1,r=o("at");if(t>1){n("fell",null),n("open",null),location.replace(a);return}n("fell",String(t)),n("quiet","1");try{history.replaceState(null,"","#"+(r&&r!=="moon"?r:"products"))}catch{}}const e=()=>n("open",document.hidden?null:"1");e(),document.addEventListener("visibilitychange",e),addEventListener("pageshow",e),addEventListener("pagehide",()=>n("open",null)),setTimeout(()=>n("fell",null),12e4)}})();</script>
+<script>(()=>{const a=document.documentElement,i="/works",l=location.pathname==="/"||/magic-proto/.test(location.pathname),o=e=>{try{return sessionStorage.getItem(e)}catch{return null}},n=(e,t)=>{try{return t===null?sessionStorage.removeItem(e):sessionStorage.setItem(e,t),!0}catch{return!1}},s=e=>{!e.isConnected||!e.getAttribute("src")||e.complete&&e.naturalWidth||(e.src=e.getAttribute("src"))};let c=!1;const u=()=>{if(!c){if(c=!0,navigator.onLine===!1){addEventListener("online",()=>location.reload(),{once:!0});return}if(!o("tried")&&n("tried","1")){setTimeout(()=>location.reload(),500);return}n("tried",null),location.replace(i)}};if(addEventListener("error",e=>{const t=e.target;if(!(!t||!t.localName))if(t.localName==="img"){const r=t._tries=(t._tries||0)+1;r<3&&!/^(data|blob):/.test(t.getAttribute("src")||"data:")&&setTimeout(s,r*1500,t)}else(t.localName==="script"&&t.getAttribute("src")&&!t._late||t.localName==="link"&&t.rel==="stylesheet")&&u()},!0),addEventListener("online",()=>document.querySelectorAll("img").forEach(e=>{e.complete&&!e.naturalWidth&&(e._tries=0,s(e))})),addEventListener("DOMContentLoaded",()=>{if(typeof SM>"u"||l&&!(SM.rooms&&SM.roomReady&&SM.chart))return u();if(!l){n("tried",null);return}SM.onStop(t=>t&&n("at",t.id));const e=()=>{if(!a.classList.contains("loading")){n("tried",null);return}if(document.hidden){setTimeout(e,3e3);return}a.classList.remove("loading");const t=document.getElementById("veil");t&&t.remove()};setTimeout(e,12e3)}),l&&matchMedia("(pointer: coarse)").matches){if(o("open")){const t=(+o("fell")||0)+1,r=o("at");if(t>1){n("fell",null),n("open",null),location.replace(i);return}n("fell",String(t)),n("quiet","1");try{localStorage.setItem("lite",Date.now())}catch{}try{history.replaceState(null,"","#"+(r&&r!=="moon"?r:"products"))}catch{}}const e=()=>n("open",document.hidden?null:"1");e(),document.addEventListener("visibilitychange",e),addEventListener("pageshow",e),addEventListener("pagehide",()=>n("open",null)),setTimeout(()=>n("fell",null),12e4)}})();</script>
 <!-- /build -->
 <link rel="canonical" href="https://lanahuertas.vercel.app/">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -28,6 +28,9 @@
 <!-- the moon and the six doors are asked for at low priority: they are first seen only after the room, so the room, the
      type and the scripts come first, and the veil does not wait for them (magic-proto.js) -->
 <link rel="preload" href="art/moon-asleep.webp" as="image" fetchpriority="low" media="(pointer: fine), (min-width: 601px) and (min-height: 501px)">
+<!-- build:inline lite.js -->
+<script>(()=>{const t=document.documentElement,a=d=>matchMedia(d).matches,e=/[?&]lite(=0|=slow)?(&|$)/.exec(location.search);if(!a("(pointer: coarse)")&&!e)return;const i=a("(pointer: coarse)")&&Math.min(screen.width,screen.height)<=600;let o=!1;try{o=Date.now()-(+localStorage.getItem("lite")||0)<12096e5}catch{}const n=navigator.userAgent,r=/(?:iPhone|iPad).* OS (\d+)_/.exec(n),s=/Android (\d+)/.exec(n),c=r?+r[1]<16:!!s&&(+s[1]<10||navigator.hardwareConcurrency<=4)||navigator.deviceMemory<=2;(e?e[1]==="=0":!i&&!o&&!c)||(t.classList.add("lite"),(e?e[1]:o||c)&&t.classList.add("slow"),(i||a("(max-width: 760px) and (orientation: portrait)"))&&t.classList.add("flat"))})();</script>
+<!-- /build -->
 <!-- the room's pictures: its script only makes them once every other script has run, and the veil waits for them, so they
      are asked for now, at high priority (a link added by script otherwise waits behind the images in the page). An upright
      screen gets the tall room, any other the wide one (roomKey, room-proto.js), and a phone the tall room's smaller files.
@@ -37,6 +40,11 @@
 (() => {
   const is = (q) => matchMedia(q).matches;
   if (location.hash.length > 1 && location.hash !== "#moon" && is("(max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 500px)")) return;
+  if (document.documentElement.classList.contains("flat")) {   // the light page's own room (buildLite, room-proto.js)
+    const n = "art/room/lite-" + (is("(orientation: landscape)") ? "wide" : "tall");
+    ["", "-bars", "-l", "-r"].forEach((p) => { const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.fetchPriority = "high"; l.href = n + p + ".webp"; document.head.append(l); });
+    return;
+  }
   const tall = is("(orientation: portrait)") ? "-tall" : "", small = tall && is("(pointer: coarse) and (max-width: 600px)") ? "-972" : "";   // FILE, room-proto.js
   ["far" + tall + "-rug-line" + small, "near" + tall + "-line" + small, "frame" + tall + "-line" + small, "sky-stars"].forEach((n) => {
     const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.fetchPriority = "high";
@@ -77,8 +85,8 @@
 </head>
 <body data-route="room" class="in-intro">
 <div class="veil" id="veil" role="status" aria-label="Loading"><div class="veil-moon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="12" r="10"/><path class="l" d="M12 2A10 10 0 0 1 12 22A9.20 10 0 0 0 12 2z"/></svg></div><p class="veil-word display" aria-hidden="true">Loading</p><p class="veil-way">Still loading. <a href="/works">See the Full portfolio instead</a></p></div>
-<!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css -->
-<link rel="stylesheet" href="/samples/sleeping-moon/dist/7968b06e.css">
+<!-- build:css moon.css journey.css reel.css rooms.css stops.css dawn-proto.css magic-proto.css spell-proto.css room-proto.css trail-proto.css drift-proto.css words-proto.css about-proto.css fix-proto.css lean-proto.css lite.css -->
+<link rel="stylesheet" href="/samples/sleeping-moon/dist/4e0d5fe5.css">
 <!-- /build -->
 <a class="skip" href="#products">Skip to the work</a>
 
@@ -207,8 +215,8 @@
   </section>
 </main>
 
-<!-- build:js data.js moon.js journey.js | pics.js reel.js rooms.js | spell-proto.js room-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | fix-proto.js desc-proto.js lean-proto.js ahead.js -->
-<script src="/samples/sleeping-moon/dist/90ee6aff.js"></script><script src="/samples/sleeping-moon/dist/c47b66ca.js"></script><script src="/samples/sleeping-moon/dist/929f2e70.js"></script><script src="/samples/sleeping-moon/dist/1cc5583d.js"></script><script src="/samples/sleeping-moon/dist/db1de63c.js"></script>
+<!-- build:js data.js moon.js journey.js | pics.js reel.js rooms.js | spell-proto.js room-proto.js | magic-proto.js trail-proto.js drift-proto.js words-proto.js | fix-proto.js desc-proto.js lean-proto.js ahead.js lite-proto.js -->
+<script src="/samples/sleeping-moon/dist/acd4967c.js"></script><script src="/samples/sleeping-moon/dist/0a6022f6.js"></script><script src="/samples/sleeping-moon/dist/5da2c87b.js"></script><script src="/samples/sleeping-moon/dist/1cc5583d.js"></script><script src="/samples/sleeping-moon/dist/1050f69d.js"></script>
 <!-- /build -->
 <!-- these run after the page has opened (runLate, moon.js) -->
 <!-- build:late stops.js | dawn-proto.js | about-proto.js -->

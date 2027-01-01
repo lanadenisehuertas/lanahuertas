@@ -358,7 +358,8 @@
     const A = DATA.products.filter((p) => FILMS[p.id]), N = A.length, stage = $(".stage", products);
     const list3 = (a) => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0];
     const pauseIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10"/></svg>`, playIcon = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2l9 5-9 5z"/></svg>`;
-    let paused = false;
+    let paused = SM.lite();   // on a phone that cannot keep up a film waits to be asked for
+    SM.onLite(() => { paused = true; play(); });
     /* the two longest recordings also come 720 wide, at about two thirds of the bytes, for a phone, which shows them no
        larger than a playing card */
     const hand = matchMedia("(pointer: coarse) and (max-width: 600px)");
@@ -395,11 +396,11 @@
       // a plate without a film has no loop to run. The loop's still is fetched, like the loop, only once the room is near
       const film = $(".a-loop", pl);
       if (film && near && !film.poster) film.poster = film.dataset.poster;
-      run(film, on && close && tab === "film" && !paused && !SM.quiet());
+      run(film, on && close && tab === "film" && !paused && !SM.hushed());
       // the landing page's recording plays while its tab is open, and only then (it is fetched the first time it is wanted)
       const land = $(".a-land-v", pl);
       if (land && tab === "land" && !land.poster) land.poster = land.dataset.poster;   // behind a film, its still waits for its tab
-      run(land, on && close && tab === "land" && !paused && !SM.quiet());
+      run(land, on && close && tab === "land" && !paused && !SM.hushed());
       const b = $(".a-pause", pl), what = tab === "land" ? "recording" : "film";
       if (!b) return;
       b.setAttribute("aria-pressed", String(paused));
